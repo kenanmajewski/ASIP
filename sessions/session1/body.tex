@@ -1,0 +1,680 @@
+\chapter{Introduction}
+
+MATLAB (MATrix LABoratory) is a versatile high-level programming environment widely adopted in academia and industry for numerical computation, 
+data visualization, algorithm development, and application deployment. In this avionics course, MATLAB serves as our principal
+simulation and analysis platform. Through interactive command-window sessions, script and function files, and built-in toolboxes, you will learn to 
+generate, manipulate, and interpret signals representative of those encountered in real-world aircraft systems.
+
+This first lab is designed to introduce the MATLAB desktop environment including the Command Window, Workspace, Editor, and Figure windows;
+demonstrate basic arithmetic operations, variable handling, and array manipulation; show how to visualize data with plotting functions; 
+guide you through creation and execution of MATLAB scripts (M-files); and point you toward the extensive help resources built into MATLAB.
+By the end of Lab 1, you will be comfortable navigating the environment, writing simple scripts, and using MATLAB’s help system to explore functions on your own.
+
+
+
+\chapter{The MATLAB Desktop Environment}
+
+
+\section{Overview of Panels}
+When MATLAB starts you will see several panels arranged in the default layout. The \textbf{Command Window} is used to enter commands and functions interactively.
+You can see immediate feedback there. The \textbf{Workspace Browser} displays all current variables, their sizes and types. The \textbf{Current Folder} panel 
+lists files in your working directory. The \textbf{Editor} opens script and function files for creation and debugging. Any plots you generate appear in one or more \textbf{Figure Window}s.
+
+\section{Customizing Your Layout}
+To adjust which panels are visible use the \texttt{Home} tab and click \texttt{Layout}. You can dock or undock panels by dragging their title bars. 
+If you prefer more space for the Editor, collapse the Folder and Workspace panels. If you need to monitor variables, expand the Workspace to full height.  
+
+\section{Using the Command History}
+The \textbf{Command History} pane records all commands you have entered. You can double-click a previous command to resend it to the Command Window. 
+To clear the history, right-click and choose \texttt{Clear Command Window}.
+
+
+\chapter{Basic Operations and Variables}
+
+\section{Scalars, Vectors, and Matrices}
+In MATLAB every variable is an array. A scalar is a 1$\times$1 array and a vector is a 1$\times$N or N$\times$1 array. To create common matrices use built-in functions:
+\begin{lstlisting}[style=matlabstyle]
+a = 5                       % scalar
+v = [1 2 3]                 % row vector
+w = [1; 2; 3]               % column vector
+M = [1 2 3; 4 5 6; 7 8 9]   % 3x3 matrix
+I = eye(4)                  % 4x4 identity matrix
+Z = zeros(2,3)              % 2x3 zero matrix
+R = rand(3,3)               % 3x3 random matrix
+\end{lstlisting}
+
+\section{Data Types}
+MATLAB supports a variety of types including:
+\begin{itemize}
+    \item \texttt{double} - the default 64-bit floating-point,
+    \item \texttt{single} - 32-bit floating-point,
+    \item signed and unsigned integers such as \texttt{int8}, \texttt{int16}, \texttt{int32}, \texttt{int64}, \texttt{uint8}, \texttt{uint16}, \texttt{uint32}, \texttt{uint64},
+    \item logical values \texttt{logical},
+    \item text types like \texttt{char} arrays and \texttt{string} and  objects.
+\end{itemize}
+
+\noindent Use \texttt{class(var)} to check a variable’s type, and test with functions like \texttt{isnumeric(var)}, \\ \texttt{islogical(var)}, \texttt{ischar(var)}, or \texttt{isstring(var)}. Example:
+\begin{lstlisting}[style=matlabstyle]
+A = [1 2 3];         % default type is double
+class(A)             % returns 'double'
+
+B = int16(A);        % cast to 16-bit integer
+class(B)             % returns 'int16'
+
+flag = (A > 2);      % logical array [false false true]
+class(flag)          % returns 'logical'
+
+s = 'Hello';         % character array
+class(s)             % returns 'char'
+
+str = "World";       % string scalar
+class(str)           % returns 'string'
+
+C = single(A);       % convert to single precision
+D = double(B);       % convert back to double
+E = uint8(A);        % convert to unsigned 8-bit integer
+\end{lstlisting}
+
+\section{Basic Arithmetic and Array Operations}
+MATLAB overloads the usual arithmetic symbols so that they work naturally on matrices and arrays. When you write \texttt{+}, \texttt{-}, \texttt{*} or \texttt{/}, MATLAB interprets them as matrix addition, subtraction, multiplication and division under the rules of linear algebra. If you wish to apply an operation to each element of an array independently, simply insert a dot before the operator: \texttt{.\*}, \texttt{./} or \texttt{.\^}.  
+
+For example, suppose you have two row vectors of the same length. Writing  
+\begin{lstlisting}[style=matlabstyle]
+a = [1 2 3];
+b = [4 5 6];
+c = a + b        % yields [5 7 9], element-by-element sum
+d = a .* b       % yields [4 10 18], element-by-element product
+e = a .^ 2       % yields [1 4 9], squares each element
+\end{lstlisting}
+calls the “dot” operators for element-wise multiplication and exponentiation. By contrast, if you omitted the dot in \texttt{a * b}, MATLAB would attempt a matrix product (and error if dimensions are incompatible).  
+
+Matrix multiplication and division follow the usual algebraic conventions:
+\begin{lstlisting}[style=matlabstyle]
+M = [1 2; 3 4];
+v = [5; 6];
+w = M * v        % 2x1 vector: [1*5+2*6; 3*5+4*6]
+x = v' * M       % 1x2 row-vector: [5 6] x M
+y = M \ v        % solves M * y = v
+z = v / M        % solves z * M = v
+\end{lstlisting}
+Here the backslash and forward-slash operators perform left- and right-matrix division, respectively.  
+
+You can also rely on built-in functions for many array operations:  
+\begin{lstlisting}[style=matlabstyle]
+sum(a)              % sum of all elements in a
+prod(b)             % product of all elements in b
+cumprod(a)          % running product, returns [1 2 6]
+cumsum(b)           % running sum, returns [4 9 15]
+max(a)              % maximum element (scalar)
+[~, idx] = max(b)   % index of the maximum element
+mean(a)             % arithmetic mean
+std(b)              % standard deviation
+\end{lstlisting}
+Functions like \texttt{sum}, \texttt{mean} and \texttt{std} can also operate along specified dimensions of a matrix by passing a second argument.  
+
+Finally, MATLAB allows you to build complex expressions by combining these operators and functions:
+
+\begin{lstlisting}[style=matlabstyle]
+t = 0:0.01:1;                               % time vector
+s1 = sin(2*pi*5*t);                         % sine wave at 5 Hz
+s2 = cos(2*pi*10*t);                        % cosine wave at 10 Hz
+signal = 0.7 * s1 + 0.3 * s2;               % weighted sum of two signals
+noisy = signal + 0.1 * randn(size(t));      % add Gaussian noise
+
+filtered = filter([1 2 1]/4, 1, noisy);     % simple moving-average filter
+plot(t, noisy, t, filtered)                 % overlay raw and filtered
+legend('Noisy','Filtered')
+\end{lstlisting}
+
+This shows how to combine arithmetic, element-wise operations, built-in functions and plotting in a single workflow.
+
+
+\section{Workspace Management}
+The Workspace displays all variables currently in memory along with their sizes, types and values. To inspect variables at the command line, use
+\begin{lstlisting}[style=matlabstyle]
+whos        % lists name, size, bytes and class of each variable
+\end{lstlisting}
+
+To remove variables from memory:
+\begin{lstlisting}[style=matlabstyle]
+clear x                 % deletes variable x
+clear a b c             % deletes variables a, b and c
+clearvars -except keep  % deletes all except variable keep
+clear all               % deletes every variable, function and MEX-file
+clear functions         % clears loaded function definitions
+\end{lstlisting}
+
+To save your workspace or selected variables to disk:
+\begin{lstlisting}[style=matlabstyle]
+save lab1_workspace.mat          % saves all variables to a .mat file
+save lab1_subset.mat x y z       % saves only x, y and z
+save('-v7.3','largeData.mat')    % uses HDF5 format for very large arrays
+\end{lstlisting}
+
+To reload variables later:
+\begin{lstlisting}[style=matlabstyle]
+load lab1_workspace.mat                 % restores every saved variable
+load lab1_subset.mat x                  % restores only x from that file
+S = load('lab1_workspace.mat','x','y')  % returns struct S with fields x and y
+\end{lstlisting}
+
+You can also interactively drag variables between the Workspace browser and the Command Window. In scripts, use \texttt{clearvars} and selective \texttt{save}/\texttt{load} to control memory usage and persist only the data you need.  
+
+\chapter{Control Flow and Functions }
+
+\section{Conditional Statements}
+In MATLAB, you use \texttt{if}, \texttt{elseif} and \texttt{else} to execute different blocks of code depending on logical conditions.  Each condition is evaluated in order; once a true condition is found, its block runs and the rest are skipped.  Always terminate the construct with \texttt{end}.
+
+A simple example:
+\begin{lstlisting}[style=matlabstyle]
+x = rand;                   % random number in (0,1)
+if x < 0.3
+    disp('x is small')
+elseif x < 0.7
+    disp('x is medium')
+else
+    disp('x is large')
+end
+\end{lstlisting}
+
+You can test multiple variables by combining logical operators \texttt{\&} (and), \texttt{|} (or) and \texttt{\string~} (not).  Note that element-wise logical tests use dot-operators when applied to arrays:
+
+\begin{lstlisting}[style=matlabstyle]
+x = 5; y = 10;
+if x>0 && y>0
+    disp('both positive')
+end
+
+A = [1 2 3]; B = [3 2 1];
+mask = (A>1) & (B<3);  % mask is [false true false]
+
+a = [1 4 7];
+if all(a > 0)             % true only if every element of a is positive
+    disp('all positive')
+end
+
+b = [0 1 2];
+if any(b == 0)            % true if any element equals zero
+    disp('zero found')
+end
+\end{lstlisting}
+
+Nested conditionals let you build more complex decision trees:
+\begin{lstlisting}[style=matlabstyle]
+value = randi(100);
+if mod(value,2) == 0
+    if value > 50
+        disp('even and large')
+    else
+        disp('even and small or medium')
+    end
+else
+    disp('odd value')
+end
+\end{lstlisting}
+
+You can also use \texttt{switch} for cleaner syntax when checking one expression against many discrete values:
+\begin{lstlisting}[style=matlabstyle]
+grade = 'B';
+switch grade
+    case 'A'
+        disp('Excellent')
+    case {'B','C'}
+        disp('Pass')
+    case 'D'
+        disp('Marginal')
+    otherwise
+        disp('Fail')
+end
+\end{lstlisting}
+
+Conditionals are the foundation of control flow. Combine them with loops and functions to implement sophisticated algorithms.
+
+\section{Loops}
+Loops let you repeat a block of code until a condition is met or over a fixed range.  MATLAB supports two primary loop constructs, \texttt{for} and \texttt{while}, each terminated by \texttt{end}.
+
+The \texttt{for} loop executes its body once for each value in a specified vector or range.  For example:
+\begin{lstlisting}[style=matlabstyle]
+for k = 1:5               % k takes values 1,2,3,4,5 in turn
+    disp(['Iteration ' num2str(k)])
+end
+\end{lstlisting}
+Here the loop runs exactly five times; you can use any vector or array in place of \texttt{1:5}, including non‐integer steps or even a list of strings:
+\begin{lstlisting}[style=matlabstyle]
+names = ["Alice","Bob","Carol"];
+for idx = 1:numel(names)
+    fprintf('Hello, %s!\n', names(idx))
+end
+\end{lstlisting}
+
+The \texttt{while} loop repeats as long as its condition remains true:
+\begin{lstlisting}[style=matlabstyle]
+n = 0;
+while n < 3
+    n = n + 1;
+    disp(['n is now ' num2str(n)])
+end
+\end{lstlisting}
+If the condition starts false, the body never executes.  Be careful to update variables inside the loop so that it will eventually terminate.
+
+You can exit a loop prematurely with \texttt{break}, or skip to the next iteration with \texttt{continue}:
+\begin{lstlisting}[style=matlabstyle]
+for i = 1:10
+    if i == 5
+        break           % stops the loop when i equals 5
+    elseif mod(i,2) == 0
+        continue        % skip display for even values
+    end
+    disp(i)             % only odd numbers before 5 are shown
+end
+\end{lstlisting}
+
+Whenever possible, consider vectorized alternatives (avoiding explicit loops) for performance.  For example, instead of multiplying each element in a large array in a \texttt{for} loop, use an element‐wise operator:
+\begin{lstlisting}[style=matlabstyle]
+A = rand(1,1e6);
+B = 2 .* A;            % far faster than looping over each element
+\end{lstlisting}
+
+\section{Custom Functions}
+In MATLAB, functions let you encapsulate reusable code in their own \texttt{.m} files.  The file name must match the function name.  A basic function has the form:
+
+\begin{lstlisting}[style=matlabstyle]
+function [out1, out2, ...] = funcName(in1, in2, ...)
+% funcName Brief description of what the function does
+%   [out1, out2, ...] = funcName(in1, in2, ...)
+%   Detailed usage notes, input/output dimensions, and examples
+
+    %--- your computations here ---
+    out1 = ... ;
+    out2 = ... ;
+end
+\end{lstlisting}
+
+\noindent Example: save this as \texttt{scaleAndShift.m}
+\begin{lstlisting}[style=matlabstyle]
+function y = scaleAndShift(x, scale, offset)
+% scaleAndShift  Scale array and add an offset
+%   y = scaleAndShift(x, scale, offset) multiplies each element of x 
+%   by scalar \texttt{scale} then adds \texttt{offset}.
+%
+%   Example:
+%     x = [1 2 3];
+%     y = scaleAndShift(x, 2, 5)  % returns [7 9 11]
+
+    y = scale .* x + offset;
+end
+\end{lstlisting}
+
+\noindent Call it from the Command Window or another script:
+\begin{lstlisting}[style=matlabstyle]
+z = scaleAndShift([1 2 3], 2, 5);   % z = [7 9 11]
+\end{lstlisting}
+
+\subsection*{Functions with Multiple Outputs}
+If you need more than one output, list them in square brackets:
+\begin{lstlisting}[style=matlabstyle]
+function [sumVal, prodVal] = sumAndProd(a, b)
+% sumAndProd  Compute sum and product of two numbers
+    sumVal  = a + b;
+    prodVal = a * b;
+end
+
+% Usage:
+[s, p] = sumAndProd(4, 5);  % s = 9, p = 20
+\end{lstlisting}
+
+\subsection*{Variable Number of Inputs or Outputs}
+Use \texttt{varargin} and \texttt{varargout} for flexible argument lists:
+\begin{lstlisting}[style=matlabstyle]
+function varargout = stats(varargin)
+% stats  Compute mean, median, and optional standard deviation
+%   [m, med] = stats(data)
+%   [m, med, s] = stats(data, 'std')
+
+    data = varargin{1};
+    m   = mean(data);
+    med = median(data);
+
+    varargout{1} = m;
+    varargout{2} = med;
+    if nargout == 3
+        varargout{3} = std(data);
+    end
+end
+\end{lstlisting}
+
+\subsection*{Local and Nested Functions}
+Inside a script or function file, you can define helper functions:
+\begin{lstlisting}[style=matlabstyle]
+function mainFunction()
+    disp('Main starts')
+    helperFun(10)
+end
+
+function helperFun(n)
+    disp(['Helper called with n=' num2str(n)])
+end
+\end{lstlisting}
+
+\subsection*{Anonymous Functions and Function Handles}
+For quick, one‐line functions:
+\begin{lstlisting}[style=matlabstyle]
+square = @(x) x.^2;
+disp(square(5))     % displays 25
+
+% Passing a handle to built-in functions
+vals = [1 2 3 4];
+result = arrayfun(@(y) y^3, vals);  % applies cube to each element
+\end{lstlisting}
+
+Defining clear, well‐documented functions will make your code modular, easier to test, and reusable across projects.
+
+
+\chapter{File Input and Output}
+
+To read data from text files use \texttt{fopen}, \texttt{fgetl}, \texttt{fscanf} or high-level functions like \texttt{readmatrix}:
+\begin{lstlisting}[style=matlabstyle]
+fid = fopen('data.txt','r');
+if fid == -1
+    error('Cannot open file');
+end
+
+data = fscanf(fid, '%f');
+fclose(fid);
+\end{lstlisting}
+
+Reading a CSV or spreadsheet is even simpler:
+\begin{lstlisting}[style=matlabstyle]
+M = readmatrix('data.csv');  % requires R2019b or later
+\end{lstlisting}
+
+To write data to file use \texttt{fopen}, \texttt{fprintf}, and \texttt{fclose}, or high-level:
+\begin{lstlisting}[style=matlabstyle]
+A = rand(5);
+writematrix(A,'out.csv');
+\end{lstlisting}
+
+
+\chapter{Plotting and Visualization}
+
+\section{Creating a Simple Plot}
+Define a time vector \texttt{t} and compute the signal \texttt{y}. Then open a new figure and plot:
+
+\begin{lstlisting}[style=matlabstyle]
+t = 0:0.001:1;              % time from 0 to 1 s in 1 ms steps
+y = sin(2*pi*5*t);          % 5 Hz sine wave
+
+figure                      % open new figure window
+plot(t, y)                  % draw waveform
+title('5 Hz Sine Wave')     
+xlabel('Time (s)')          
+ylabel('Amplitude')         
+grid on                     % add grid lines
+axis tight                  % fit axes to data
+\end{lstlisting}
+
+Zoom into a region by adjusting axes limits:
+
+\begin{lstlisting}[style=matlabstyle]
+xlim([0 0.2])               % show first 0.2 s only
+ylim([-1.2 1.2])            % set amplitude range
+\end{lstlisting}
+
+\section{Enhancing Plots}
+Specify line style, marker type and color in the \texttt{plot} call:
+
+\begin{lstlisting}[style=matlabstyle]
+plot(t, y, '--or', ...      % red dashed line with circle markers
+     'LineWidth', 1.5, ...  
+     'MarkerSize', 6)       
+legend('5 Hz Signal')       
+\end{lstlisting}
+
+Overlay a second signal using \texttt{hold on}:
+
+\begin{lstlisting}[style=matlabstyle]
+hold on
+y2 = 0.7 * sin(2*pi*10*t);  % 10 Hz sine wave
+plot(t, y2, '-.k', 'LineWidth', 1)
+legend('5 Hz','10 Hz')
+hold off
+\end{lstlisting}
+
+Annotate peaks or features:
+
+\begin{lstlisting}[style=matlabstyle]
+[maxVal, idx] = max(y);
+text(t(idx), maxVal, 'Peak', ...
+     'VerticalAlignment', 'bottom', ...
+     'HorizontalAlignment', 'right')
+\end{lstlisting}
+
+\section{Saving Figures}
+Save in different formats and resolutions:
+
+\begin{lstlisting}[style=matlabstyle]
+saveas(gcf, 'sine_wave.png')             % PNG image
+saveas(gcf, 'sine_wave.pdf')             % vector PDF
+print(gcf, 'sine_wave','-dpng','-r300')   % PNG at 300 DPI
+\end{lstlisting}
+
+Use \texttt{exportgraphics} for tight exports (R2020a+):
+
+\begin{lstlisting}[style=matlabstyle]
+exportgraphics(gcf, 'sine_wave.svg', ...
+               'BackgroundColor','none')
+\end{lstlisting}
+
+
+
+\chapter{MATLAB Scripts (M-files)}
+
+
+\section{Script Structure}
+Scripts allow you to store a sequence of commands in a text file with the extension \texttt{.m}. At the top of a script you may include comments describing its purpose. You can separate sections of code with double percent signs (\texttt{\%\%}) so that you can run sections independently in the Editor.
+
+\section{Example: Simple Signal Analysis}
+Create a new file named \texttt{simple\_signal\_analysis.m} in the Editor and enter the following code:
+
+\begin{lstlisting}[style=matlabstyle,caption={Simple Signal Analysis Script},label={lst:signal_script}]
+%% Simple Signal Analysis Script
+% Generates a sine wave corrupted by Gaussian white noise and plots the result.
+
+clc
+clear all
+close all
+
+%% Parameters
+fs = 1000                               % Sampling frequency (Hz)
+T = 1/fs                                % Sampling period (s)
+L = 1500                                % Total number of samples
+t = (0:L-1) * T                         % Time vector (seconds)
+
+f1 = 50                                 % sine frequency in Hz
+A1 = 0.7                                % sine amplitude
+
+%% Signal Generation
+S = A1 * sin(2 * pi * f1 * t)           % clean sine wave
+
+noise_amplitude = 0.2
+N = noise_amplitude * randn(size(t))    % Gaussian white noise
+X = S + N                               % Noisy signal
+
+%% Visualization
+figure
+plot(t(1:100), X(1:100))
+title('Noisy 50 Hz Sine Wave (First 100 Samples)')
+xlabel('Time (s)')
+ylabel('Amplitude')
+grid on
+
+disp('Signal analysis complete')
+\end{lstlisting}
+
+This script generates a sine wave, adds random noise, and plots a zoomed-in view of the first 100 samples to clearly illustrate the noise effect. Save the file and run it by typing \texttt{simple\_signal\_analysis} in the Command Window. A figure window will display the resulting waveform.
+
+\section{Debugging and Breakpoints}
+You can set breakpoints in the Editor by clicking to the left of a line number. When you run the script, execution will pause at the breakpoint and you can inspect variable values in the Workspace. Use the \texttt{dbstep} command to step line by line.
+
+
+\chapter{Mastering the MATLAB Help System}
+
+\section{Command-Window Help}
+If you need a quick reminder of how to use a function, type: 
+
+\begin{lstlisting}[style=matlabstyle]
+help functionName
+\end{lstlisting}
+
+This displays basic syntax and a short description directly in the Command Window. For example:
+
+\begin{lstlisting}[style=matlabstyle]
+help fft
+\end{lstlisting}
+
+This command shows an overview of the Fast Fourier Transform function, its input/output syntax, and related functions.
+
+You can also use \texttt{lookfor} to search for functions by keyword when you don’t remember the exact name:
+
+\begin{lstlisting}[style=matlabstyle]
+lookfor correlation
+\end{lstlisting}
+
+This returns a list of functions whose help descriptions include the word "correlation".
+
+\section{Full Documentation}
+To open the full documentation with examples, diagrams, and extended explanations, use:
+
+\begin{lstlisting}[style=matlabstyle]
+doc functionName
+\end{lstlisting}
+
+This opens the MATLAB Help Browser with rich content including syntax, parameter descriptions, examples, and links to related topics. For example:
+
+\begin{lstlisting}[style=matlabstyle]
+doc plot
+\end{lstlisting}
+
+This command shows all customization options for plotting, including line styles, colors, and advanced features like axes properties.
+
+\section{Searching Across Functions}
+In the Help browser, use the search bar to find relevant documentation by entering general topics or specific terms. For instance, searching for “filter design” brings up digital filter tools, apps, and tutorials.
+
+You can also search programmatically from the command line:
+
+\begin{lstlisting}[style=matlabstyle]
+docsearch('Fourier Transform')
+\end{lstlisting}
+
+This opens the documentation and highlights all pages matching the phrase.
+
+If you're not sure how to approach a task, browsing through categories like “Signal Processing” or “Data Visualization” in the Help Browser is often helpful.
+
+
+\chapter{Exercises}
+
+This chapter presents a structured series of practical MATLAB exercises designed to reinforce fundamental programming concepts. Begin with the basics and work your way up to data visualization and signal analysis. Use \texttt{help}, \texttt{doc}, or \texttt{lookfor} whenever you need guidance. 
+
+\begin{exercise}{Basic Arithmetic}
+Define \texttt{a = 10} and \texttt{b = 3}. Compute:
+\begin{itemize}[noitemsep]
+  \item Sum: \texttt{a + b}
+  \item Difference: \texttt{a - b}
+  \item Product: \texttt{a * b}
+  \item Quotient: \texttt{a / b}
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}{Vector Manipulation}
+Let \texttt{v = [2,4,6,8]}. Calculate:
+\begin{itemize}[noitemsep]
+  \item Element‐wise squares: \texttt{v.\^{}2}
+  \item Total sum: \texttt{sum(v)}
+  \item Mean: \texttt{mean(v)}
+  \item Standard deviation: \texttt{std(v)}
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}{Type Checking and Conversion}
+Check the class of \texttt{v} with \texttt{class(v)}; convert to \texttt{single(v)} and verify.
+\end{exercise}
+
+\begin{exercise}{Random Number Categorization}
+Generate \(r = \texttt{rand}\). Using \texttt{if/elseif/else}, categorize \(r\) as:
+\begin{itemize}[noitemsep]
+  \item \texttt{LOW} if \(r<0.33\)
+  \item \texttt{MEDIUM} if \(0.33\le r<0.66\)
+  \item \texttt{HIGH} otherwise
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}{For Loop Practice}
+Use a \texttt{for} loop to display \(n^2\) for \(n=1\!:\!10\).
+\end{exercise}
+
+\begin{exercise}{While Loop Counter}
+Initialize a counter \texttt{k = 0} and increment inside a \texttt{while} loop until \texttt{k > 50}.
+\end{exercise}
+
+\begin{exercise}{Matrix Operations}
+Create a \(3\times3\) random matrix \texttt{M}. Then:
+\begin{itemize}[noitemsep]
+  \item Multiply by 2: \texttt{2*M}
+  \item Extract second row: \texttt{M(2,:)}
+  \item Transpose: \texttt{M.'}
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}{Custom RMS Function}
+    \begin{enumerate}[label=\alph*)]
+        \item Save the following as \texttt{myRMS.m}:
+
+\begin{lstlisting}[style=matlabstyle]
+function r = myRMS(x)
+    r = sqrt(mean(x.^2));
+end
+\end{lstlisting}
+
+        \item Verify \texttt{myRMS([3,4,5])} returns the expected RMS value.
+    \end{enumerate}
+\end{exercise}
+
+
+\begin{exercise}{Plotting and Visualization}
+    \begin{enumerate}[label=\alph*)]
+        \item Plot \(y = e^{-t}\sin(2\pi t)\) for \(t\in[0,2]\).
+        \item Create two sine waves of different frequencies, use \texttt{hold on}, and add a legend.
+        \item Find the maximum of one sine wave and label it with \texttt{text}.
+        \item Export the figure to \texttt{sineplot.png} via \texttt{saveas} or \texttt{exportgraphics}.
+    \end{enumerate}
+\end{exercise}
+
+
+\begin{exercise}{Signal Analysis and Script Writing}
+    \begin{enumerate}[label=\alph*)]
+        \item Generate a 60 Hz sine wave sampled at 1000 Hz for 1 s. Add Gaussian noise:
+ 
+\begin{lstlisting}[style=matlabstyle]
+t = 0:1/1000:1;
+x = sin(2*pi*60*t) + 0.5*randn(size(t));
+\end{lstlisting}
+
+        \item Plot only the first 200 samples to illustrate noise.
+        \item Estimate the signal-to-noise ratio in decibels.
+        \item Modify your script to save the plot as \texttt{noisySignal.pdf}.
+      \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{(Optional Challenge) Advanced Signal Comparison}
+\begin{enumerate}[label=\alph*)]
+  \item Create \texttt{signalCompare(sig1, sig2)} that computes each signal’s average power \texttt{mean(sig.\^\ 2)} and returns the stronger signal.
+  \item Generate two noisy sine waves of differing frequencies and noise levels.
+  \item Display them in separate subplots.
+  \item Use \texttt{signalCompare} to determine which has higher power, and print the result.
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Conclusion and Next Steps}
+
+During this lab you have learned how to configure the MATLAB desktop layout, perform basic computations, visualize data with plots, write and debug a MATLAB script for signal analysis, and leverage the built-in help system.
