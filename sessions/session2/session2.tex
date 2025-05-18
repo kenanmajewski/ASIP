@@ -1,0 +1,522 @@
+\documentclass[a4paper,titlepage,11pt,twosides,floatssmall]{mwrep}
+\usepackage[left=2.5cm,right=2.5cm,top=1.0cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{ragged2e}
+\usepackage{systeme}
+\usepackage[utf8]{inputenc} % polskie znaki
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{physics}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{rotating}
+\usepackage[percent]{overpic}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+% \usetikzlibrary{pgfplots.groupplots}
+\usepackage{listings}
+\usepackage{matlab-prettifier}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{dirtree}
+\usepackage{forest}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tcolorbox}
+
+
+% \sisetup{detect-weight,exponent-product=\cdot,output-decimal-marker={,},per-mode=symbol,binary-units=true,range-phrase={-},range-units=single}
+% \SendSettingsToPgf
+%konfiguracje pakietu listings
+\setlength{\parindent}{0pt}
+\usepackage{parskip}
+
+\renewcommand{\labelitemi}{$\triangleright$} 
+
+\newlength{\mylen}
+\setbox1=\hbox{$\bullet$}\setbox2=\hbox{\tiny$\bullet$}
+\setlength{\mylen}{\dimexpr0.5\ht1-0.5\ht2}
+
+\renewcommand{\labelitemii}{\raisebox{\mylen}{\tiny$\bullet$}} 
+
+\tcbset{
+  exercisebox/.style={
+    colback=white,         % white background
+    colframe=black!20,        % black frame
+    coltitle=black,           % title text color
+    boxrule=0.1pt,         % thin line
+    arc=0mm,               % slightly rounded corners
+    left=1em,              % left padding
+    right=1em,             % right padding
+    top=1em,               % top padding
+    bottom=1em,            % bottom padding
+    fonttitle=\bfseries,   % bold title
+    title filled=false,    % title not filled
+    before skip=1.5em,     % vertical gap before box
+    after skip=1.5em       % vertical gap after box
+  }
+}
+
+\newtcolorbox[
+  auto counter,
+  number within=chapter
+]{exercise}[2][]{%
+  exercisebox,
+  title={Exercise~\thetcbcounter: #2},#1
+}
+
+\lstdefinestyle{matlabstyle}{
+    language=Matlab,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{white},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    tabsize=4,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)}
+}
+
+%wymiar tekstu (bez żywej paginy)
+\textwidth 160mm \textheight 247mm
+
+%ustawienia pakietu pgfplots
+\pgfplotsset{
+tick label style={font=\scriptsize},
+label style={font=\small},
+legend style={font=\small},
+title style={font=\small}
+}
+
+\def\figurename{Fig.}
+\def\tablename{Tab.}
+\def\listingname{Script}
+
+\renewcommand{\lstlistingname}{Script}
+%konfiguracja wyglądu linków
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=blue,
+}
+
+
+\begin{document}
+
+\frenchspacing
+\pagestyle{uheadings}
+
+%strona tytułowa
+\title{\huge \bf Aeronautical Systems Integration Project\vskip 0.1cm}
+\date{Warsaw 2025}
+
+\makeatletter
+\renewcommand{\maketitle}{\begin{titlepage}
+\begin{center}{\LARGE {\bf
+\vspace{4cm}
+WARSAW UNIVERSITY OF TECHNOLOGY \\
+The Faculty of Power and Aeronautical Engineering \\
+Division of Automation and Aeronautical Systems}}\\
+
+\vspace{4.3cm}
+\end{center}
+\begin{center}
+{\bf \LARGE \@title}
+\end{center}
+\vspace{1cm}
+\begin{center}
+{\bf \Large Lab 2: Signal Generation in MATLAB\vskip 0.1cm}
+\end{center}
+\vspace{6cm}
+\begin{center}
+{\bf  \@author \par}
+\end{center}
+\vspace{6cm}
+\begin{center}
+{\bf  Written by: \\M.Sc. Eng. Kenan Majewski\par}
+\end{center}
+\vspace*{\stretch{6}}
+\begin{center}
+\bf{\large{\@date\vskip 0.1cm}}
+\end{center}
+\end{titlepage}
+}
+\makeatother
+
+\maketitle
+
+\textbf{Objective}
+
+By the end of this lab session, you will be able to:
+\begin{itemize}
+    \item Understand and define key parameters for discrete-time signal generation, including sampling frequency, sampling period, signal duration, amplitude, fundamental frequency, phase, and duty cycle.
+    \item Generate common time-domain signals in MATLAB:
+    \begin{itemize}
+        \item Sinusoidal waves (sine and cosine).
+        \item Square waves, including control over duty cycle.
+        \item Rectangular pulses (single and trains).
+        \item Gaussian white noise with specified statistical properties.
+    \end{itemize}
+    \item Combine basic signals to create more complex composite waveforms (e.g., a signal corrupted by additive noise).
+    \item Effectively visualize and annotate these generated signals using MATLAB's plotting functionalities, including appropriate labeling of axes and titles.
+\end{itemize}
+
+\textbf{Prerequisites}
+\begin{itemize}
+    \item Successful completion of Lab 1: Fundamentals of the MATLAB Environment and Programming.
+    \item Working knowledge of MATLAB variables, vector and matrix operations, basic 2D plotting, and the creation/execution of M-file scripts.
+\end{itemize}
+
+\textbf{Recommended Supplementary Online Learning}
+\begin{itemize}
+    \item Review relevant concepts from the \textit{MATLAB Onramp} tutorial.
+    \item It is strongly recommended to engage with the \textit{"Signal Generation and Resampling"} module from the \textit{Core Signal Processing Techniques in MATLAB} learning path provided by MathWorks. This lab session will reinforce and provide practical application for many concepts introduced therein.
+\end{itemize}
+
+\tableofcontents
+
+\chapter{Introduction to Signal Generation}
+
+Aerospace systems, from navigation and communication to flight control and sensor suites, are fundamentally reliant on the generation, transmission, processing, and interpretation of various signals. These signals can represent physical quantities (e.g., temperature, pressure, acceleration from sensors), modulated information for communication links, or discrete commands within control systems. Initially, many of these signals originate in the continuous-time domain but are subsequently digitized for processing by on-board computers.
+
+The ability to accurately model and generate these diverse signals within a computational environment like MATLAB is a cornerstone of system design, analysis, and algorithm development. Simulation allows engineers to test signal processing techniques, evaluate system performance under various conditions, and validate designs before physical implementation.
+
+This laboratory session focuses on the practical generation of fundamental discrete-time signals in MATLAB. We will explore the creation of periodic waveforms such as sinusoids and square waves, aperiodic signals like rectangular pulses, and stochastic signals like Gaussian white noise. Emphasis will be placed on understanding the key parameters that define these signals like sampling frequency, signal duration, amplitude, frequency, phase, and duty cycle, and on effectively visualizing them in the time domain. The techniques learned here will serve as building blocks for more complex signal processing tasks in subsequent laboratories.
+
+\chapter{Foundations of Discrete-Time Signal Representation}
+
+Before generating any signal in a digital environment, it is crucial to establish the time-domain framework. Continuous-time signals are represented by discrete samples taken at regular intervals.
+
+\section{Sampling Parameters}
+\begin{itemize}
+    \item \textbf{Sampling Frequency (\texttt{fs})}: Defined as the number of samples acquired per unit of time, typically measured in Hertz (Hz) or samples per second. A higher sampling frequency generally provides a more accurate discrete representation of the underlying continuous signal, governed by principles such as the Nyquist-Shannon sampling theorem.
+    \begin{lstlisting}[style=matlabstyle]
+fs = 1000; % Sampling frequency set to 1000 Hz
+    \end{lstlisting}
+
+    \item \textbf{Sampling Period (\texttt{T})}: The time interval between two consecutive samples. It is the reciprocal of the sampling frequency.
+    \begin{lstlisting}[style=matlabstyle]
+T = 1/fs; % Sampling period in seconds
+    \end{lstlisting}
+
+    \item \textbf{Signal Duration (\texttt{duration})}: The total length of time for which the signal is to be generated or observed.
+    \begin{lstlisting}[style=matlabstyle]
+duration_sec = 2; % Signal duration of 2 seconds
+    \end{lstlisting}
+\end{itemize}
+
+\section{Time Vector (\texttt{t})}
+The time vector is a MATLAB array containing the discrete time instants at which each sample of the signal is defined. It forms the independent variable for our signal generation.
+
+\begin{itemize}
+    \item \textbf{Method 1: Using the Colon Operator}
+    This method is suitable when stepping by the sampling period. Care must be taken with the endpoint to ensure the correct number of samples.
+    \begin{lstlisting}[style=matlabstyle]
+% Ensure endpoint does not exceed desired duration by one sample
+t_vec1 = 0:T:duration_sec-T;
+
+% Alternative based on total number of points
+num_points = duration_sec * fs;
+t_vec2 = (0:num_points-1) * T;
+    \end{lstlisting}
+
+    \item \textbf{Method 2: Using \texttt{linspace}}
+    This function generates a specified number of points linearly spaced between a start and end value.
+    \begin{lstlisting}[style=matlabstyle]
+num_points = duration_sec * fs; % Ensure integer number of points
+t_vec3 = linspace(0, duration_sec, num_points);
+% Note: linspace includes the endpoint. If duration_sec is the exact end,
+% then the last point is 'duration_sec'. For strict adherence to
+% samples up to duration_sec-T, t_vec1 or t_vec2 might be preferred.
+% For many signal generation tasks, the subtle difference is minor.
+    \end{lstlisting}
+\end{itemize}
+
+\begin{exercise}{Time Vector Creation}
+Create a time vector \texttt{t} for a signal that is \texttt{1.5} seconds long and sampled at \texttt{250 Hz}. Display the first five and last five elements of \texttt{t}. Determine and display the total length of the vector \texttt{t}.
+\end{exercise}
+
+
+\chapter{Generation of Common Waveforms}
+This chapter details the generation and visualization of several fundamental signal types commonly encountered in engineering applications. For each signal, we will define its characteristic parameters, implement its generation in MATLAB, and plot the resulting waveform.
+
+\section{Sinusoidal Signals (Sine and Cosine)}
+Sinusoidal signals are ubiquitous in physical systems and signal processing. The general mathematical form for a discrete-time sinusoid is:
+\[ y[n] = A \cdot \sin(2 \pi f_0 nT + \phi) = A \cdot \sin(\omega_0 nT + \phi) \]
+or for cosine:
+\[ y[n] = A \cdot \cos(2 \pi f_0 nT + \phi) = A \cdot \cos(\omega_0 nT + \phi) \]
+where:
+\begin{itemize}
+    \item $A$ is the amplitude (peak value).
+    \item $f_0$ is the fundamental frequency of the sinusoid in Hertz (Hz).
+    \item $\omega_0 = 2 \pi f_0$ is the angular frequency in radians per second.
+    \item $nT$ represents the discrete time instants from the time vector \texttt{t}.
+    \item $\phi$ is the initial phase offset in radians.
+\end{itemize}
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating and Plotting a Sine Wave}]
+% Define signal parameters
+fs_sine = 1000;             % Sampling frequency in Hz
+T_sine = 1/fs_sine;         % Sampling period
+duration_sine = 1;          % Signal duration in seconds
+t_sine = 0:T_sine:duration_sine-T_sine; % Time vector
+
+A_sine = 2.5;               % Amplitude
+f0_sine = 5;                % Frequency in Hz (e.g., 5 cycles per second)
+phi_sine = pi/2;            % Phase offset in radians (e.g., 90 degrees)
+
+% Generate the sine wave
+y_sine = A_sine * sin(2*pi*f0_sine*t_sine + phi_sine);
+
+% Plot the sine wave
+figure;
+plot(t_sine, y_sine, 'b-', 'LineWidth', 1.5);
+title(['Sine Wave: A=' num2str(A_sine) ...
+       ', f_0=' num2str(f0_sine) ' Hz, \phi=' num2str(phi_sine/pi) '\pi rad']);
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+xlim([0, 2/f0_sine]); % Show at least two full cycles for clarity
+\end{lstlisting}
+
+\begin{exercise}{Cosine Wave Generation}
+Generate a cosine wave with an amplitude of \texttt{1.0}, a frequency of \texttt{8 Hz}, and a phase offset of \(-\pi/4\) radians. The signal should be generated for a duration of \texttt{0.75} seconds with a sampling frequency of \texttt{500 Hz}. Plot the generated cosine wave, ensuring appropriate labels and title.
+\end{exercise}
+
+\section{Square Waves}
+A square wave is a periodic, non-sinusoidal waveform that alternates between two distinct amplitude levels. It is characterized by its amplitude, frequency, and duty cycle.
+
+\begin{itemize}
+    \item \textbf{Duty Cycle}: The percentage of one period for which the signal remains at its higher amplitude value. A 50\% duty cycle results in a symmetric square wave.
+\end{itemize}
+
+MATLAB's Signal Processing Toolbox provides the \texttt{square()} function for generating square waves.
+The syntax is \texttt{y = square(2*pi*f0*t, duty\_cycle\_percent)}.
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Square Wave}]
+% Signal Processing Toolbox is required for the square() function
+
+% Define signal parameters
+fs_sq = 1000;
+T_sq = 1/fs_sq;
+duration_sq = 1.5; % seconds
+t_sq = (0:T_sq:duration_sq-T_sq);
+
+A_sq = 1.5;                 % Amplitude
+f0_sq = 2;                  % Frequency in Hz
+duty_cycle_percent = 25;    % Duty cycle (e.g., 25%)
+
+% Generate the square wave
+y_square = A_sq * square(2*pi*f0_sq*t_sq, duty_cycle_percent);
+
+% Plot the square wave
+figure;
+plot(t_sq, y_square, 'r-', 'LineWidth', 1.5);
+title(['Square Wave: A=' num2str(A_sq) ', f_0=' num2str(f0_sq) ...
+       ' Hz, Duty Cycle=' num2str(duty_cycle_percent) '%']);
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+ylim([-A_sq*1.2, A_sq*1.2]); % Adjust y-axis for better visualization
+\end{lstlisting}
+
+\begin{exercise}{Symmetric Square Wave}
+Generate a symmetric square wave (50\% duty cycle) with an amplitude of \texttt{3.0} and a frequency of \texttt{4 Hz}. The signal duration should be \texttt{1 second}, sampled at \texttt{800 Hz}. Plot the waveform.
+\end{exercise}
+
+\section{Rectangular Pulses (Aperiodic)}
+A single rectangular pulse is an aperiodic signal characterized by a constant non-zero amplitude for a finite duration (pulse width) and zero amplitude elsewhere.
+
+\begin{itemize}
+    \item \textbf{Pulse Width (\texttt{PW})}: The duration for which the pulse has its non-zero amplitude.
+    \item \textbf{Pulse Center (\texttt{t\_center})}: The time instant around which the pulse is centered.
+\end{itemize}
+
+A rectangular pulse can be generated manually using logical indexing or by using functions like \texttt{rectpuls} from the Signal Processing Toolbox.
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Single Rectangular Pulse Manually}]
+% Define signal parameters
+fs_pulse = 1000;
+T_pulse = 1/fs_pulse;
+duration_total = 1.0; % Total observation window in seconds
+% Create a time vector, e.g., from 0 to duration_total
+t_rect = 0:T_pulse:duration_total-T_pulse;
+
+A_pulse = 5.0;          % Pulse amplitude
+PW_pulse = 0.15;        % Pulse width in seconds
+t_center_pulse = 0.4;   % Pulse center time in seconds
+
+% Generate the rectangular pulse
+y_rect_pulse = zeros(size(t_rect)); % Initialize signal with zeros
+
+% Define 'on' period using logical indexing
+pulse_start_time = t_center_pulse - PW_pulse/2;
+pulse_end_time = t_center_pulse + PW_pulse/2;
+on_indices = (t_rect >= pulse_start_time) & (t_rect < pulse_end_time);
+y_rect_pulse(on_indices) = A_pulse;
+
+% Plot the rectangular pulse
+figure;
+plot(t_rect, y_rect_pulse, 'm-', 'LineWidth', 2);
+title(['Rectangular Pulse: A=' num2str(A_pulse) ', PW=' num2str(PW_pulse) ...
+       's, Center=' num2str(t_center_pulse) 's']);
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+ylim([-0.1*A_pulse, A_pulse*1.1]);
+\end{lstlisting}
+
+\begin{exercise}{Delayed Rectangular Pulse}
+Generate a rectangular pulse with an amplitude of \texttt{2.0}, a pulse width of \texttt{0.1 seconds}, centered at \texttt{t = 0.6 seconds}. The observation window should span from \texttt{0 to 1.2 seconds}, with a sampling frequency of \texttt{1200 Hz}. Plot the pulse.
+\end{exercise}
+
+\section{Gaussian White Noise (Stochastic Signal)}
+Gaussian White Noise (GWN) is a random signal characterized by a constant power spectral density across all frequencies (hence "white") and a Gaussian (normal) amplitude distribution. It is commonly used to model noise and disturbances in systems.
+
+\begin{itemize}
+    \item \textbf{Standard Deviation (\texttt{sigma\_noise})} or \textbf{Variance (\texttt{sigma\_noise\^2})}: These parameters define the spread or power of the noise. MATLAB's \texttt{randn} function generates samples from a standard normal distribution (mean 0, standard deviation 1).
+\end{itemize}
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating Gaussian White Noise}]
+% Define signal parameters
+fs_noise = 2000;            % Sampling frequency in Hz
+T_noise = 1/fs_noise;
+duration_noise = 0.5;       % Signal duration in seconds
+t_noise = 0:T_noise:duration_noise-T_noise;
+
+sigma_noise = 0.75;          % Desired standard deviation of the noise
+
+% Generate Gaussian white noise
+% randn(size(t_noise)) creates an array of N(0,1) samples matching the size of t_noise
+y_gwn = sigma_noise * randn(size(t_noise));
+
+% Plot the Gaussian white noise
+figure;
+plot(t_noise, y_gwn, 'k-');
+title(['Gaussian White Noise: \sigma=' num2str(sigma_noise)]);
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+\end{lstlisting}
+
+\begin{exercise}{Controlled Noise Power}
+Generate \texttt{1 second} of Gaussian white noise such that its variance is approximately \texttt{0.25}. Use a sampling frequency of \texttt{1000 Hz}. Plot the generated noise. (Recall that variance is the square of the standard deviation).
+\end{exercise}
+
+
+\chapter{Combining Signals}
+In practical scenarios, signals rarely exist in isolation. Desired signals are often corrupted by noise, or multiple signals are intentionally combined. Additive signal combination is a common model.
+
+Consider adding a noise component to a clean sinusoidal signal:
+\[ y_{\text{noisy}}[n] = y_{\text{clean\_sine}}[n] + y_{\text{noise}}[n] \]
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Noisy Sinusoidal Signal}]
+% Define parameters for the combined signal scenario
+fs_combo = 1000;
+T_combo = 1/fs_combo;
+duration_combo = 1; % seconds
+t_combo = (0:T_combo:duration_combo-T_combo);
+
+% Parameters for the clean sine wave component
+A_clean = 1.0;
+f0_clean = 7; % Hz
+y_clean_sine = A_clean * sin(2*pi*f0_clean*t_combo);
+
+% Parameters for the additive noise component
+sigma_noise_combo = 0.25; % Standard deviation of the noise
+noise_component = sigma_noise_combo * randn(size(t_combo));
+
+% Combine the signals by addition
+y_noisy_sine = y_clean_sine + noise_component;
+
+% Plot both the clean and noisy signals for comparison
+figure;
+subplot(2,1,1); % Upper subplot for the clean signal
+plot(t_combo, y_clean_sine, 'b-', 'LineWidth', 1);
+title('Clean Sinusoidal Signal');
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+
+subplot(2,1,2); % Lower subplot for the noisy signal
+plot(t_combo, y_noisy_sine, 'r-', 'LineWidth', 1);
+title(['Noisy Sinusoidal Signal (\sigma_{noise}=', num2str(sigma_noise_combo), ')']);
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+sgtitle('Signal Combination: Sine Wave with Additive Noise'); % Overall title for the figure
+\end{lstlisting}
+
+\begin{exercise}{Noisy Square Wave}
+\begin{enumerate}
+    \item Generate a clean square wave with an amplitude of \texttt{2.5}, frequency of \texttt{3 Hz}, and a 50\% duty cycle. The signal duration should be \texttt{1.2 seconds} with \texttt{fs = 800 Hz}.
+    \item Generate Gaussian white noise with a standard deviation of \texttt{0.6} for the same duration and sampling frequency.
+    \item Create a noisy square wave by adding the noise to the clean square wave.
+    \item Plot the clean square wave in the top subplot and the noisy square wave in the bottom subplot of a single figure. Ensure all plots are appropriately labeled.
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Consolidated Laboratory Exercises}
+
+This chapter provides a set of exercises to consolidate the concepts of signal generation covered in this laboratory session. Ensure your MATLAB scripts are well-commented and your plots are clearly labeled.
+
+\begin{exercise}{Specific Sinusoidal Waveform}
+Generate a sinusoidal signal defined by the equation:
+\[ y(t) = 2.0 \cdot \cos(2\pi \cdot 6 t + \pi/6) \]
+The signal should be generated for a duration of \texttt{1.25 seconds} with a sampling frequency of \texttt{250 Hz}. Plot the signal, ensuring that the plot clearly visualizes at least two complete cycles of the waveform. Include appropriate titles and axis labels.
+\end{exercise}
+
+\begin{exercise}{Generation of a Pulse Train}
+Create a signal that represents a train of \textbf{four} identical rectangular pulses.
+\begin{itemize}
+    \item Each pulse must have an amplitude of \texttt{1.5}.
+    \item Each pulse must have a width of \texttt{0.04 seconds}.
+    \item The pulses should be centered at time instants \texttt{t = 0.1s, t = 0.3s, t = 0.5s, and t = 0.7s}.
+    \item The total observation window for the signal should be \texttt{1 second}, sampled at a frequency of \texttt{2000 Hz}.
+\end{itemize}
+Plot the resulting pulse train. (Hint: You may generate each pulse individually and sum them, or utilize more advanced logical indexing techniques for a more compact solution.)
+\end{exercise}
+
+\begin{exercise}{Complex Composite Signal Synthesis}
+Synthesize a composite signal by summing the following three distinct components:
+\begin{enumerate}
+    \item A sine wave with: Amplitude = \texttt{1.8}, Frequency = \texttt{2 Hz}, Phase = \(-\pi/2\) radians.
+    \item A square wave with: Amplitude = \texttt{0.7}, Frequency = \texttt{0.5 Hz}, Duty Cycle = \texttt{60\%}.
+    \item Gaussian white noise with: Standard deviation = \texttt{0.3}.
+\end{enumerate}
+All component signals, and thus the final composite signal, must be generated for a total duration of \texttt{3 seconds} with a sampling frequency of \texttt{600 Hz}.
+Plot the final composite signal. As an optional extension, also generate plots of each individual component signal in separate subplots before displaying the plot of their sum, to better visualize the contribution of each part.
+\end{exercise}
+
+\chapter{Conclusion and Outlook}
+
+This laboratory session has equipped you with the fundamental MATLAB techniques for generating a variety of common discrete-time signals, including sinusoids, square waves, rectangular pulses, and Gaussian white noise. You have also gained experience in combining these signals to simulate more realistic scenarios, such as signals corrupted by additive noise. The ability to define signal parameters accurately, implement their generation programmatically, and visualize them effectively in the time domain is critical for a wide range of engineering analyses.
+
+The skills developed in this session form an essential prerequisite for subsequent laboratories. In the upcoming sessions, we will build upon this foundation to explore methods for processing and analyzing these generated signals. This will include an introduction to basic digital filtering techniques aimed at noise reduction and signal separation, as well as an exploration of frequency-domain analysis methods. These advanced topics will further enhance your capability to model and interpret signals encountered within avionic systems.
+
+
+
+% \newpage
+% \bibliographystyle{ieeetr}
+% \bibliography{references}
+
+\end{document}
