@@ -1,32 +1,231 @@
+\documentclass[a4paper,titlepage,11pt,twosides,floatssmall]{mwrep}
+\usepackage[left=2.5cm,right=2.5cm,top=1.0cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{ragged2e}
+\usepackage{systeme}
+\usepackage[utf8]{inputenc} % polskie znaki
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{physics}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{rotating}
+\usepackage[percent]{overpic}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+% \usetikzlibrary{pgfplots.groupplots}
+\usepackage{listings}
+\usepackage{matlab-prettifier}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{dirtree}
+\usepackage{forest}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tcolorbox}
+
+
+% \sisetup{detect-weight,exponent-product=\cdot,output-decimal-marker={,},per-mode=symbol,binary-units=true,range-phrase={-},range-units=single}
+% \SendSettingsToPgf
+%konfiguracje pakietu listings
+\setlength{\parindent}{0pt}
+\usepackage{parskip}
+
+\renewcommand{\labelitemi}{$\triangleright$} 
+
+\tcbset{
+  exercisebox/.style={
+    colback=white,         % white background
+    colframe=black!20,        % black frame
+    coltitle=black,           % title text color
+    boxrule=0.1pt,         % thin line
+    arc=0mm,               % slightly rounded corners
+    left=1em,              % left padding
+    right=1em,             % right padding
+    top=1em,               % top padding
+    bottom=1em,            % bottom padding
+    fonttitle=\bfseries,   % bold title
+    title filled=false,    % title not filled
+    before skip=1.5em,     % vertical gap before box
+    after skip=1.5em       % vertical gap after box
+  }
+}
+
+\newtcolorbox[
+  auto counter,
+  number within=chapter
+]{exercise}[2][]{%
+  exercisebox,
+  title={Exercise~\thetcbcounter: #2},#1
+}
+
+\lstdefinestyle{matlabstyle}{
+    language=Matlab,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{white},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    tabsize=4,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)}
+}
+
+%wymiar tekstu (bez żywej paginy)
+\textwidth 160mm \textheight 247mm
+
+%ustawienia pakietu pgfplots
+\pgfplotsset{
+tick label style={font=\scriptsize},
+label style={font=\small},
+legend style={font=\small},
+title style={font=\small}
+}
+
+\def\figurename{Fig.}
+\def\tablename{Tab.}
+\def\listingname{Script}
+
+\renewcommand{\lstlistingname}{Script}
+%konfiguracja wyglądu linków
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=blue,
+}
+
+
+%konfiguracja liczby pływających elementów
+% \setcounter{topnumber}{0}%2
+% \setcounter{bottomnumber}{3}%1
+% \setcounter{totalnumber}{5}%3
+% %\renewcommand{\textfraction}{0.01}%0.2
+% %\renewcommand{\topfraction}{0.99}%0.7
+% \renewcommand{\bottomfraction}{0.95}%0.3
+% \renewcommand{\floatpagefraction}{0.35}%0.5
+
+\begin{document}
+
+\frenchspacing
+\pagestyle{uheadings}
+
+%strona tytułowa
+\title{\huge \bf Aeronautical Systems Integration Project\vskip 0.1cm}
+\date{Warsaw 2025}
+
+\makeatletter
+\renewcommand{\maketitle}{\begin{titlepage}
+\begin{center}{\LARGE {\bf
+\vspace{4cm}
+WARSAW UNIVERSITY OF TECHNOLOGY \\
+The Faculty of Power and Aeronautical Engineering \\
+Division of Automation and Aeronautical Systems}}\\
+
+\vspace{4.3cm}
+\end{center}
+\begin{center}
+{\bf \LARGE \@title}
+\end{center}
+\vspace{1cm}
+\begin{center}
+{\bf \Large Lab 1: Introduction to MATLAB\vskip 0.1cm}
+\end{center}
+\vspace{6cm}
+\begin{center}
+{\bf  \@author \par}
+\end{center}
+\vspace{6cm}
+\begin{center}
+{\bf  Written by: \\M.Sc. Eng. Kenan Majewski\par}
+\end{center}
+\vspace*{\stretch{6}}
+\begin{center}
+\bf{\large{\@date\vskip 0.1cm}}
+\end{center}
+\end{titlepage}
+}
+\makeatother
+
+\maketitle
+
+
+\textbf{Objective}
+
+By the end of this lab session, you will be able to:
+\begin{itemize}
+    \item Navigate the MATLAB Desktop Environment, including the Command Window, Workspace, Editor, and Current Folder panels.
+    \item Perform fundamental arithmetic operations and understand MATLAB’s syntax for both scalar and array math.
+    \item Define and manipulate variables of different types: scalars, row and column vectors, and multi-dimensional matrices.
+    \item Use basic indexing techniques to access, modify, and extract specific elements or sub-arrays.
+    \item Create simple 2D plots using the \texttt{plot} function, customize plots with titles, axis labels, and grid lines.
+    \item Write, save, and execute basic MATLAB scripts (M-files), and understand the workflow between the Editor and Command Window.
+    \item Use MATLAB’s built-in documentation tools such as \texttt{help}, \texttt{doc}, and the Help Browser to explore function usage and examples.
+    \item Begin building confidence in using MATLAB as a tool for solving numerical and engineering problems.
+\end{itemize}
+
+\textbf{Prerequisites}
+\begin{itemize}
+    \item Access to a computer with MATLAB installed and functioning.
+    \item (Recommended) Completion or partial completion of the \textit{MATLAB Onramp} online tutorial to familiarize yourself with core concepts: \url{https://matlabacademy.mathworks.com}
+\end{itemize}
+
+\tableofcontents
+
 \chapter{Introduction}
 
-MATLAB (MATrix LABoratory) is a versatile high-level programming environment widely adopted in academia and industry for numerical computation, 
-data visualization, algorithm development, and application deployment. In this avionics course, MATLAB serves as our principal
-simulation and analysis platform. Through interactive command-window sessions, script and function files, and built-in toolboxes, you will learn to 
-generate, manipulate, and interpret signals representative of those encountered in real-world aircraft systems.
+MATLAB (MATrix LABoratory) is a versatile high-level programming environment widely adopted in both academia and industry for numerical computation, data analysis, visualization, algorithm development, and rapid prototyping. Its intuitive syntax, extensive library of built-in functions, and integrated development environment (IDE) make it especially valuable for engineers and scientists working in areas such as signal processing, control systems, machine learning, and avionics.
 
-This first lab is designed to introduce the MATLAB desktop environment including the Command Window, Workspace, Editor, and Figure windows;
-demonstrate basic arithmetic operations, variable handling, and array manipulation; show how to visualize data with plotting functions; 
-guide you through creation and execution of MATLAB scripts (M-files); and point you toward the extensive help resources built into MATLAB.
-By the end of Lab 1, you will be comfortable navigating the environment, writing simple scripts, and using MATLAB’s help system to explore functions on your own.
+In this course, MATLAB serves as the primary platform for numerical computing and data analysis. Through a hands-on approach, you will develop a working familiarity with MATLAB’s core capabilities, including signal generation, data manipulation, and frequency-domain analysis. You will explore both interactive computing through the Command Window and structured programming using script and function files. Along the way, you will learn to apply built-in functions and toolboxes that simplify a wide range of computational tasks commonly encountered in engineering and scientific work.
+
+
+This first lab is designed to introduce the MATLAB desktop environment, including the Command Window, Workspace, Editor, Current Folder browser, and Figure windows. You will learn how to perform basic operations such as arithmetic, variable assignment, and matrix manipulation; create clear visualizations of time-domain signals using built-in plotting functions; write and run MATLAB scripts (M-files); and explore documentation using the \texttt{help} and \texttt{doc} systems.
+
+By the end of Lab 1, you should be able to comfortably navigate and configure the MATLAB desktop environment, work with variables, vectors, and matrices, plot and annotate simple signals, write and execute reusable code in script files, and use built-in help tools to explore new functions independently.
+
+These foundational skills will support more advanced signal analysis and simulation exercises in subsequent labs. Whether you are new to MATLAB or refreshing previous experience, this lab ensures that all students begin the course with a strong working baseline.
+
 
 
 
 \chapter{The MATLAB Desktop Environment}
 
 
-\section{Overview of Panels}
-When MATLAB starts you will see several panels arranged in the default layout. The \textbf{Command Window} is used to enter commands and functions interactively.
-You can see immediate feedback there. The \textbf{Workspace Browser} displays all current variables, their sizes and types. The \textbf{Current Folder} panel 
-lists files in your working directory. The \textbf{Editor} opens script and function files for creation and debugging. Any plots you generate appear in one or more \textbf{Figure Window}s.
+When MATLAB launches, you are presented with an integrated development environment composed of several key panels. The central component is the \textbf{Command Window}, where you can interactively enter commands, run functions, and view immediate results. This is the primary interface for quick experimentation and computation.
 
-\section{Customizing Your Layout}
-To adjust which panels are visible use the \texttt{Home} tab and click \texttt{Layout}. You can dock or undock panels by dragging their title bars. 
-If you prefer more space for the Editor, collapse the Folder and Workspace panels. If you need to monitor variables, expand the Workspace to full height.  
+Adjacent to the Command Window is the \textbf{Workspace Browser}, which displays all currently defined variables, including their names, sizes, types, and values. This panel is useful for keeping track of your data during a session. The \textbf{Current Folder} panel shows the contents of your working directory, making it easy to navigate files, open scripts, or load data sets.
 
-\section{Using the Command History}
-The \textbf{Command History} pane records all commands you have entered. You can double-click a previous command to resend it to the Command Window. 
-To clear the history, right-click and choose \texttt{Clear Command Window}.
+The \textbf{Editor} is where you write and modify script files (\texttt{.m} files) and functions. It includes syntax highlighting, automatic indentation, and built-in debugging tools, making it ideal for developing more complex code. When you generate plots or visualizations, they appear in one or more dedicated \textbf{Figure Windows}, which open automatically as needed.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=1
+    \linewidth]{workspace.png}
+    \caption{The MATLAB Desktop Environment.}
+    \label{fig:ch2:lie}
+\end{figure}
+
+The desktop layout can be customized to suit your preferences. You can add or remove panels by clicking the \texttt{Layout} button in the \texttt{Home} tab. Panels can also be resized, docked, or undocked by dragging their title bars. For example, if you are focused on editing code, you may want to maximize the Editor and hide the Current Folder or Workspace. Conversely, if you're analyzing data, keeping the Workspace visible can be helpful.
+
+MATLAB also maintains a \textbf{Command History} pane that logs every command you've entered during the session. You can scroll through this history, double-click to re-execute previous commands, or copy them into scripts. To clear the command log, simply right-click within the history pane and select \texttt{Clear Command History} or \texttt{Clear Command Window} depending on your intent.
+
 
 
 \chapter{Basic Operations and Variables}
@@ -295,7 +494,7 @@ end
 function y = scaleAndShift(x, scale, offset)
 % scaleAndShift  Scale array and add an offset
 %   y = scaleAndShift(x, scale, offset) multiplies each element of x 
-%   by scalar \texttt{scale} then adds \texttt{offset}.
+%   by scalar {scale} then adds {offset}.
 %
 %   Example:
 %     x = [1 2 3];
@@ -677,4 +876,14 @@ x = sin(2*pi*60*t) + 0.5*randn(size(t));
 
 \chapter{Conclusion and Next Steps}
 
-During this lab you have learned how to configure the MATLAB desktop layout, perform basic computations, visualize data with plots, write and debug a MATLAB script for signal analysis, and leverage the built-in help system.
+During this lab, you have learned how to configure the MATLAB desktop layout to suit your workflow, perform essential arithmetic and array-based computations, and visualize numerical data using MATLAB’s built-in plotting tools. You also wrote and executed a simple MATLAB script that generates and analyzes a noisy sine wave, reinforcing your understanding of variable creation, vectorized operations, and basic programming structure. Additionally, you explored the MATLAB help system to independently access documentation and syntax examples, a critical skill for continued learning.
+
+These foundational skills lay the groundwork for more advanced topics to come. In the next session, we will expand on signal creation by generating a variety of fundamental waveforms including sine, square, and pulse trains, as well as simulating noise such as Gaussian white noise. You will also simulate simple sensor outputs and begin to examine signals in the time domain. To support this, you are encouraged to review the \textit{Signal Generation and Resampling} module available in the \textit{Core Signal Processing Techniques in MATLAB} learning path, which provides useful background for Lab 2.
+
+
+
+% \newpage
+% \bibliographystyle{ieeetr}
+% \bibliography{references}
+
+\end{document}
