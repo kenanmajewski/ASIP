@@ -1,0 +1,117 @@
+% labstyle.sty - Custom LaTeX style file for standardized lab report title pages
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{labstyle}[2025/05/25 Lab Style Page Style]
+
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{titling}
+\RequirePackage{geometry}
+\RequirePackage{tcolorbox}
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+\RequirePackage{amsfonts}
+\RequirePackage{amssymb}
+\RequirePackage{amsmath}
+\RequirePackage{listings}
+
+
+\setlength{\parindent}{0pt}
+\RequirePackage{parskip}
+
+\renewcommand{\labelitemi}{$\triangleright$} 
+
+\newlength{\mylen}
+\setbox1=\hbox{$\bullet$}\setbox2=\hbox{\tiny$\bullet$}
+\setlength{\mylen}{\dimexpr0.5\ht1-0.5\ht2}
+
+\renewcommand{\labelitemii}{\raisebox{\mylen}{\tiny$\bullet$}} 
+
+
+
+\lstdefinestyle{matlabstyle}{
+    language=Matlab,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{white},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    tabsize=4,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)}
+}
+
+\tcbset{
+  exercisebox/.style={
+    colback=white,         % white background
+    colframe=black!20,     % black frame
+    coltitle=black,        % title text color
+    boxrule=0.1pt,         % thin line
+    arc=0mm,               % slightly rounded corners
+    left=1em,              % left padding
+    right=1em,             % right padding
+    top=1em,               % top padding
+    bottom=1em,            % bottom padding
+    fonttitle=\bfseries,   % bold title
+    title filled=false,    % title not filled
+    before skip=1.5em,     % vertical gap before box
+    after skip=1.5em       % vertical gap after box
+  }
+}
+
+\newtcolorbox[
+  auto counter,
+  number within=chapter
+]{exercise}[2][]{%
+  exercisebox,
+  title={Exercise~\thetcbcounter: #2},#1
+}
+
+\def\figurename{Fig.}
+\def\tablename{Tab.}
+
+\renewcommand{\lstlistingname}{Script}
+% Default geometry (can be overridden by user)
+\geometry{left=2.5cm,right=2.5cm,top=1.0cm,bottom=2.5cm}
+
+% Define commands for metadata
+\newcommand{\labtitle}[1]{\def\@labtitle{#1}}
+\newcommand{\labnumber}[1]{\def\@labnumber{#1}}
+\newcommand{\labauthor}[1]{\def\@labauthor{#1}}
+\newcommand{\labdate}[1]{\def\@labdate{#1}}
+\newcommand{\lablogo}[1]{\def\@lablogo{#1}}
+
+% Defaults if not set
+\providecommand{\@labtitle}{Aeronautical Systems Integration Project}
+\providecommand{\@labnumber}{Lab Title}
+\providecommand{\@labauthor}{Author Name}
+\providecommand{\@labinstructor}{Instructor Name}
+\providecommand{\@labdate}{Date}
+\providecommand{\@lablogo}{logo.png}
+
+% Redefine \maketitle
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \centering
+    \includegraphics[width=1.0\textwidth]{\@lablogo}\\[3.5cm]
+    {\Huge\bfseries \@labtitle}\\[1cm]
+    {\Large\bfseries \@labnumber}\\[9.5cm]
+    \begin{flushleft}
+      \Large \textbf{Written by:} \\ \@labauthor \\[0.5cm]
+      \Large \textbf{Date:} \\ \@labdate
+    \end{flushleft}
+    \vfill
+  \end{titlepage}%
+}
+
+\endinput
