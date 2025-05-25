@@ -1,0 +1,350 @@
+\documentclass[a4paper,titlepage,11pt,twosides,floatssmall]{mwrep}
+\usepackage[left=2.5cm,right=2.5cm,top=1.0cm,bottom=2.5cm]{geometry}
+\usepackage{ragged2e}
+\usepackage{systeme}
+\usepackage[utf8]{inputenc} % polskie znaki
+\usepackage[T1]{fontenc}
+
+\usepackage{physics}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage[percent]{overpic}
+\usepackage{pgfplots}
+\usepackage{matlab-prettifier}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{subcaption}
+
+
+\usepackage{../../labstyle}
+
+
+\labtitle{Aeronautical Systems Integration Project}
+\labnumber{Lab 3: Basic Digital Filtering in MATLAB}
+\labauthor{M.Sc. Eng. Kenan Majewski}
+\labdate{Warsaw, 2025}
+\lablogo{../../fig/logos/logomeilX.png}
+
+
+\textwidth 160mm \textheight 247mm
+
+\pgfplotsset{
+tick label style={font=\scriptsize},
+label style={font=\small},
+legend style={font=\small},
+title style={font=\small}
+}
+
+
+
+%konfiguracja wyglądu linków
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=blue,
+}
+
+
+
+\begin{document}
+
+\frenchspacing
+
+\pagestyle{uheadings}
+
+\maketitle
+
+\textbf{Objective}
+
+By the end of this lab session, you will be able to:
+\begin{itemize}
+    \item Understand the basic concept of digital filtering and its purpose (e.g., noise reduction, signal separation).
+    \item Implement and apply a Moving Average (FIR) filter to a noisy signal in MATLAB.
+    \item Understand the effect of the moving average filter's window length on its smoothing characteristics.
+    \item Implement and apply a simple first-order recursive (IIR) filter.
+    \item Utilize the \texttt{filter()} function in MATLAB to apply FIR and IIR filters using their numerator and denominator coefficients.
+    \item Observe and qualitatively compare the time-domain output of filtered signals with the original noisy signals.
+    \item Gain an initial appreciation for how filtering affects a signal's frequency content (visual inspection of plots).
+\end{itemize}
+
+\textbf{Prerequisites}
+\begin{itemize}
+    \item Successful completion of Lab 1 and Lab 2, covering MATLAB fundamentals and signal generation.
+    \item Ability to generate noisy signals in MATLAB (e.g., a sinusoid corrupted by additive Gaussian white noise).
+\end{itemize}
+
+\textbf{Recommended Supplementary Online Learning}
+\begin{itemize}
+    \item Review relevant concepts from the \textit{MATLAB Onramp} tutorial.
+    \item It is strongly recommended to engage with the \textit{"Signal Generation and Resampling"} module from the \textit{Core Signal Processing Techniques in MATLAB} learning path provided by MathWorks. This lab session will reinforce and provide practical application for many concepts introduced therein.
+\end{itemize}
+
+\tableofcontents
+
+\chapter{Introduction to Digital Filtering}
+
+Digital filtering is a fundamental operation in signal processing, employed to modify or enhance a signal by selectively attenuating or passing certain frequency components. In many engineering applications, including avionics, signals acquired from sensors or transmitted through communication channels are often corrupted by noise, interference, or unwanted components. Digital filters provide a powerful and flexible means to remove such disturbances, extract desired information, or shape the signal's spectral characteristics.
+
+This laboratory session introduces the concepts and practical implementation of basic digital filters in MATLAB. We will focus on two common types of linear time-invariant (LTI) filters: Finite Impulse Response (FIR) filters, specifically the moving average filter, and simple Infinite Impulse Response (IIR) filters. Students will learn how to design and apply these filters to noisy signals, observe their effects in both the time and frequency domains (qualitatively), and understand the trade-offs involved.
+
+The primary MATLAB function for applying digital filters that we will utilize is \texttt{filter()}. We will also touch upon concepts of filter coefficients and visualizing filter responses, although a deep dive into filter design theory is beyond the scope of this introductory session.
+
+
+\chapter{Fundamentals of Digital Filters}
+
+A digital filter operates on a discrete-time input signal \(x[n]\) to produce a discrete-time output signal \(y[n]\). The relationship between the input and output is typically described by a linear constant-coefficient difference equation.
+
+\section{Basic Filter Concepts}
+\begin{itemize}
+    \item \textbf{Filter Coefficients}: These are the numerical values that define the characteristics of the filter. For many common filters, these are represented by two sets of coefficients: \(b_k\) (numerator or feedforward coefficients) and \(a_k\) (denominator or feedback coefficients).
+    \item \textbf{Impulse Response}: The output of a filter when the input is a unit impulse signal \(\delta[n]\). The impulse response, \(h[n]\), completely characterizes an LTI filter.
+    \item \textbf{Frequency Response}: Describes how the filter affects sinusoidal components of different frequencies. It indicates the gain and phase shift introduced by the filter at each frequency. Common filter types based on frequency response include:
+        \begin{itemize}
+            \item \textbf{Low-pass filter (LPF)}: Passes low-frequency components and attenuates high-frequency components.
+            \item \textbf{High-pass filter (HPF)}: Passes high-frequency components and attenuates low-frequency components.
+            \item \textbf{Band-pass filter (BPF)}: Passes frequencies within a certain band and attenuates frequencies outside that band.
+            \item \textbf{Band-stop filter (BSF) / Notch filter}: Attenuates frequencies within a certain band and passes frequencies outside that band.
+        \end{itemize}
+\end{itemize}
+
+\section{Filter Categories}
+Digital filters are broadly classified into two main categories:
+
+\begin{itemize}
+    \item \textbf{Finite Impulse Response (FIR) Filters}:
+        \begin{itemize}
+            \item The impulse response \(h[n]\) is of finite duration.
+            \item The output \(y[n]\) depends only on present and past input samples.
+            \item The difference equation has only \(b_k\) coefficients (all \(a_k\) are zero except \(a_0=1\)).
+            \[ y[n] = \sum_{k=0}^{M} b_k x[n-k] \]
+            \item FIR filters are inherently stable and can be designed to have linear phase, which is desirable in many applications as it avoids phase distortion.
+        \end{itemize}
+
+    \item \textbf{Infinite Impulse Response (IIR) Filters}:
+        \begin{itemize}
+            \item The impulse response \(h[n]\) is theoretically of infinite duration (though it typically decays to negligible values).
+            \item The output \(y[n]\) depends on present and past input samples, as well as past output samples (feedback).
+            \item The difference equation involves both \(b_k\) and \(a_k\) coefficients.
+            \[ \sum_{k=0}^{N} a_k y[n-k] = \sum_{k=0}^{M} b_k x[n-k] \]
+            Conventionally, \(a_0=1\), so this is often written as:
+            \[ y[n] = \sum_{k=0}^{M} b_k x[n-k] - \sum_{k=1}^{N} a_k y[n-k] \]
+            \item IIR filters can achieve a desired frequency response with a lower filter order (fewer coefficients) compared to FIR filters, making them computationally more efficient. However, they can be unstable if not designed carefully and generally do not have linear phase.
+        \end{itemize}
+\end{itemize}
+
+\section{The \texttt{filter()} Function in MATLAB}
+MATLAB's primary function for applying LTI digital filters is \texttt{filter(b, a, x)}, where:
+\begin{itemize}
+    \item \texttt{b} is a vector of the numerator (feedforward) coefficients \([b_0, b_1, ..., b_M]\).
+    \item \texttt{a} is a vector of the denominator (feedback) coefficients \([a_0, a_1, ..., a_N]\). For FIR filters, \texttt{a} is typically set to \texttt{1} (or \texttt{[1]} as \(a_0=1\) and other \(a_k=0\)).
+    \item \texttt{x} is the input signal vector.
+\end{itemize}
+The function returns the filtered output signal vector \texttt{y}.
+
+
+\chapter{Moving Average Filter (FIR)}
+The moving average filter is one of the simplest FIR low-pass filters. It operates by averaging a number of recent input samples to produce each output sample. This averaging process tends to smooth out rapid fluctuations (high-frequency noise) in the signal.
+
+\section{Principle and Implementation}
+A \(K\)-point moving average filter is defined by the difference equation:
+\[ y[n] = \frac{1}{K} \sum_{k=0}^{K-1} x[n-k] \]
+This means the output at time \(n\) is the average of the current input and the \(K-1\) previous input samples.
+
+The filter coefficients for a \(K\)-point moving average filter are:
+\begin{itemize}
+    \item Numerator coefficients \texttt{b}: A vector of \(K\) elements, each equal to \(1/K\).
+    \[ b = \left[ \frac{1}{K}, \frac{1}{K}, ..., \frac{1}{K} \right] \quad (K \text{ terms}) \]
+    \item Denominator coefficient \texttt{a}: Simply \texttt{1}.
+\end{itemize}
+
+\begin{lstlisting}[style=matlabstyle, caption={Implementing a Moving Average Filter}]
+% --- Generate a Noisy Signal (Example from Lab 2) ---
+fs = 1000;      % Sampling frequency
+T = 1/fs;
+duration = 1;   % seconds
+t = (0:T:duration-T);
+
+f0_signal = 10; % Frequency of desired sine wave
+A_signal = 1;
+clean_signal = A_signal * sin(2*pi*f0_signal*t);
+
+noise_std = 0.5;
+noise = noise_std * randn(size(t));
+noisy_signal = clean_signal + noise;
+
+% --- Moving Average Filter Parameters ---
+K = 10; % Window length of the moving average filter (e.g., 10 points)
+
+% Define filter coefficients
+b_ma = (1/K) * ones(1, K); % Numerator coefficients
+a_ma = 1;                  % Denominator coefficient (for FIR)
+
+% --- Apply the Moving Average Filter ---
+filtered_signal_ma = filter(b_ma, a_ma, noisy_signal);
+
+% --- Plotting ---
+figure;
+subplot(3,1,1);
+plot(t, clean_signal, 'k-', 'LineWidth',1);
+title('Original Clean Signal');
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+
+subplot(3,1,2);
+plot(t, noisy_signal, 'b-');
+title(['Noisy Signal (Noise Std Dev: ', num2str(noise_std), ')']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+
+subplot(3,1,3);
+plot(t, filtered_signal_ma, 'r-', 'LineWidth',1.5);
+title(['Filtered Signal (Moving Average, K=', num2str(K), ')']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+
+sgtitle('Moving Average Filtering Example');
+\end{lstlisting}
+
+\section{Effect of Window Length (\texttt{K})}
+The window length \(K\) is a critical parameter for the moving average filter:
+\begin{itemize}
+    \item \textbf{Small \(K\)}: Less smoothing, faster response to changes in the signal, but less effective at noise attenuation.
+    \item \textbf{Large \(K\)}: More smoothing, slower response to changes (introduces more lag or "smearing" of signal features), but more effective at attenuating high-frequency noise.
+\end{itemize}
+
+\begin{exercise}{Varying Window Length of Moving Average Filter}
+\begin{enumerate}
+    \item Generate a noisy sine wave similar to the example provided (e.g., 5 Hz sine wave, amplitude 1, corrupted by Gaussian noise with std dev 0.4, for 1 second, fs=1000 Hz).
+    \item Apply a moving average filter to this noisy signal using three different window lengths: \(K=5\), \(K=15\), and \(K=30\).
+    \item Plot the original noisy signal and the three filtered outputs in separate subplots of a single figure.
+    \item Observe and briefly comment on how the smoothness of the filtered signal and the attenuation of noise change with different values of \(K\). Note any perceived lag or distortion of the underlying sine wave.
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Simple First-Order Recursive Filter (IIR)}
+A simple first-order recursive (IIR) low-pass filter can be described by the difference equation:
+\[ y[n] = (1-\alpha)x[n] + \alpha y[n-1] \]
+where \(0 \le \alpha < 1\) is a filter coefficient that controls the amount of smoothing.
+\begin{itemize}
+    \item As \(\alpha \to 0\), the filter has less smoothing (output follows input more closely).
+    \item As \(\alpha \to 1\), the filter has more smoothing (output changes more slowly).
+\end{itemize}
+
+This equation can be rewritten to match the standard form for the \texttt{filter()} function:
+\[ y[n] - \alpha y[n-1] = (1-\alpha)x[n] \]
+From this, we can identify the coefficients:
+\begin{itemize}
+    \item Numerator coefficient \texttt{b}: \texttt{[(1-\(\alpha\))]}
+    \item Denominator coefficients \texttt{a}: \texttt{[1, -\(\alpha\)]}
+\end{itemize}
+
+\begin{lstlisting}[style=matlabstyle, caption={Implementing a First-Order Recursive (IIR) Filter}]
+% --- Use the same noisy_signal as in the Moving Average example ---
+% fs = 1000; t, noisy_signal should be available from previous section
+
+% --- First-Order Recursive Filter Parameter ---
+alpha = 0.9; % Filter coefficient (0 <= alpha < 1)
+             % Higher alpha means more smoothing
+
+% Define filter coefficients
+b_iir = (1 - alpha);        % Numerator coefficient
+a_iir = [1, -alpha];        % Denominator coefficients
+
+% --- Apply the First-Order IIR Filter ---
+filtered_signal_iir = filter(b_iir, a_iir, noisy_signal);
+
+% --- Plotting (Compare with Noisy Signal) ---
+figure;
+subplot(2,1,1);
+plot(t, noisy_signal, 'b-');
+title(['Noisy Signal (Noise Std Dev: ', num2str(noise_std), ')']); % Assuming noise_std is defined
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+
+subplot(2,1,2);
+plot(t, filtered_signal_iir, 'g-', 'LineWidth',1.5);
+title(['Filtered Signal (First-Order IIR, \alpha=', num2str(alpha), ')']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+
+sgtitle('First-Order Recursive IIR Filtering Example');
+\end{lstlisting}
+
+\begin{exercise}{Effect of \(\alpha\) in First-Order IIR Filter}
+\begin{enumerate}
+    \item Generate a noisy square wave (e.g., 2 Hz square wave, amplitude 1.5, 50\% duty cycle, corrupted by Gaussian noise std dev 0.5, for 2 seconds, fs=500 Hz).
+    \item Apply a first-order recursive IIR filter to this noisy signal using two different values for \(\alpha\): \(\alpha = 0.7\) and \(\alpha = 0.95\).
+    \item Plot the original noisy square wave and the two filtered outputs in separate subplots of a single figure.
+    \item Observe and comment on how the choice of \(\alpha\) affects the smoothing of the noise and the sharpness of the square wave edges.
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Qualitative Frequency Domain View (Optional Exploration)}
+While a formal frequency domain analysis (e.g., using FFT, plotting magnitude responses) will be covered later, we can get a qualitative sense of how filters affect frequency content by observing their impact on signals composed of multiple sinusoids or on noisy signals.
+
+Low-pass filters, like the moving average and the simple IIR filter we've discussed, are designed to attenuate high-frequency components (like noise) while passing low-frequency components (like the underlying desired signal).
+
+\begin{exercise}{Filtering a Multi-Component Signal (Exploratory)}
+\begin{enumerate}
+    \item Create a composite signal \texttt{x\_composite} that is the sum of:
+        \begin{itemize}
+            \item A low-frequency sine wave: e.g., Amplitude=1, Frequency=2 Hz.
+            \item A high-frequency sine wave: e.g., Amplitude=0.3, Frequency=50 Hz.
+        \end{itemize}
+        Generate this for 1 second with fs=1000 Hz.
+    \item Apply a moving average filter (e.g., \(K=20\)) to \texttt{x\_composite}.
+    \item Apply a first-order IIR filter (e.g., \(\alpha=0.9\)) to \texttt{x\_composite}.
+    \item Plot the original composite signal and the two filtered outputs in separate subplots.
+    \item Observe how each filter affects the low-frequency and high-frequency components. Does the output primarily retain the low-frequency sine wave? This provides a visual indication of low-pass filtering action.
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Consolidated Laboratory Exercises}
+
+Apply the filtering techniques learned to new signal scenarios.
+
+\begin{exercise}{Filtering a Specific Noisy Signal}
+\begin{enumerate}
+    \item Generate a "clean" signal as a sine wave: \(y(t) = 2.5 \cdot \sin(2\pi \cdot 8 t)\) for a duration of \texttt{1.5 seconds} with \texttt{fs = 600 Hz}.
+    \item Add Gaussian white noise with a standard deviation of \texttt{0.8} to this clean signal to create a \texttt{noisy\_input} signal.
+    \item Filter \texttt{noisy\_input} using a Moving Average filter with a window length \(K=12\).
+    \item Filter \texttt{noisy\_input} (separately) using a first-order IIR filter with \(\alpha=0.92\).
+    \item Create a figure with three subplots:
+        \begin{itemize}
+            \item Top: The original \texttt{noisy\_input} signal.
+            \item Middle: The output from the Moving Average filter.
+            \item Bottom: The output from the IIR filter.
+        \end{itemize}
+        Ensure all plots are clearly labeled with titles indicating the filter type and parameters. Comment briefly on the visual differences in the outputs of the two filters.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Impact of Filtering on a Pulse Signal}
+\begin{enumerate}
+    \item Generate a clean rectangular pulse signal: Amplitude = \texttt{2}, Pulse Width = \texttt{0.1 s}, centered at \texttt{t = 0.5 s}. The total observation time should be \texttt{1 second} with \texttt{fs = 1000 Hz}.
+    \item Add a small amount of Gaussian white noise (e.g., std dev = \texttt{0.1}) to this pulse to create \texttt{noisy\_pulse}.
+    \item Apply a Moving Average filter with a window length \(K=5\) to \texttt{noisy\_pulse}.
+    \item Apply a Moving Average filter with a window length \(K=25\) to \texttt{noisy\_pulse}.
+    \item Plot the original \texttt{noisy\_pulse} and the two filtered outputs in separate subplots.
+    \item Observe and comment on how the different window lengths of the moving average filter affect the sharp edges of the pulse and the noise reduction. What trade-off do you notice?
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Conclusion and Next Steps}
+
+In this laboratory session, you were introduced to the fundamental principles of digital filtering and gained hands-on experience implementing basic FIR (Moving Average) and IIR (first-order recursive) filters in MATLAB. You learned how to apply these filters to noisy signals using the \texttt{filter()} function and observed the effects of key filter parameters, such as window length for the moving average filter and the coefficient \(\alpha\) for the first-order IIR filter, on the output signals.
+
+The exercises demonstrated the trade-off inherent in filter design: stronger smoothing (achieved by larger \(K\) or \(\alpha\) closer to 1) typically leads to better noise attenuation but can also cause more distortion of the underlying signal features, such as smearing of sharp edges or introduction of lag.
+
+The qualitative exploration of filtering a multi-component signal provided an initial glimpse into the frequency-selective nature of these filters, primarily their low-pass characteristics.
+
+Building on this foundation, future laboratory sessions will delve deeper into signal analysis and more sophisticated filtering techniques. The next session will introduce the concept of state estimation and the Kalman filter, a powerful tool for tracking signals and states in dynamic systems, often in the presence of noise. The understanding of basic filtering gained here will be beneficial as we explore how Kalman filters inherently perform a type of optimal filtering.
+
+% \newpage
+% \bibliographystyle{ieeetr}
+% \bibliography{references}
+
+\end{document}
