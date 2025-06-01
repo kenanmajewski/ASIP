@@ -1,103 +1,35 @@
-\documentclass[a4paper,titlepage,11pt,twosides,floatssmall]{mwrep}
+\documentclass[a4paper,titlepage,11pt,floatssmall]{mwrep}
 \usepackage[left=2.5cm,right=2.5cm,top=1.0cm,bottom=2.5cm]{geometry}
-\usepackage{amsmath}
-\usepackage{ragged2e}
 \usepackage{systeme}
 \usepackage[utf8]{inputenc} % polskie znaki
 \usepackage[T1]{fontenc}
-\usepackage{amsfonts}
-\usepackage{amssymb}
-\usepackage{graphicx}
+
 \usepackage{physics}
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{float}
-\usepackage{tikz}
-\usepackage{graphicx}
 \usepackage{rotating}
 \usepackage[percent]{overpic}
-\usepackage{xcolor}
 \usepackage{pgfplots}
-% \usetikzlibrary{pgfplots.groupplots}
-\usepackage{listings}
 \usepackage{matlab-prettifier}
 \usepackage{enumitem}
 \usepackage{siunitx}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{dirtree}
-\usepackage{forest}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
-\usepackage{tcolorbox}
 
 
-% \sisetup{detect-weight,exponent-product=\cdot,output-decimal-marker={,},per-mode=symbol,binary-units=true,range-phrase={-},range-units=single}
-% \SendSettingsToPgf
-%konfiguracje pakietu listings
-\setlength{\parindent}{0pt}
-\usepackage{parskip}
+\usepackage{../../labstyle}
 
-\renewcommand{\labelitemi}{$\triangleright$} 
 
-\newlength{\mylen}
-\setbox1=\hbox{$\bullet$}\setbox2=\hbox{\tiny$\bullet$}
-\setlength{\mylen}{\dimexpr0.5\ht1-0.5\ht2}
+\labtitle{Aeronautical Systems Integration Project}
+\labnumber{Lab 2: Signal Generation in MATLAB}
+\labauthor{M.Sc. Eng. Kenan Majewski}
+\labdate{Warsaw, 2025}
+\lablogo{../../fig/logos/logomeilX.png}
 
-\renewcommand{\labelitemii}{\raisebox{\mylen}{\tiny$\bullet$}} 
 
-\tcbset{
-  exercisebox/.style={
-    colback=white,         % white background
-    colframe=black!20,        % black frame
-    coltitle=black,           % title text color
-    boxrule=0.1pt,         % thin line
-    arc=0mm,               % slightly rounded corners
-    left=1em,              % left padding
-    right=1em,             % right padding
-    top=1em,               % top padding
-    bottom=1em,            % bottom padding
-    fonttitle=\bfseries,   % bold title
-    title filled=false,    % title not filled
-    before skip=1.5em,     % vertical gap before box
-    after skip=1.5em       % vertical gap after box
-  }
-}
-
-\newtcolorbox[
-  auto counter,
-  number within=chapter
-]{exercise}[2][]{%
-  exercisebox,
-  title={Exercise~\thetcbcounter: #2},#1
-}
-
-\lstdefinestyle{matlabstyle}{
-    language=Matlab,
-    basicstyle=\ttfamily\footnotesize,
-    keywordstyle=\color{blue},
-    commentstyle=\color{green!50!black},
-    stringstyle=\color{red},
-    numbers=left,
-    numberstyle=\tiny\color{gray},
-    stepnumber=1,
-    numbersep=5pt,
-    backgroundcolor=\color{white},
-    showspaces=false,
-    showstringspaces=false,
-    showtabs=false,
-    frame=single,
-    tabsize=4,
-    captionpos=b,
-    breaklines=true,
-    breakatwhitespace=false,
-    escapeinside={\%*}{*)}
-}
-
-%wymiar tekstu (bez żywej paginy)
 \textwidth 160mm \textheight 247mm
 
-%ustawienia pakietu pgfplots
 \pgfplotsset{
 tick label style={font=\scriptsize},
 label style={font=\small},
@@ -105,12 +37,6 @@ legend style={font=\small},
 title style={font=\small}
 }
 
-\def\figurename{Fig.}
-\def\tablename{Tab.}
-\def\listingname{Script}
-
-\renewcommand{\lstlistingname}{Script}
-%konfiguracja wyglądu linków
 \hypersetup{
     colorlinks=true,
     linkcolor=black,
@@ -123,43 +49,6 @@ title style={font=\small}
 
 \frenchspacing
 \pagestyle{uheadings}
-
-%strona tytułowa
-\title{\huge \bf Aeronautical Systems Integration Project\vskip 0.1cm}
-\date{Warsaw 2025}
-
-\makeatletter
-\renewcommand{\maketitle}{\begin{titlepage}
-\begin{center}{\LARGE {\bf
-\vspace{4cm}
-WARSAW UNIVERSITY OF TECHNOLOGY \\
-The Faculty of Power and Aeronautical Engineering \\
-Division of Automation and Aeronautical Systems}}\\
-
-\vspace{4.3cm}
-\end{center}
-\begin{center}
-{\bf \LARGE \@title}
-\end{center}
-\vspace{1cm}
-\begin{center}
-{\bf \Large Lab 2: Signal Generation in MATLAB\vskip 0.1cm}
-\end{center}
-\vspace{6cm}
-\begin{center}
-{\bf  \@author \par}
-\end{center}
-\vspace{6cm}
-\begin{center}
-{\bf  Written by: \\M.Sc. Eng. Kenan Majewski\par}
-\end{center}
-\vspace*{\stretch{6}}
-\begin{center}
-\bf{\large{\@date\vskip 0.1cm}}
-\end{center}
-\end{titlepage}
-}
-\makeatother
 
 \maketitle
 
