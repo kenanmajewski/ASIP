@@ -247,6 +247,48 @@ S = load('lab1_workspace.mat','x','y')  % returns struct S with fields x and y
 You can also interactively drag variables between the Workspace browser and the Command Window. In scripts, use \texttt{clearvars} and selective \texttt{save}/\texttt{load} to control memory usage and persist only the data you need.  
 
 
+\section{Exercises for Basic Operations and Variables}
+
+\begin{exercise}{Arithmetic Expressions}
+Calculate the following values in MATLAB:
+\begin{spacenum}
+    \item \(x = \frac{\sqrt{213}}{1+3^7} + \frac{15}{3} \cdot \frac{7}{9}\)
+    \item For \(x=\pi\) and \(y=2\), evaluate: \(a = \sqrt[3]{xe^y + \sin(x) \cdot \tan(y)}\) \\
+    (Note: \(\tan(2)\) is in radians. Use \texttt{nthroot(X,N)} for Nth root or \texttt{X\^}\texttt{(1/N)}.)
+\end{spacenum}
+Display the results.
+\end{exercise}
+
+\begin{exercise}{Vector and Matrix Creation}
+\begin{spacenum}
+    \item Create a row vector named \texttt{myRowVec} containing integers from 10 down to 1 with a step of -2.
+    \item Create a column vector named \texttt{myColVec} containing the elements: 2, 5, 8, 11.
+    \item Create a 3$\times$3 matrix named \texttt{matrixA} where all elements are 5.
+    \item Create a 2$\times$4 matrix named \texttt{matrixB} with random integer values between 1 and 10 (inclusive). (Hint: \texttt{randi}).
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Vector and Matrix Manipulation}
+Using the variables created in the previous exercise (or define new ones as specified):
+\begin{spacenum}
+    \item Let \texttt{v1 = [2 4 6 8 10]}. Calculate a new vector \texttt{v2} where each element is the corresponding element of \texttt{v1} divided by 2 and then incremented by 1.
+    \item Let \texttt{M1 = [1 2; 3 4]} and \texttt{M2 = [5 6; 7 8]}. Calculate the matrix product \texttt{M\_prod = M1 * M2}. Also, calculate the element-wise product \texttt{M\_elem\_prod = M1\ .* M2}.
+    \item Extract the second row of \texttt{M\_prod} into a new variable.
+    \item Replace the element in the first row, second column of \texttt{M\_elem\_prod} with the value 0.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Type Checking and Conversion}
+\begin{spacenum}
+    \item Create a variable \texttt{num\_val = 15.7}. Check its class.
+    \item Convert \texttt{num\_val} to an 8-bit signed integer and store it in \texttt{int\_val}. Check the class of \texttt{int\_val}. What is its value?
+    \item Create a logical variable \texttt{isPositive} that is true if \texttt{num\_val} is greater than 0, and false otherwise. Check its class.
+\end{spacenum}
+\end{exercise}
+
+
+
+
 \chapter{Control Flow and Functions }
 
 \section{Conditional Statements}
@@ -461,7 +503,49 @@ result = arrayfun(@(y) y^3, vals);  % applies cube to each element
 
 Defining clear, well-documented functions will make your code modular, easier to test, and reusable across projects.
 
+\section{Exercises for Control Flow and Functions}
+
+\begin{exercise}{Random Number Categorization with \texttt{if}}
+Generate a random number \(r\) between 0 and 1 using \texttt{rand}. Using \texttt{if-elseif-else} statements, display a message indicating whether \(r\) is:
+\begin{itemize}[noitemsep]
+  \item \texttt{LOW} if \(r < 0.25\)
+  \item \texttt{MEDIUM} if \(0.25 \le r < 0.75\)
+  \item \texttt{HIGH} if \(r \ge 0.75\)
+\end{itemize}
+\end{exercise}
+
+
+\begin{exercise}{Matrix Population with \texttt{for} Loops}
+Using nested \texttt{for} loops, populate a 4x4 matrix \texttt{B\_mat} such that each element \(B(i,j) = 2\sqrt{ij}\) if \(i \neq j\), and \(B(i,j) = i+j\) if \(i = j\). Display the resulting matrix \texttt{B\_mat}.
+\end{exercise}
+
+
+\begin{exercise}{Factorial Calculation with a \texttt{while} Loop}
+Write a script that calculates the factorial of a non-negative integer \texttt{n} (e.g., \texttt{n=5}) using a \texttt{while} loop. Display the result. (Do not use the built-in \texttt{factorial} function for the calculation part).
+\end{exercise}
+
+\begin{exercise}{Custom Function for Circle Properties}
+Create a MATLAB function named \texttt{circleProps.m} that takes the radius \texttt{r} of a circle as input. The function should return two outputs: the circumference and the area of the circle.
+\begin{spacenum}
+    \item Write the function definition.
+    \item In a script, call your \texttt{circleProps} function with a radius of 5 and display the returned circumference and area.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Conditional Root Finding (Quadratic)}
+Using \texttt{if} statements and the quadratic formula (checking the discriminant \(\Delta = b^2 - 4ac\)), write a script to calculate and display the real roots of the following quadratic functions. If there are no real roots, display an appropriate message.
+\begin{spacenum}
+    \item \(f(x) = x^2 - 6x + 8\)
+    \item \(f(x) = x^2 + 4x + 4\)
+    \item \(f(x) = 2x^2 + x + 3\)
+\end{spacenum}
+\end{exercise}
+
+
+
 \chapter{File Input and Output}
+
+\section{Reading Data}
 
 To read data from text files use \texttt{fopen}, \texttt{fgetl}, \texttt{fscanf} or high-level functions like \texttt{readmatrix}:
 \begin{lstlisting}[style=matlabstyle]
@@ -482,6 +566,8 @@ M = readmatrix('data.csv');  % requires R2019b or later
 T_data = readtable('my_data_with_headers.csv');
 \end{lstlisting}
 
+\section{Writing Data}
+
 To write data to file use \texttt{fopen}, \texttt{fprintf}, and \texttt{fclose} for formatted text output, or high-level functions like \texttt{writematrix} (R2019a+) or \texttt{writetable}.
 \begin{lstlisting}[style=matlabstyle]
 A_output = rand(5);
@@ -497,6 +583,29 @@ for i = 1:3
 end
 fclose(fid_out);
 \end{lstlisting}
+
+\section{Exercises for File Input and Output}
+\begin{exercise}{Writing and Reading a Matrix}
+\begin{spacenum}
+    \item Create a 4$\times$3 matrix named \texttt{myMatrixData} containing any numerical values of your choice.
+    \item Write this matrix to a CSV file named \texttt{lab\_data\_out.csv} using \texttt{writematrix}.
+    \item Clear \texttt{myMatrixData} from the workspace using \texttt{clear}.
+    \item Read the data back from \texttt{lab\_data\_out.csv} into a new variable\\ named \texttt{readMatrixData} using \texttt{readmatrix}.
+    \item Display \texttt{readMatrixData} to verify it matches the original.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Formatted Text File Output}
+Write a script that:
+\begin{spacenum}
+    \item Creates a vector \texttt{angles\_deg = [0, 30, 45, 60, 90]}.
+    \item Opens a text file named \texttt{trig\_values.txt} for writing.
+    \item For each angle in \texttt{angles\_deg}, calculates its sine and cosine (ensure angles are converted to radians for MATLAB's \texttt{sin} and \texttt{cos} functions).
+    \item Writes a line to the file for each angle in the format: "Angle: [angle] deg, Sin: [sine\_value], Cos: [cosine\_value]". The numerical values should be formatted to 4 decimal places.
+    \item Closes the file.
+    \item Read and display the content of \texttt{trig\_values.txt} in the Command Window using \texttt{type('trig\_values.txt')}.
+\end{spacenum}
+\end{exercise}
 
 
 \chapter{Plotting and Visualization}
@@ -569,6 +678,45 @@ exportgraphics(gcf, 'sine_wave.svg', ...
                'BackgroundColor','none')
 \end{lstlisting}
 
+\section{Exercises for Plotting and Visualization}
+\begin{exercise}{Plotting Damped Oscillation}
+Plot the function \(y(t) = e^{-0.5t}\cos(2\pi t)\) for \(t\) ranging from 0 to 5 seconds.
+\begin{spacenum}
+    \item Use at least 200 points for your time vector \texttt{t}.
+    \item Add a title \textit{Damped Cosine Oscillation}.
+    \item Label the x-axis as \textit{Time (s)} and the y-axis as \textit{Amplitude}.
+    \item Turn the grid on.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Multiple Signals on One Plot}
+\begin{spacenum}
+    \item Create a time vector \texttt{t\_multi} from 0 to 1 second with a step of 0.005.
+    \item Generate three signals:
+        \begin{itemize}
+            \item \(s_1(t) = \sin(2\pi \cdot 3t)\)
+            \item \(s_2(t) = 0.5 \cos(2\pi \cdot 8t + \pi/4)\)
+            \item \(s_3(t) = s_1(t) + s_2(t)\)
+        \end{itemize}
+    \item Plot all three signals (\(s_1, s_2, s_3\)) on the same axes.
+    \item Use different colors and line styles for each signal (e.g., blue solid for \(s_1\), red dashed for \(s_2\), green dash-dot for \(s_3\)).
+    \item Add a legend to identify each signal.
+    \item Add an appropriate title and axis labels.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Subplots}
+Create a figure with two subplots arranged vertically (2 rows, 1 column).
+\begin{spacenum}
+    \item In the top subplot, plot \(y = x^2\) for \(x\) from -5 to 5. Add a title \textit{y = x\textasciicircum2}.
+    \item In the bottom subplot, plot \(y = x^3\) for \(x\) from -5 to 5. Add a title \textit{y = x\textasciicircum3}.
+    \item Ensure both subplots have grids and appropriate x and y axis labels.
+\end{spacenum}
+\end{exercise}
+
+
+
+
 
 
 \chapter{MATLAB Scripts (M-files)}
@@ -619,6 +767,31 @@ This script generates a sine wave, adds random noise, and plots a zoomed-in view
 
 \section{Debugging and Breakpoints}
 You can set breakpoints in the Editor by clicking to the left of a line number. When you run the script, execution will pause at the breakpoint and you can inspect variable values in the Workspace. Use the \texttt{dbstep} command to step line by line, \texttt{dbcont} to continue to the next breakpoint, and \texttt{dbquit} to exit debug mode.
+
+\section{Exercises for MATLAB Scripts}
+\begin{exercise}{Script for Circle Calculations}
+Write a MATLAB script that:
+\begin{spacenum}
+    \item Prompts the user to enter the radius of a circle using the \texttt{input} function. Store it in a variable \texttt{radius}.
+    \item Calculates the diameter, circumference, and area of the circle.
+    \item Displays these three calculated values to the Command Window with descriptive text (e.g., "The diameter is: ..."). Use \texttt{disp} or \texttt{fprintf}.
+\end{spacenum}
+Save the script as \texttt{circle\_analyzer.m} and run it.
+\end{exercise}
+
+\begin{exercise}{Script for Signal Generation and Basic Analysis}
+Create a script named \texttt{noisy\_pulse\_analysis.m} that performs the following:
+\begin{spacenum}
+    \item Define parameters: sampling frequency \texttt{fs = 1000 Hz}, duration \texttt{dur = 1 s}.
+    \item Create an appropriate time vector \texttt{t}.
+    \item Generate a clean rectangular pulse: amplitude 2, width 0.2 s, centered at \texttt{t = 0.5 s}.
+    \item Generate Gaussian white noise with a standard deviation of 0.25, of the same length as the pulse signal.
+    \item Create a noisy pulse signal by adding the noise to the clean pulse.
+    \item Plot the clean pulse, the noise signal, and the noisy pulse in three separate subplots of a single figure. Add titles and labels.
+    \item Calculate and display the mean and standard deviation of the generated noise signal.
+\end{spacenum}
+\end{exercise}
+
 
 
 \chapter{Solving Equations and Systems}
@@ -767,6 +940,54 @@ Let $y_1 = x$ and $y_2 = \frac{dx}{dt}$. Then:
 This system can then be solved using \texttt{ode45} as shown above.
 
 
+\section{Exercises for Solving Equations and Systems}
+\begin{exercise}{Solving Systems of Linear Equations (Numerical and Symbolic)}
+\begin{spacenum}
+    \item For the system:
+    \[\systeme{2x_1 + 3x_2 - x_3 = 8, x_1 + x_2 + x_3 = 9, 3x_1 + x_2 - 2x_3 = -4} \]
+
+
+    Solve it by first converting to matrix form \texttt{A*x = b} and using MATLAB's backslash operator (\texttt{\textbackslash}).  Display the solution vector \texttt{x}.
+    \item Solve the same system symbolically using the \texttt{solve} function. Compare the results.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Symbolic Solution of a Nonlinear Equation}
+Use the \texttt{solve} function to find all symbolic solutions for \(x\) in the equation:
+\[ x^3 - 6x^2 + 11x - 6 = 0 \]
+
+Display the solution.
+\end{exercise}
+
+\begin{exercise}{Numerical Root Finding with \texttt{fsolve} for a Transcendental Equation}
+The equation \( \cos(x) = x \) has a single real root.
+\begin{spacenum}
+    \item Define an anonymous function representing \(f(x) = \cos(x) - x\).
+    \item Plot \(f(x)\) for \(x \in [0, \pi/2]\) to visually estimate the root's location.
+    \item Use \texttt{fsolve} with an appropriate initial guess based on your plot to find the numerical value of the root.
+\end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Solving a Second-Order ODE (Mass-Spring-Damper)}
+Consider the second-order ODE for a mass-spring-damper system:
+
+\begin{equation*}
+    m \frac{d^2x}{dt^2} + a \frac{dx}{dt} + kx = F(t)
+\end{equation*}
+
+Assume \(F(t) = 0\) (no external force). Let \(m=1\), \(a=0.5\), and \(k=2\).
+Initial conditions are \(x(0)=1\) (initial displacement) and \(\frac{dx}{dt}(0)=0\) (initial velocity). \\
+\begin{spacenum}
+    \item Convert this second-order ODE into a system of two first-order ODEs.
+    \item Write a MATLAB function that defines this system for use with \texttt{ode45}.
+    \item Solve the system over the time interval \(t \in [0, 20]\) using \texttt{ode45}.
+    \item Plot the displacement \(x(t)\) versus time.
+    \item Plot the velocity \(\frac{dx}{dt}(t)\) versus time.
+    \item Plot the phase portrait (velocity versus displacement).
+\end{spacenum}
+\end{exercise}
+
+
 \chapter{Mastering the MATLAB Help System}
 
 \section{Command-Window Help}
@@ -784,7 +1005,7 @@ help fft
 
 This command shows an overview of the Fast Fourier Transform function, its input/output syntax, and related functions.
 
-You can also use \texttt{lookfor} to search for functions by keyword when you don’t remember the exact name:
+You can also use \texttt{lookfor} to search for functions by keyword when you don't remember the exact name:
 
 \begin{lstlisting}[style=matlabstyle]
 lookfor correlation
@@ -821,108 +1042,25 @@ This opens the documentation and highlights all pages matching the phrase.
 If you're not sure how to approach a task, browsing through categories like “Signal Processing” or “Data Visualization” in the Help Browser is often helpful.
 
 
-\chapter{Exercises}
-
-This chapter presents a structured series of practical MATLAB exercises designed to reinforce fundamental programming concepts. Begin with the basics and work your way up to data visualization and signal analysis. Use \texttt{help}, \texttt{doc}, or \texttt{lookfor} whenever you need guidance. 
-
-\begin{exercise}{Basic Arithmetic}
-Define \texttt{a = 10} and \texttt{b = 3}. Compute:
-\begin{itemize}[noitemsep]
-  \item Sum: \texttt{a + b}
-  \item Difference: \texttt{a - b}
-  \item Product: \texttt{a * b}
-  \item Quotient: \texttt{a / b}
-\end{itemize}
+\section{Exercises for Mastering the Help System}
+\begin{exercise}{Exploring \texttt{findpeaks}}
+\begin{spacenum}
+    \item Use \texttt{help findpeaks} to understand its basic purpose.
+    \item Use \texttt{doc findpeaks} to explore its syntax more thoroughly, especially options like \texttt{'MinPeakHeight'} and \texttt{'MinPeakDistance'}.
+    \item Create a sample signal with a few distinct peaks (e.g., sum of a few Gaussians, or a noisy sinusoid).
+    \item Use \texttt{findpeaks} to locate the peaks in your signal. Plot the signal and mark the found peaks on the plot (hint: \texttt{findpeaks} can return peak locations). Experiment with the options you found in the documentation.
+\end{spacenum}
 \end{exercise}
 
-\begin{exercise}{Vector Manipulation}
-Let \texttt{v = [2,4,6,8]}. Calculate:
-\begin{itemize}[noitemsep]
-  \item Element‐wise squares: \texttt{v.\^{}2}
-  \item Total sum: \texttt{sum(v)}
-  \item Mean: \texttt{mean(v)}
-  \item Standard deviation: \texttt{std(v)}
-\end{itemize}
+\begin{exercise}{Investigating a Matrix Function}
+You want to create a matrix where elements increase diagonally (e.g., a Hankel or Toeplitz matrix, or simply a matrix with a specific diagonal pattern).
+\begin{spacenum}
+    \item Use \texttt{lookfor 'diagonal matrix'} or search in the \texttt{doc} browser for functions that might help create or manipulate matrix diagonals.
+    \item Identify at least two potentially useful functions (e.g., \texttt{diag}, \texttt{spdiags}, \texttt{gallery} for test matrices).
+    \item Read their documentation and try a simple example for each to understand how they work.
+\end{spacenum}
 \end{exercise}
 
-\begin{exercise}{Type Checking and Conversion}
-Check the class of \texttt{v} with \texttt{class(v)}; convert to \texttt{single(v)} and verify.
-\end{exercise}
-
-\begin{exercise}{Random Number Categorization}
-Generate \(r = \texttt{rand}\). Using \texttt{if/elseif/else}, categorize \(r\) as:
-\begin{itemize}[noitemsep]
-  \item \texttt{LOW} if \(r<0.33\)
-  \item \texttt{MEDIUM} if \(0.33\le r<0.66\)
-  \item \texttt{HIGH} otherwise
-\end{itemize}
-\end{exercise}
-
-\begin{exercise}{For Loop Practice}
-Use a \texttt{for} loop to display \(n^2\) for \(n=1\!:\!10\).
-\end{exercise}
-
-\begin{exercise}{While Loop Counter}
-Initialize a counter \texttt{k = 0} and increment inside a \texttt{while} loop until \texttt{k > 50}.
-\end{exercise}
-
-\begin{exercise}{Matrix Operations}
-Create a \(3\times3\) random matrix \texttt{M}. Then:
-\begin{itemize}[noitemsep]
-  \item Multiply by 2: \texttt{2*M}
-  \item Extract second row: \texttt{M(2,:)}
-  \item Transpose: \texttt{M.'}
-\end{itemize}
-\end{exercise}
-
-\begin{exercise}{Custom RMS Function}
-    \begin{enumerate}[label=\alph*)]
-        \item Save the following as \texttt{myRMS.m}:
-
-\begin{lstlisting}[style=matlabstyle]
-function r = myRMS(x)
-    r = sqrt(mean(x.^2));
-end
-\end{lstlisting}
-
-        \item Verify \texttt{myRMS([3,4,5])} returns the expected RMS value.
-    \end{enumerate}
-\end{exercise}
-
-
-\begin{exercise}{Plotting and Visualization}
-    \begin{enumerate}[label=\alph*)]
-        \item Plot \(y = e^{-t}\sin(2\pi t)\) for \(t\in[0,2]\).
-        \item Create two sine waves of different frequencies, use \texttt{hold on}, and add a legend.
-        \item Find the maximum of one sine wave and label it with \texttt{text}.
-        \item Export the figure to \texttt{sineplot.png} via \texttt{saveas} or \texttt{exportgraphics}.
-    \end{enumerate}
-\end{exercise}
-
-
-\begin{exercise}{Signal Analysis and Script Writing}
-    \begin{enumerate}[label=\alph*)]
-        \item Generate a 60 Hz sine wave sampled at 1000 Hz for 1 s. Add Gaussian noise:
- 
-\begin{lstlisting}[style=matlabstyle]
-t = 0:1/1000:1;
-x = sin(2*pi*60*t) + 0.5*randn(size(t));
-\end{lstlisting}
-
-        \item Plot only the first 200 samples to illustrate noise.
-        \item Estimate the signal-to-noise ratio in decibels.
-        \item Modify your script to save the plot as \texttt{noisySignal.pdf}.
-      \end{enumerate}
-\end{exercise}
-
-\begin{exercise}{(Optional Challenge) Advanced Signal Comparison}
-\begin{enumerate}[label=\alph*)]
-  \item Create \texttt{signalCompare(sig1, sig2)} that computes each signal’s average power \texttt{mean(sig.\^\ 2)} and returns the stronger signal.
-  \item Generate two noisy sine waves of differing frequencies and noise levels.
-  \item Display them in separate subplots.
-  \item Use \texttt{signalCompare} to determine which has higher power, and print the result.
-\end{enumerate}
-\end{exercise}
 
 
 \chapter{Conclusion and Next Steps}

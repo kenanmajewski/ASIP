@@ -56,7 +56,7 @@
     colback=white,         % white background
     colframe=black!20,     % black frame
     coltitle=black,        % title text color
-    boxrule=0.1pt,         % thin line
+    boxrule=0.2pt,         % thin line
     arc=0mm,               % slightly rounded corners
     left=1em,              % left padding
     right=1em,             % right padding
@@ -68,6 +68,16 @@
     after skip=1.5em       % vertical gap after box
   }
 }
+
+\newlist{spacenum}{enumerate}{1}        % base it on enumerate, depth=1
+\setlist[spacenum]{%
+  label=\arabic*.,
+  itemsep=0.2\baselineskip,  % space between items
+  parsep=0.3\baselineskip,     % space between paragraphs within an item
+  topsep=0.3\baselineskip,      % space above and below the list
+  partopsep=0.5\baselineskip  % additional space when list starts a new paragraph
+}
+
 
 \newtcolorbox[
   auto counter,
@@ -105,7 +115,7 @@
     \centering
     \includegraphics[width=1.0\textwidth]{\@lablogo}\\[3.5cm]
     {\Huge\bfseries \@labtitle}\\[1cm]
-    {\Large\bfseries \@labnumber}\\[9.5cm]
+    {\Large\bfseries \@labnumber}\\[9.7cm]
     \begin{flushleft}
       \Large \textbf{Written by:} \\ \@labauthor \\[0.5cm]
       \Large \textbf{Date:} \\ \@labdate
