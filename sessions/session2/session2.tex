@@ -86,9 +86,9 @@ By the end of this lab session, you will be able to:
 
 Aerospace systems, from navigation and communication to flight control and sensor suites, are fundamentally reliant on the generation, transmission, processing, and interpretation of various signals. These signals can represent physical quantities (e.g., temperature, pressure, acceleration from sensors), modulated information for communication links, or discrete commands within control systems. Initially, many of these signals originate in the continuous-time domain but are subsequently digitized for processing by on-board computers.
 
-The ability to accurately model and generate these diverse signals within a computational environment like MATLAB is a cornerstone of system design, analysis, and algorithm development. Simulation allows engineers to test signal processing techniques, evaluate system performance under various conditions, and validate designs before physical implementation.
+The ability to accurately model, generate, and manipulate these diverse signals within a computational environment like MATLAB is a cornerstone of system design, analysis, and algorithm development. Simulation allows engineers to test signal processing techniques, evaluate system performance under various conditions, and validate designs before physical implementation.
 
-This laboratory session focuses on the practical generation of fundamental discrete-time signals in MATLAB. We will explore the creation of periodic waveforms such as sinusoids and square waves, aperiodic signals like rectangular pulses, and stochastic signals like Gaussian white noise. Emphasis will be placed on understanding the key parameters that define these signals like sampling frequency, signal duration, amplitude, frequency, phase, and duty cycle, and on effectively visualizing them in the time domain. The techniques learned here will serve as building blocks for more complex signal processing tasks in subsequent laboratories.
+This laboratory session focuses on the practical generation of fundamental discrete-time signals in MATLAB. We will explore the creation of periodic waveforms such as sinusoids and square waves, aperiodic signals like rectangular pulses, and stochastic signals like Gaussian white noise. Emphasis will be placed on understanding the key parameters that define these signals like sampling frequency, signal duration, amplitude, frequency, phase, and duty cycle, and on effectively visualizing them in the time domain. Furthermore, we will explore the implications of the sampling theorem and the practical aspects of changing a signal's sample rate. The techniques learned here will serve as building blocks for more complex signal processing tasks in subsequent laboratories.
 
 \chapter{Foundations of Discrete-Time Signal Representation}
 
@@ -139,9 +139,40 @@ t_vec3 = linspace(0, duration_sec, num_points);
     \end{lstlisting}
 \end{itemize}
 
+
+\section{The Sampling Theorem and Aliasing}
+Most real-world signals are continuous functions of time. To efficiently process these signals on computers, they must be converted into discrete-time signals by sampling at regular intervals. The choice of \textbf{sample rate (\texttt{fs})} is critical.
+
+Different applications encounter different ranges of frequencies. For instance, seismic activity typically involves low frequencies (e.g., below 10 Hz), while audio signals can contain frequencies up to 20 kHz. Using an inappropriately high sample rate can lead to excessive memory usage and computation time, whereas an insufficient sample rate can lead to irreversible loss of information.
+
+The \textbf{Nyquist-Shannon Sampling Theorem} states that to accurately represent a continuous-time signal with a maximum frequency component \(f_{\text{max}}\) (i.e., its bandwidth), the sampling frequency \texttt{fs} must be strictly greater than twice this maximum frequency:
+\[ \texttt{fs} > 2 \cdot f_{\text{max}} \]
+The minimum sampling rate, \(2 \cdot f_{\text{max}}\), is known as the \textbf{Nyquist rate}.
+
+If a signal is sampled at a rate lower than its Nyquist rate (\texttt{fs} \( \le 2 \cdot f_{\text{max}} \)), a phenomenon called \textbf{aliasing} occurs. During aliasing, high-frequency components in the original signal "fold over" and impersonate lower frequencies in the sampled signal's spectrum. This distortion is irreversible; once aliasing has occurred, the original high-frequency information cannot be recovered from the sampled data. The spectrum of a discrete-time signal consists of the original signal's spectrum plus an infinite number of replicas, or images, centered at multiples of the sampling frequency (\(k \cdot \texttt{fs}\), where \(k\) is an integer). If \texttt{fs} is too low, these replicas overlap with the baseband spectrum, causing aliasing.
+
+Therefore, to accurately represent a continuous-time signal with discrete points and to be able to reconstruct the original signal (at least its components up to \(f_{\text{max}}\)), it is imperative to choose a sample rate \texttt{fs} that satisfies the Nyquist criterion. In practice, \texttt{fs} is often chosen to be significantly higher than \(2 \cdot f_{\text{max}}\) (e.g., 5 to 10 times \(f_{\text{max}}\)) to allow for practical anti-aliasing filters and to provide a margin of safety.
+
+
+\section{Exercises for Foundations of Discrete-Time Signal Representation}
+
+
 \begin{exercise}{Time Vector Creation}
-Create a time vector \texttt{t} for a signal that is \texttt{1.5} seconds long and sampled at \texttt{250 Hz}. Display the first five and last five elements of \texttt{t}. Determine and display the total length of the vector \texttt{t}.
+Create a time vector \texttt{t} for a signal that is \texttt{1.5} seconds long and sampled at \texttt{250 Hz}. Display the first five and last five elements of \texttt{t}. Determine the total length of the vector \texttt{t}.
 \end{exercise}
+
+\begin{exercise}{Time Vector and Nyquist Consideration}
+    A sensor measures vibrations with significant frequency components up to 80 Hz.
+    \begin{enumerate}
+        \item What is the minimum theoretical sampling frequency (Nyquist rate) required to avoid aliasing for this signal?
+        \item Choose a practical sampling frequency that is at least 2.5 times this Nyquist rate.
+        \item Using your chosen practical sampling frequency, create a time vector \texttt{t\_vib} for a signal duration of \texttt{0.5 seconds}.
+        \item Display the chosen \texttt{fs}, the Nyquist rate, the length of \texttt{t\_vib}, and the sampling period.
+\end{enumerate}
+\end{exercise}
+    
+
+
 
 
 \chapter{Generation of Common Waveforms}
@@ -186,9 +217,7 @@ grid on;
 xlim([0, 2/f0_sine]); % Show at least two full cycles for clarity
 \end{lstlisting}
 
-\begin{exercise}{Cosine Wave Generation}
-Generate a cosine wave with an amplitude of \texttt{1.0}, a frequency of \texttt{8 Hz}, and a phase offset of \(-\pi/4\) radians. The signal should be generated for a duration of \texttt{0.75} seconds with a sampling frequency of \texttt{500 Hz}. Plot the generated cosine wave, ensuring appropriate labels and title.
-\end{exercise}
+
 
 \section{Square Waves}
 A square wave is a periodic, non-sinusoidal waveform that alternates between two distinct amplitude levels. It is characterized by its amplitude, frequency, and duty cycle.
@@ -227,9 +256,48 @@ grid on;
 ylim([-A_sq*1.2, A_sq*1.2]); % Adjust y-axis for better visualization
 \end{lstlisting}
 
-\begin{exercise}{Symmetric Square Wave}
-Generate a symmetric square wave (50\% duty cycle) with an amplitude of \texttt{3.0} and a frequency of \texttt{4 Hz}. The signal duration should be \texttt{1 second}, sampled at \texttt{800 Hz}. Plot the waveform.
-\end{exercise}
+\section{Square Wave Synthesis from Harmonics}
+Any periodic signal, including a square wave, can be represented as a sum of sinusoidal components (a Fourier series). A symmetric square wave (50\% duty cycle) with amplitude \(A_{sq}\) and fundamental frequency \(f_0\) can be approximated by summing its odd harmonics:
+\[ y(t) \approx \sum_{k=1,3,5,...}^{N} \frac{4A_{sq}}{k\pi} \sin(2\pi k f_0 t) \]
+For a square wave alternating between +1 and -1 (peak-to-peak amplitude of 2, so \(A_{sq}=1\)), this simplifies to:
+\[ y(t) \approx \sum_{k=1,3,5,...}^{N} \frac{4}{k\pi} \sin(2\pi k f_0 t) \]
+A common simplified form given for a square wave that results in an amplitude of approximately 1 for the fundamental (and thus a peak-to-peak of 2 before scaling by overall amplitude if needed) is also:
+\[ y(t) = \sum_{k=1,3,5,...}^{N} \frac{1}{k} \sin(2\pi k f_0 t) \]
+Scaling this sum by an overall amplitude \(A\) will give the desired peak value for the synthesized wave.
+The more harmonics (\(N\)) included, the closer the approximation is to an ideal square wave.
+
+\begin{lstlisting}[style=matlabstyle, caption={Synthesizing a Square Wave from Odd Harmonics}]
+% Define parameters
+fs_synth = 2000;         % Sampling frequency
+T_synth = 1/fs_synth;
+duration_synth = 1;      % seconds
+t_synth = 0:T_synth:duration_synth-T_synth;
+
+A_fundamental = 1;      % Amplitude of the fundamental component (k=1)
+f0_synth = 2;           % Fundamental frequency in Hz
+num_harmonics_to_sum = 5; % Number of odd harmonics to sum (e.g., 1st, 3rd, 5th, 7th, 9th)
+
+y_synth_square = zeros(size(t_synth)); % Initialize output signal
+
+for k_idx = 1:num_harmonics_to_sum
+    harmonic_number = 2*k_idx - 1; % k = 1, 3, 5, ...
+    amplitude_k = A_fundamental / harmonic_number; % Amplitude of the k-th harmonic
+    y_harmonic = amplitude_k * sin(2*pi * harmonic_number * f0_synth * t_synth);
+    y_synth_square = y_synth_square + y_harmonic;
+end
+% Optional: Scale the entire wave if A_fundamental was just a reference
+% For a peak amplitude of 'Overall_A', you might need to scale y_synth_square
+% based on the known sum of 1/k series, or normalize and then scale.
+% For simplicity, we use A_fundamental as the amplitude of the first harmonic.
+
+figure;
+plot(t_synth, y_synth_square, 'c-', 'LineWidth', 1.5);
+title(['Synthesized Square Wave (Sum of ', num2str(num_harmonics_to_sum), ' Odd Harmonics)']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+\end{lstlisting}
+Note: The overall amplitude of the synthesized wave depends on the scaling chosen for \(A_{\text{fundamental}}\) and the number of harmonics. To achieve a specific peak amplitude for the final square wave, further scaling of \texttt{y\_synth\_square} might be necessary.
+
+
 
 \section{Rectangular Pulses (Aperiodic)}
 A single rectangular pulse is an aperiodic signal characterized by a constant non-zero amplitude for a finite duration (pulse width) and zero amplitude elsewhere.
@@ -273,9 +341,22 @@ grid on;
 ylim([-0.1*A_pulse, A_pulse*1.1]);
 \end{lstlisting}
 
-\begin{exercise}{Delayed Rectangular Pulse}
-Generate a rectangular pulse with an amplitude of \texttt{2.0}, a pulse width of \texttt{0.1 seconds}, centered at \texttt{t = 0.6 seconds}. The observation window should span from \texttt{0 to 1.2 seconds}, with a sampling frequency of \texttt{1200 Hz}. Plot the pulse.
-\end{exercise}
+Characterized by amplitude (\(A\)), pulse width (\texttt{PW}), and center time (\texttt{t\_center}).
+Can be generated manually using logical indexing or with \texttt{rectpuls(t-t\_center, PW)} from Signal Processing Toolbox (creates a unit amplitude pulse, so multiply by A).
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Single Rectangular Pulse using rectpuls}]
+% Signal Processing Toolbox is required for rectpuls()
+fs_p = 1000; T_p = 1/fs_p; duration_p_total = 1.0;
+t_p = 0:T_p:duration_p_total-T_p;
+
+A_p = 3.5; PW_p = 0.2; t_center_p = 0.5;
+
+% Generate using rectpuls and scale by amplitude
+y_p_rect = A_p * rectpuls(t_p - t_center_p, PW_p);
+
+figure; plot(t_p, y_p_rect, 'k-', 'LineWidth', 2);
+title(['Rectangular Pulse (rectpuls): PW=' num2str(PW_p) 's, Center=' num2str(t_center_p) 's']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on; ylim([-0.1*A_p, A_p*1.1]);
+\end{lstlisting}
 
 \section{Gaussian White Noise (Stochastic Signal)}
 Gaussian White Noise (GWN) is a random signal characterized by a constant power spectral density across all frequencies (hence "white") and a Gaussian (normal) amplitude distribution. It is commonly used to model noise and disturbances in systems.
@@ -306,9 +387,44 @@ ylabel('Amplitude');
 grid on;
 \end{lstlisting}
 
+\section{Exercises for Generation fo Common Waveforms}
+
+\begin{exercise}{Cosine Wave Generation}
+Generate a cosine wave with an amplitude of \texttt{1.0}, a frequency of \texttt{8 Hz}, and a phase offset of \(-\pi/4\) radians. The signal should be generated for a duration of \texttt{0.75} seconds with a sampling frequency of \texttt{500 Hz}. Plot the generated cosine wave, ensuring appropriate labels and title.
+\end{exercise}
+
+\begin{exercise}{Symmetric Square Wave}
+Generate a symmetric square wave (50\% duty cycle) with an amplitude of \texttt{3.0} and a frequency of \texttt{4 Hz}. The signal duration should be \texttt{1 second}, sampled at \texttt{800 Hz}. Plot the waveform.
+\end{exercise}
+
+\begin{exercise}{Square Wave Harmonic Synthesis}
+    A square wave has a fundamental frequency of 1 Hz.
+    \begin{enumerate}
+        \item Using the formula \(y_k(t) = \frac{1}{k} \sin(2\pi k f_0 t)\), generate the first harmonic (\(k=1\), name it \texttt{y1}) and the third harmonic (\(k=3\), name it \texttt{y3}). Assume \(f_0=1\) Hz. Use \texttt{fs=100 Hz} and a duration of 2 seconds.
+        \item Create a signal \texttt{y\_sum = y1 + y3}.
+        \item Plot \texttt{y1}, \texttt{y3}, and \texttt{y\_sum} versus time on separate subplots within the same figure. Observe how adding the third harmonic begins to shape the sine wave towards a square wave.
+    \end{enumerate}
+    \end{exercise}
+
+    \begin{exercise}{Narrow Duty Cycle Square Wave}
+        Generate a square wave with amplitude \texttt{1.0}, frequency \texttt{2.5 Hz}, and a duty cycle of \texttt{10\%}. Duration \texttt{2 seconds}, \texttt{fs = 500 Hz}. Plot the waveform.
+    \end{exercise}
+
+\begin{exercise}{Delayed Rectangular Pulse}
+Generate a rectangular pulse with an amplitude of \texttt{2.0}, a pulse width of \texttt{0.1 seconds}, centered at \texttt{t = 0.6 seconds}. The observation window should span from \texttt{0 to 1.2 seconds}, with a sampling frequency of \texttt{1200 Hz}. Plot the pulse.
+\end{exercise}
+
+\begin{exercise}{Creating a Pulse with Manual Logic}
+    Generate a rectangular pulse manually (using logical indexing, not \texttt{rectpuls}) with amplitude \texttt{-2.0} (an inverted pulse), width \texttt{0.05 seconds}, centered at \texttt{t = 0.2 seconds}. The observation window should be from \texttt{0 to 0.5 seconds}, with \texttt{fs = 2000 Hz}. Plot the pulse.
+\end{exercise}
+
 \begin{exercise}{Controlled Noise Power}
 Generate \texttt{1 second} of Gaussian white noise such that its variance is approximately \texttt{0.25}. Use a sampling frequency of \texttt{1000 Hz}. Plot the generated noise. (Recall that variance is the square of the standard deviation).
 \end{exercise}
+
+\begin{exercise}{Noise with Specific Properties}
+    Generate \texttt{0.8 seconds} of Gaussian white noise with a mean value of \texttt{-1.0} and a standard deviation of \texttt{0.5}. Use \texttt{fs = 1500 Hz}. Plot the generated noise and verify its approximate mean and standard deviation using MATLAB's \texttt{mean()} and \texttt{std()} functions.
+    \end{exercise}
 
 
 \chapter{Combining Signals}
@@ -364,6 +480,87 @@ sgtitle('Signal Combination: Sine Wave with Additive Noise'); % Overall title fo
 \end{exercise}
 
 
+\chapter{Resampling Signals in MATLAB}
+Often, you may work with existing signal data that has already been sampled, or you might need to interface systems operating at different sample rates. Resampling allows you to change the sample rate of a discrete-time signal.
+
+\section{Basic Concepts: Upsampling and Downsampling}
+\begin{itemize}
+    \item \textbf{Upsampling by a factor \(L\)}: Increases the sample rate by inserting \(L-1\) zeros between consecutive original samples. This process, by itself, introduces high-frequency replicas (images) in the signal's spectrum.
+    \item \textbf{Downsampling by a factor \(M\)}: Decreases the sample rate by keeping only every \(M\)-th sample and discarding \(M-1\) samples in between. If not preceded by appropriate low-pass filtering, downsampling can lead to aliasing if the original signal contains frequencies above the new Nyquist frequency (\(\texttt{fs}_{\text{new}}/2\)).
+\end{itemize}
+
+\section{Interpolation and Decimation}
+To correctly change sample rates and avoid unwanted spectral artifacts:
+\begin{itemize}
+    \item \textbf{Interpolation (Upsampling + Filtering)}: To increase the sample rate by a factor \(L\), first upsample by \(L\) (insert zeros), then apply a low-pass anti-imaging filter to remove the spectral replicas created by upsampling. The cutoff frequency of this filter should be appropriate for the original signal's bandwidth relative to the new, higher sample rate.
+    \item \textbf{Decimation (Filtering + Downsampling)}: To decrease the sample rate by a factor \(M\), first apply a low-pass anti-aliasing filter to remove any frequency components above the new Nyquist frequency (\(\texttt{fs}_{\text{original}}/(2M)\) or \(\texttt{fs}_{\text{new}}/2\)). Then, downsample by \(M\) (discard samples).
+\end{itemize}
+
+\section{The \texttt{resample} Function}
+MATLAB's Signal Processing Toolbox provides the \texttt{resample(x, p, q)} function, which resamples the input signal \texttt{x} at a rate of \texttt{p/q} times the original sample rate.
+It effectively upsamples by \texttt{p}, applies an anti-aliasing/anti-imaging FIR low-pass filter, and then downsamples by \texttt{q}. This function handles both integer and rational factor resampling.
+
+The \texttt{rat(fs\_desired / fs\_current)} function can be useful to find integer factors \texttt{p} and \texttt{q} for a desired resampling ratio.
+\begin{lstlisting}[style=matlabstyle, caption={Resampling a Signal to a New Rate}]
+% Assume an existing signal 'y_original' sampled at 'fs_original'
+fs_original = 1000; % Hz
+t_original = 0:1/fs_original:1-1/fs_original;
+y_original = sin(2*pi*50*t_original) + 0.5*sin(2*pi*120*t_original); % Example signal
+
+fs_desired = 400; % Desired new sample rate in Hz
+
+% Find rational fraction for resampling
+[p_factor, q_factor] = rat(fs_desired / fs_original);
+% For fs_desired = 400, fs_original = 1000, rat gives p=2, q=5
+
+% Resample the signal
+y_resampled = resample(y_original, p_factor, q_factor);
+
+% Create a new time vector for the resampled signal
+% Length of y_resampled is approximately length(y_original) * p / q
+t_resampled = (0:length(y_resampled)-1) * (1/fs_desired);
+
+figure;
+subplot(2,1,1);
+plot(t_original, y_original);
+title(['Original Signal (fs = ', num2str(fs_original), ' Hz)']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+
+subplot(2,1,2);
+plot(t_resampled, y_resampled);
+title(['Resampled Signal (fs = ', num2str(fs_desired), ' Hz)']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+sgtitle('Signal Resampling Example');
+\end{lstlisting}
+The \texttt{resample} function automatically designs and applies an appropriate low-pass filter. The quality of this filter can affect the result, especially for demanding applications.
+
+\begin{exercise}{Resampling a Synthesized Square Wave}
+Recall the synthesized square wave from the "Square Wave Harmonic Synthesis" exercise (sum of \texttt{y1} and \texttt{y3}, where \texttt{fs} was 100 Hz).
+\begin{enumerate}[label=\alph*)]
+    \item Assume this summed signal \texttt{y\_sum} (with \texttt{fs\_current = 100 Hz}) needs to be processed by hardware requiring a sampling rate of \texttt{fs\_desired = 250 Hz}.
+    \item Use the \texttt{rat} function to find the integer factors \texttt{p} and \texttt{q} for resampling from 100 Hz to 250 Hz.
+    \item Use the \texttt{resample} function with these \texttt{p} and \texttt{q} factors to resample \texttt{y\_sum}. Name the result \texttt{square\_resampled}.
+    \item Create an appropriate time vector for \texttt{square\_resampled}.
+    \item Plot the original \texttt{y\_sum} and the \texttt{square\_resampled} signal on separate subplots. Observe any changes in the waveform shape or number of points.
+\end{enumerate}
+\end{exercise}
+
+
+\begin{exercise}{Investigating Aliasing due to Downsampling (Conceptual)}
+\begin{enumerate}[label=\alph*)]
+    \item Generate a sine wave \texttt{sig\_high\_freq = sin(2*pi*80*t)} for \texttt{t} from 0 to 1s with \texttt{fs1 = 1000 Hz}. (This signal has an 80 Hz component).
+    \item What is the Nyquist frequency for \texttt{fs1}? Is the 80 Hz component correctly sampled?
+    \item Now, simulate simple downsampling by a factor of M=10 by keeping only every 10th sample of \texttt{sig\_high\_freq}: \texttt{sig\_downsampled = sig\_high\_freq(1:10:end);}.
+    \item The new effective sampling rate \texttt{fs2} for \texttt{sig\_downsampled} is \texttt{fs1/M}. What is \texttt{fs2}?
+    \item What is the Nyquist frequency for \texttt{fs2}?
+    \item Is the original 80 Hz component now above the new Nyquist frequency? What do you expect to happen to this 80 Hz component in \texttt{sig\_downsampled} due to aliasing (i.e., what lower frequency might it appear as)?
+        (Hint: An aliased frequency \(f_{alias}\) can appear as \(|f_{original} - k \cdot fs_{new}|\) for some integer \(k\), such that \(f_{alias} < fs_{new}/2\)).
+    \item Create a time vector for \texttt{sig\_downsampled} and plot it. Can you visually confirm the presence of a lower frequency signal?
+\end{enumerate}
+This exercise highlights why proper anti-aliasing filtering (as done by \texttt{resample} or by manually filtering before downsampling) is crucial.
+\end{exercise}
+
+
 \chapter{Consolidated Laboratory Exercises}
 
 This chapter provides a set of exercises to consolidate the concepts of signal generation covered in this laboratory session. Ensure your MATLAB scripts are well-commented and your plots are clearly labeled.
@@ -396,11 +593,25 @@ All component signals, and thus the final composite signal, must be generated fo
 Plot the final composite signal. As an optional extension, also generate plots of each individual component signal in separate subplots before displaying the plot of their sum, to better visualize the contribution of each part.
 \end{exercise}
 
-\chapter{Conclusion and Outlook}
+\begin{exercise}{Chirp Signal (Frequency Modulated)}
+    A linear chirp signal is one whose frequency changes linearly with time. A simple way to generate it is:
+    \[ y(t) = \sin(2\pi (f_{start} t + \frac{k_{rate}}{2} t^2)) \]
+    where \(f_{start}\) is the initial frequency and \(k_{rate}\) is the rate of frequency change (Hz/sec).
+    \begin{enumerate}
+        \item Generate a chirp signal with \(f_{start} = 5\) Hz, \(k_{rate} = 20\) Hz/s.
+        \item Duration = \texttt{3 seconds}, \texttt{fs = 1000 Hz}.
+        \item Plot the chirp signal. Observe how the oscillations become closer together as time progresses.
+        \item (Optional) If you have the Signal Processing Toolbox, use \texttt{spectrogram(y, hamming(128), 120, 128, fs, 'yaxis')} to visualize its time-frequency characteristics.
+    \end{enumerate}
+    \end{exercise}
 
-This laboratory session has equipped you with the fundamental MATLAB techniques for generating a variety of common discrete-time signals, including sinusoids, square waves, rectangular pulses, and Gaussian white noise. You have also gained experience in combining these signals to simulate more realistic scenarios, such as signals corrupted by additive noise. The ability to define signal parameters accurately, implement their generation programmatically, and visualize them effectively in the time domain is critical for a wide range of engineering analyses.
+\chapter{Conclusion and Next Steps}
 
-The skills developed in this session form an essential prerequisite for subsequent laboratories. In the upcoming sessions, we will build upon this foundation to explore methods for processing and analyzing these generated signals. This will include an introduction to basic digital filtering techniques aimed at noise reduction and signal separation, as well as an exploration of frequency-domain analysis methods. These advanced topics will further enhance your capability to model and interpret signals encountered within avionic systems.
+This laboratory session has equipped you with fundamental MATLAB techniques for generating common discrete-time signals and introduced the critical concepts of sampling theory and signal resampling. You have gained experience in creating sinusoids, square waves (directly and via harmonic synthesis), rectangular pulses, and Gaussian white noise, as well as combining these to simulate more complex scenarios. Furthermore, you explored the Nyquist-Shannon sampling theorem, the implications of aliasing, and practical methods for changing a signal's sample rate using MATLAB's \texttt{resample} function.
+
+The ability to accurately define signal parameters, implement their generation programmatically, understand sampling constraints, and visualize signals effectively is crucial for a wide range of engineering analyses and system simulations.
+
+The skills developed in this session form an essential prerequisite for subsequent laboratories. In the upcoming sessions, we will build upon this foundation to explore methods for processing and analyzing these generated signals. This will include an introduction to basic digital filtering techniques aimed at noise reduction and signal separation, as well as an exploration of frequency-domain analysis methods. These advanced topics will further enhance your capability to model and interpret signals encountered within aeronautical systems.
 
 
 
