@@ -78,7 +78,7 @@ Students will be given a problem requiring the implementation of a Kalman filter
 
 Assessment will be based on the correct MATLAB implementation, successful state estimation, and potentially analysis of results.
 
-Session 8 (1 Hour): Optional Redo Session
+### Session 8 (1 Hour): Optional Redo Session
 
 This session is for students who did not pass the Final Project/Exam.
 
