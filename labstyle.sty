@@ -51,6 +51,9 @@
     escapeinside={\%*}{*)}
 }
 
+\usepackage{xspace}
+\newcommand{\MATLAB}{\textcolor{black}{\textbf{\textrm{MATLAB}}}\xspace}
+
 \usepackage{xcolor}  % for color support
 \newcommand{\bluecode}[1]{\texttt{\color{blue}#1}}
 \newcommand{\redcode}[1]{\texttt{\color{red}#1}}
@@ -59,7 +62,7 @@
 \tcbset{
   exercisebox/.style={
     colback=white,         % white background
-    colframe=black!20,     % black frame
+    colframe=orange!70,     % black frame
     coltitle=black,        % title text color
     boxrule=0.2pt,         % thin line
     arc=0mm,               % slightly rounded corners
