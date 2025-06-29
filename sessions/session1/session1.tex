@@ -22,7 +22,7 @@
 
 
 \labtitle{Aeronautical Systems Integration Project}
-\labnumber{Lab 1: Introduction to MATLAB}
+\labnumber{Lab 1: Introduction to \MATLAB}
 \labauthor{M.Sc. Eng. Kenan Majewski}
 \labdate{Warsaw, 2025}
 \lablogo{../../fig/logos/logomeilX.png}
@@ -57,45 +57,45 @@ title style={font=\small}
 
 By the end of this lab session, you will be able to:
 \begin{itemize}
-    \item Navigate the MATLAB Desktop Environment, including the Command Window, Workspace, Editor, and Current Folder panels.
-    \item Perform fundamental arithmetic operations and understand MATLAB's syntax for both scalar and array math.
+    \item Navigate the \MATLAB Desktop Environment, including the Command Window, Workspace, Editor, and Current Folder panels.
+    \item Perform fundamental arithmetic operations and understand \MATLAB's syntax for both scalar and array math.
     \item Define and manipulate variables of different types: scalars, row and column vectors, and multi-dimensional matrices.
     \item Use basic indexing techniques to access, modify, and extract specific elements or sub-arrays.
     \item Create simple 2D plots using the \bluecode{plot} function, customize plots with titles, axis labels, and grid lines.
-    \item Write, save, and execute basic MATLAB scripts (M-files), and understand the workflow between the Editor and Command Window.
-    \item Apply MATLAB's symbolic and numerical solvers (\bluecode{solve}, \bluecode{fsolve}, \bluecode{ode45}) to solve algebraic equations, systems of equations, and ordinary differential equations.
-    \item Use MATLAB's built-in documentation tools such as \bluecode{help}, \bluecode{doc}, and the Help Browser to explore function usage and examples.
-    \item Begin building confidence in using MATLAB as a tool for solving numerical and engineering problems.
+    \item Write, save, and execute basic \MATLAB scripts (M-files), and understand the workflow between the Editor and Command Window.
+    \item Apply \MATLAB's symbolic and numerical solvers (\bluecode{solve}, \bluecode{fsolve}, \bluecode{ode45}) to solve algebraic equations, systems of equations, and ordinary differential equations.
+    \item Use \MATLAB's built-in documentation tools such as \bluecode{help}, \bluecode{doc}, and the Help Browser to explore function usage and examples.
+    \item Begin building confidence in using \MATLAB as a tool for solving numerical and engineering problems.
 \end{itemize}
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item Access to a computer with MATLAB installed and functioning.
-    \item (Recommended) Completion or partial completion of the \textit{MATLAB Onramp} online tutorial to familiarize yourself with core concepts: \url{https://matlabacademy.mathworks.com}
+    \item Access to a computer with \MATLAB installed and functioning.
+    \item (Recommended) Completion or partial completion of the \textit{\MATLAB Onramp} online tutorial to familiarize yourself with core concepts: \url{https://matlabacademy.mathworks.com}
 \end{itemize}
 
 \tableofcontents
 
 \chapter{Introduction}
 
-MATLAB (MATrix LABoratory) is a versatile high-level programming environment widely adopted in both academia and industry for numerical computation, data analysis, visualization, algorithm development, and rapid prototyping. Its intuitive syntax, extensive library of built-in functions, and integrated development environment (IDE) make it especially valuable for engineers and scientists working in areas such as signal processing, control systems, machine learning, and avionics.
+\MATLAB (MATrix LABoratory) is a versatile high-level programming environment widely adopted in both academia and industry for numerical computation, data analysis, visualization, algorithm development, and rapid prototyping. Its intuitive syntax, extensive library of built-in functions, and integrated development environment (IDE) make it especially valuable for engineers and scientists working in areas such as signal processing, control systems, machine learning, and avionics.
 
-In this course, MATLAB serves as the primary platform for numerical computing and data analysis. Through a hands-on approach, you will develop a working familiarity with MATLAB’s core capabilities, including signal generation, data manipulation, and frequency-domain analysis. You will explore both interactive computing through the Command Window and structured programming using script and function files. Along the way, you will learn to apply built-in functions and toolboxes that simplify a wide range of computational tasks commonly encountered in engineering and scientific work.
-
-
-This first lab is designed to introduce the MATLAB desktop environment, including the Command Window, Workspace, Editor, Current Folder browser, and Figure windows. You will learn how to perform basic operations such as arithmetic, variable assignment, and matrix manipulation; create clear visualizations of time-domain signals using built-in plotting functions; write and run MATLAB scripts (M-files); and explore documentation using the \bluecode{help} and \bluecode{doc} systems.
-
-By the end of Lab 1, you should be able to comfortably navigate and configure the MATLAB desktop environment, work with variables, vectors, and matrices, plot and annotate simple signals, write and execute reusable code in script files, use built-in help tools to explore new functions independently, and apply appropriate solvers for common equation-solving tasks.
-
-These foundational skills will support more advanced signal analysis and simulation exercises in subsequent labs. Whether you are new to MATLAB or refreshing previous experience, this lab ensures that all students begin the course with a strong working baseline.
+In this course, \MATLAB serves as the primary platform for numerical computing and data analysis. Through a hands-on approach, you will develop a working familiarity with \MATLAB’s core capabilities, including signal generation, data manipulation, and frequency-domain analysis. You will explore both interactive computing through the Command Window and structured programming using script and function files. Along the way, you will learn to apply built-in functions and toolboxes that simplify a wide range of computational tasks commonly encountered in engineering and scientific work.
 
 
+This first lab is designed to introduce the \MATLAB desktop environment, including the Command Window, Workspace, Editor, Current Folder browser, and Figure windows. You will learn how to perform basic operations such as arithmetic, variable assignment, and matrix manipulation; create clear visualizations of time-domain signals using built-in plotting functions; write and run \MATLAB scripts (M-files); and explore documentation using the \bluecode{help} and \bluecode{doc} systems.
+
+By the end of Lab 1, you should be able to comfortably navigate and configure the \MATLAB desktop environment, work with variables, vectors, and matrices, plot and annotate simple signals, write and execute reusable code in script files, use built-in help tools to explore new functions independently, and apply appropriate solvers for common equation-solving tasks.
+
+These foundational skills will support more advanced signal analysis and simulation exercises in subsequent labs. Whether you are new to \MATLAB or refreshing previous experience, this lab ensures that all students begin the course with a strong working baseline.
 
 
-\chapter{The MATLAB Desktop Environment}
 
 
-When MATLAB launches, you are presented with an integrated development environment composed of several key panels. The central component is the \textbf{Command Window}, where you can interactively enter commands, run functions, and view immediate results. This is the primary interface for quick experimentation and computation.
+\chapter{The \MATLAB Desktop Environment}
+
+
+When \MATLAB launches, you are presented with an integrated development environment composed of several key panels. The central component is the \textbf{Command Window}, where you can interactively enter commands, run functions, and view immediate results. This is the primary interface for quick experimentation and computation.
 
 Adjacent to the Command Window is the \textbf{Workspace Browser}, which displays all currently defined variables, including their names, sizes, types, and values. This panel is useful for keeping track of your data during a session. The \textbf{Current Folder} panel shows the contents of your working directory, making it easy to navigate files, open scripts, or load data sets.
 
@@ -104,21 +104,21 @@ The \textbf{Editor} is where you write and modify script files (\bluecode{.m} fi
 \begin{figure}[!h]
     \centering
     \includegraphics[width=1
-    \linewidth]{workspace.png}
-    \caption{The MATLAB Desktop Environment.}
+    \linewidth]{workspace_org.png}
+    \caption{The \MATLAB Desktop Environment.}
     \label{fig:ch2:lie}
 \end{figure}
 
 The desktop layout can be customized to suit your preferences. You can add or remove panels by clicking the \bluecode{Layout} button in the \bluecode{Home} tab. Panels can also be resized, docked, or undocked by dragging their title bars. For example, if you are focused on editing code, you may want to maximize the Editor and hide the Current Folder or Workspace. Conversely, if you're analyzing data, keeping the Workspace visible can be helpful.
 
-MATLAB also maintains a \textbf{Command History} pane that logs every command you've entered during the session. You can scroll through this history, double-click to re-execute previous commands, or copy them into scripts. To clear the command log, simply right-click within the history pane and select \bluecode{Clear Command History} or \bluecode{Clear Command Window} depending on your intent.
+\MATLAB also maintains a \textbf{Command History} pane that logs every command you've entered during the session. You can scroll through this history, double-click to re-execute previous commands, or copy them into scripts. To clear the command log, simply right-click within the history pane and select \bluecode{Clear Command History} or \bluecode{Clear Command Window} depending on your intent.
 
 
 
 \chapter{Basic Operations and Variables}
 
 \section{Scalars, Vectors, and Matrices}
-In MATLAB every variable is an array. A scalar is a 1$\times$1 array and a vector is a 1$\times$N or N$\times$1 array. To create common matrices use built-in functions:
+In \MATLAB every variable is an array. A scalar is a 1$\times$1 array and a vector is a 1$\times$N or N$\times$1 array. To create common matrices use built-in functions:
 \begin{lstlisting}[style=matlabstyle]
 a = 5                       % scalar
 v = [1 2 3]                 % row vector
@@ -129,8 +129,17 @@ Z = zeros(2,3)              % 2x3 zero matrix
 R = rand(3,3)               % 3x3 random matrix
 \end{lstlisting}
 
+\begin{exercise}{Vector and Matrix Creation}
+    \begin{spacenum}
+        \item Create a row vector named \bluecode{myRowVec} containing integers from 10 down to 1 with a step of -2.
+        \item Create a column vector named \bluecode{myColVec} containing the elements: 2, 5, 8, 11.
+        \item Create a 3$\times$3 matrix named \bluecode{matrixA} where all elements are 5.
+        \item Create a 2$\times$4 matrix named \bluecode{matrixB} with random integer values between 1 and 10 (inclusive). (Hint: \bluecode{randi}).
+    \end{spacenum}
+\end{exercise}
+
 \section{Data Types}
-MATLAB supports a variety of types including:
+\MATLAB supports a variety of types including:
 \begin{itemize}
     \item \bluecode{double} - the default 64-bit floating-point,
     \item \bluecode{single} - 32-bit floating-point,
@@ -161,8 +170,16 @@ D = double(B);       % convert back to double
 E = uint8(A);        % convert to unsigned 8-bit integer
 \end{lstlisting}
 
+\begin{exercise}{Type Checking and Conversion}
+    \begin{spacenum}
+        \item Create a variable \bluecode{num\_val = 15.7}. Check its class.
+        \item Convert \bluecode{num\_val} to an 8-bit signed integer and store it in \bluecode{int\_val}. Check the class of \bluecode{int\_val}. What is its value?
+        \item Create a logical variable \bluecode{isPositive} that is true if \bluecode{num\_val} is greater than 0, and false otherwise. Check its class.
+    \end{spacenum}
+\end{exercise}
+
 \section{Basic Arithmetic and Array Operations}
-MATLAB overloads the usual arithmetic symbols so that they work naturally on matrices and arrays. When you write \bluecode{+}, \bluecode{-}, \bluecode{*} or \bluecode{/}, MATLAB interprets them as matrix addition, subtraction, multiplication and division under the rules of linear algebra. If you wish to apply an operation to each element of an array independently, simply insert a dot before the operator: \bluecode{.\*}, \bluecode{./} or \bluecode{.\^}.  
+\MATLAB overloads the usual arithmetic symbols so that they work naturally on matrices and arrays. When you write \bluecode{+}, \bluecode{-}, \bluecode{*} or \bluecode{/}, \MATLAB interprets them as matrix addition, subtraction, multiplication and division under the rules of linear algebra. If you wish to apply an operation to each element of an array independently, simply insert a dot before the operator: \bluecode{.\*}, \bluecode{./} or \bluecode{.\^}.  
 
 For example, suppose you have two row vectors of the same length. Writing  
 \begin{lstlisting}[style=matlabstyle]
@@ -172,7 +189,17 @@ c = a + b        % yields [5 7 9], element-by-element sum
 d = a .* b       % yields [4 10 18], element-by-element product
 e = a .^ 2       % yields [1 4 9], squares each element
 \end{lstlisting}
-calls the “dot” operators for element-wise multiplication and exponentiation. By contrast, if you omitted the dot in \bluecode{a * b}, MATLAB would attempt a matrix product (and error if dimensions are incompatible).  
+calls the “dot” operators for element-wise multiplication and exponentiation. By contrast, if you omitted the dot in \bluecode{a * b}, \MATLAB would attempt a matrix product (and error if dimensions are incompatible).  
+
+\begin{exercise}{Arithmetic Expressions}
+    Calculate the following values in \MATLAB:
+    \begin{spacenum}
+        \item \(x = \frac{\sqrt{713}}{1+3^7} + \frac{15}{4} \cdot \frac{7}{15}\)
+        \item For \(x=\pi\) and \(y=2\), evaluate: \(a = \sqrt[3]{xe^y + \sin(x) \cdot \tan(y)}\) \\
+        (Note: \(\tan(2)\) is in radians. Use \bluecode{nthroot(X,N)} for Nth root or \bluecode{X\^}\bluecode{(1/N)}.)
+    \end{spacenum}
+    Display the results.
+    \end{exercise}
 
 Matrix multiplication and division follow the usual algebraic conventions:
 \begin{lstlisting}[style=matlabstyle]
@@ -184,6 +211,19 @@ y = M \ v        % solves M * y = v
 z = v / M        % solves z * M = v
 \end{lstlisting}
 Here the backslash and forward-slash operators perform left- and right-matrix division, respectively.  
+
+
+
+    
+    \begin{exercise}{Vector and Matrix Manipulation}
+    Using the variables created in the previous exercise (or define new ones as specified):
+    \begin{spacenum}
+        \item Let \bluecode{v1 = [2 4 6 8 10]}. Calculate a new vector \bluecode{v2} where each element is the corresponding element of \bluecode{v1} divided by 2 and then incremented by 1.
+        \item Let \bluecode{M1 = [1 2; 3 4]} and \bluecode{M2 = [5 6; 7 8]}. Calculate the matrix product \bluecode{M\_prod = M1 * M2}. Also, calculate the element-wise product \bluecode{M\_elem\_prod = M1\ .* M2}.
+        \item Extract the second row of \bluecode{M\_prod} into a new variable.
+        \item Replace the element in the first row, second column of \bluecode{M\_elem\_prod} with the value 0.
+    \end{spacenum}
+    \end{exercise}
 
 You can also rely on built-in functions for many array operations:  
 \begin{lstlisting}[style=matlabstyle]
@@ -198,7 +238,7 @@ std(b)              % standard deviation
 \end{lstlisting}
 Functions like \bluecode{sum}, \bluecode{mean} and \bluecode{std} can also operate along specified dimensions of a matrix by passing a second argument.  
 
-Finally, MATLAB allows you to build complex expressions by combining these operators and functions:
+Finally, \MATLAB allows you to build complex expressions by combining these operators and functions:
 
 \begin{lstlisting}[style=matlabstyle]
 t = 0:0.01:1;                               % time vector
@@ -213,6 +253,8 @@ legend('Noisy','Filtered')
 \end{lstlisting}
 
 This shows how to combine arithmetic, element-wise operations, built-in functions and plotting in a single workflow.
+
+
 
 
 \section{Workspace Management}
@@ -247,44 +289,9 @@ S = load('lab1_workspace.mat','x','y')  % returns struct S with fields x and y
 You can also interactively drag variables between the Workspace browser and the Command Window. In scripts, use \bluecode{clearvars} and selective \bluecode{save}/\bluecode{load} to control memory usage and persist only the data you need.  
 
 
-\section{Exercises for Basic Operations and Variables}
 
-\begin{exercise}{Arithmetic Expressions}
-Calculate the following values in MATLAB:
-\begin{spacenum}
-    \item \(x = \frac{\sqrt{213}}{1+3^7} + \frac{15}{3} \cdot \frac{7}{9}\)
-    \item For \(x=\pi\) and \(y=2\), evaluate: \(a = \sqrt[3]{xe^y + \sin(x) \cdot \tan(y)}\) \\
-    (Note: \(\tan(2)\) is in radians. Use \bluecode{nthroot(X,N)} for Nth root or \bluecode{X\^}\bluecode{(1/N)}.)
-\end{spacenum}
-Display the results.
-\end{exercise}
 
-\begin{exercise}{Vector and Matrix Creation}
-\begin{spacenum}
-    \item Create a row vector named \bluecode{myRowVec} containing integers from 10 down to 1 with a step of -2.
-    \item Create a column vector named \bluecode{myColVec} containing the elements: 2, 5, 8, 11.
-    \item Create a 3$\times$3 matrix named \bluecode{matrixA} where all elements are 5.
-    \item Create a 2$\times$4 matrix named \bluecode{matrixB} with random integer values between 1 and 10 (inclusive). (Hint: \bluecode{randi}).
-\end{spacenum}
-\end{exercise}
 
-\begin{exercise}{Vector and Matrix Manipulation}
-Using the variables created in the previous exercise (or define new ones as specified):
-\begin{spacenum}
-    \item Let \bluecode{v1 = [2 4 6 8 10]}. Calculate a new vector \bluecode{v2} where each element is the corresponding element of \bluecode{v1} divided by 2 and then incremented by 1.
-    \item Let \bluecode{M1 = [1 2; 3 4]} and \bluecode{M2 = [5 6; 7 8]}. Calculate the matrix product \bluecode{M\_prod = M1 * M2}. Also, calculate the element-wise product \bluecode{M\_elem\_prod = M1\ .* M2}.
-    \item Extract the second row of \bluecode{M\_prod} into a new variable.
-    \item Replace the element in the first row, second column of \bluecode{M\_elem\_prod} with the value 0.
-\end{spacenum}
-\end{exercise}
-
-\begin{exercise}{Type Checking and Conversion}
-\begin{spacenum}
-    \item Create a variable \bluecode{num\_val = 15.7}. Check its class.
-    \item Convert \bluecode{num\_val} to an 8-bit signed integer and store it in \bluecode{int\_val}. Check the class of \bluecode{int\_val}. What is its value?
-    \item Create a logical variable \bluecode{isPositive} that is true if \bluecode{num\_val} is greater than 0, and false otherwise. Check its class.
-\end{spacenum}
-\end{exercise}
 
 
 
@@ -292,7 +299,7 @@ Using the variables created in the previous exercise (or define new ones as spec
 \chapter{Control Flow and Functions }
 
 \section{Conditional Statements}
-In MATLAB, you use \bluecode{if}, \bluecode{elseif} and \bluecode{else} to execute different blocks of code depending on logical conditions.  Each condition is evaluated in order; once a true condition is found, its block runs and the rest are skipped.  Always terminate the construct with \bluecode{end}.
+In \MATLAB, you use \bluecode{if}, \bluecode{elseif} and \bluecode{else} to execute different blocks of code depending on logical conditions.  Each condition is evaluated in order; once a true condition is found, its block runs and the rest are skipped.  Always terminate the construct with \bluecode{end}.
 
 A simple example:
 \begin{lstlisting}[style=matlabstyle]
@@ -359,8 +366,18 @@ end
 
 Conditionals are the foundation of control flow. Combine them with loops and functions to implement sophisticated algorithms.
 
+\begin{exercise}{Random Number Categorization with \bluecode{if}}
+    Generate a random number \(r\) between 0 and 1 using \bluecode{rand}. Using \bluecode{if-elseif-else} statements, display a message indicating whether \(r\) is:
+    \begin{itemize}[noitemsep]
+      \item \bluecode{LOW} if \(r < 0.25\)
+      \item \bluecode{MEDIUM} if \(0.25 \le r < 0.75\)
+      \item \bluecode{HIGH} if \(r \ge 0.75\)
+    \end{itemize}
+\end{exercise}
+
+
 \section{Loops}
-Loops let you repeat a block of code until a condition is met or over a fixed range.  MATLAB supports two primary loop constructs, \bluecode{for} and \bluecode{while}, each terminated by \bluecode{end}.
+Loops let you repeat a block of code until a condition is met or over a fixed range.  \MATLAB supports two primary loop constructs, \bluecode{for} and \bluecode{while}, each terminated by \bluecode{end}.
 
 The \bluecode{for} loop executes its body once for each value in a specified vector or range.  For example:
 \begin{lstlisting}[style=matlabstyle]
@@ -404,8 +421,18 @@ A = rand(1,1e6);
 B = 2 .* A;            % far faster than looping over each element
 \end{lstlisting}
 
+
+\begin{exercise}{Matrix Population with \bluecode{for} Loops}
+    Using nested \bluecode{for} loops, populate a 4x4 matrix \bluecode{B\_mat} such that each element \(B(i,j) = 2\sqrt{ij}\) if \(i \neq j\), and \(B(i,j) = i+j\) if \(i = j\). Display the resulting matrix \bluecode{B\_mat}.
+\end{exercise}
+    
+    
+\begin{exercise}{Factorial Calculation with a \bluecode{while} Loop}
+Write a script that calculates the factorial of a non-negative integer \bluecode{n} (e.g., \bluecode{n=5}) using a \bluecode{while} loop. Display the result. (Do not use the built-in \bluecode{factorial} function for the calculation part).
+\end{exercise}
+
 \section{Custom Functions}
-In MATLAB, functions let you encapsulate reusable code in their own \bluecode{.m} files.  The file name must match the function name.  A basic function has the form:
+In \MATLAB, functions let you encapsulate reusable code in their own \bluecode{.m} files.  The file name must match the function name.  A basic function has the form:
 
 \begin{lstlisting}[style=matlabstyle]
 function [out1, out2, ...] = funcName(in1, in2, ...)
@@ -503,29 +530,12 @@ result = arrayfun(@(y) y^3, vals);  % applies cube to each element
 
 Defining clear, well-documented functions will make your code modular, easier to test, and reusable across projects.
 
-\section{Exercises for Control Flow and Functions}
-
-\begin{exercise}{Random Number Categorization with \bluecode{if}}
-Generate a random number \(r\) between 0 and 1 using \bluecode{rand}. Using \bluecode{if-elseif-else} statements, display a message indicating whether \(r\) is:
-\begin{itemize}[noitemsep]
-  \item \bluecode{LOW} if \(r < 0.25\)
-  \item \bluecode{MEDIUM} if \(0.25 \le r < 0.75\)
-  \item \bluecode{HIGH} if \(r \ge 0.75\)
-\end{itemize}
-\end{exercise}
 
 
-\begin{exercise}{Matrix Population with \bluecode{for} Loops}
-Using nested \bluecode{for} loops, populate a 4x4 matrix \bluecode{B\_mat} such that each element \(B(i,j) = 2\sqrt{ij}\) if \(i \neq j\), and \(B(i,j) = i+j\) if \(i = j\). Display the resulting matrix \bluecode{B\_mat}.
-\end{exercise}
 
-
-\begin{exercise}{Factorial Calculation with a \bluecode{while} Loop}
-Write a script that calculates the factorial of a non-negative integer \bluecode{n} (e.g., \bluecode{n=5}) using a \bluecode{while} loop. Display the result. (Do not use the built-in \bluecode{factorial} function for the calculation part).
-\end{exercise}
 
 \begin{exercise}{Custom Function for Circle Properties}
-Create a MATLAB function named \bluecode{circleProps.m} that takes the radius \bluecode{r} of a circle as input. The function should return two outputs: the circumference and the area of the circle.
+Create a \MATLAB function named \bluecode{circleProps.m} that takes the radius \bluecode{r} of a circle as input. The function should return two outputs: the circumference and the area of the circle.
 \begin{spacenum}
     \item Write the function definition.
     \item In a script, call your \bluecode{circleProps} function with a radius of 5 and display the returned circumference and area.
@@ -584,7 +594,6 @@ end
 fclose(fid_out);
 \end{lstlisting}
 
-\section{Exercises for File Input and Output}
 \begin{exercise}{Writing and Reading a Matrix}
 \begin{spacenum}
     \item Create a 4$\times$3 matrix named \bluecode{myMatrixData} containing any numerical values of your choice.
@@ -600,7 +609,7 @@ Write a script that:
 \begin{spacenum}
     \item Creates a vector \bluecode{angles\_deg = [0, 30, 45, 60, 90]}.
     \item Opens a text file named \bluecode{trig\_values.txt} for writing.
-    \item For each angle in \bluecode{angles\_deg}, calculates its sine and cosine (ensure angles are converted to radians for MATLAB's \bluecode{sin} and \bluecode{cos} functions).
+    \item For each angle in \bluecode{angles\_deg}, calculates its sine and cosine (ensure angles are converted to radians for \MATLAB's \bluecode{sin} and \bluecode{cos} functions).
     \item Writes a line to the file for each angle in the format: "Angle: [angle] deg, Sin: [sine\_value], Cos: [cosine\_value]". The numerical values should be formatted to 4 decimal places.
     \item Closes the file.
     \item Read and display the content of \bluecode{trig\_values.txt} in the Command Window using \bluecode{type('trig\_values.txt')}.
@@ -633,6 +642,16 @@ xlim([0 0.2])               % show first 0.2 s only
 ylim([-1.2 1.2])            % set amplitude range
 \end{lstlisting}
 
+\begin{exercise}{Plotting Damped Oscillation}
+Plot the function \(y(t) = e^{-0.5t}\cos(2\pi t)\) for \(t\) ranging from 0 to 5 seconds.
+\begin{spacenum}
+    \item Use at least 200 points for your time vector \bluecode{t}.
+    \item Add a title \textit{Damped Cosine Oscillation}.
+    \item Label the x-axis as \textit{Time (s)} and the y-axis as \textit{Amplitude}.
+    \item Turn the grid on.
+\end{spacenum}
+\end{exercise}
+
 \section{Enhancing Plots}
 Specify line style, marker type and color in the \bluecode{plot} call:
 
@@ -662,6 +681,32 @@ text(t(idx), maxVal, 'Peak', ...
      'HorizontalAlignment', 'right')
 \end{lstlisting}
 
+\begin{exercise}{Multiple Signals on One Plot}
+    \begin{spacenum}
+        \item Create a time vector \bluecode{t\_multi} from 0 to 1 second with a step of 0.005.
+        \item Generate three signals:
+            \begin{itemize}
+                \item \(s_1(t) = \sin(2\pi \cdot 3t)\)
+                \item \(s_2(t) = 0.5 \cos(2\pi \cdot 8t + \pi/4)\)
+                \item \(s_3(t) = s_1(t) + s_2(t)\)
+            \end{itemize}
+        \item Plot all three signals (\(s_1, s_2, s_3\)) on the same axes.
+        \item Use different colors and line styles for each signal (e.g., blue solid for \(s_1\), red dashed for \(s_2\), green dash-dot for \(s_3\)).
+        \item Add a legend to identify each signal.
+        \item Add an appropriate title and axis labels.
+    \end{spacenum}
+\end{exercise}
+
+\begin{exercise}{Subplots}
+Create a figure with two subplots arranged vertically (2 rows, 1 column).
+\begin{spacenum}
+    \item In the top subplot, plot \(y = x^2\) for \(x\) from -5 to 5. Add a title \textit{y = x\textasciicircum2}.
+    \item In the bottom subplot, plot \(y = x^3\) for \(x\) from -5 to 5. Add a title \textit{y = x\textasciicircum3}.
+    \item Ensure both subplots have grids and appropriate x and y axis labels.
+\end{spacenum}
+\end{exercise}
+
+
 \section{Saving Figures}
 Save in different formats and resolutions:
 
@@ -678,52 +723,30 @@ exportgraphics(gcf, 'sine_wave.svg', ...
                'BackgroundColor','none')
 \end{lstlisting}
 
-\section{Exercises for Plotting and Visualization}
-\begin{exercise}{Plotting Damped Oscillation}
-Plot the function \(y(t) = e^{-0.5t}\cos(2\pi t)\) for \(t\) ranging from 0 to 5 seconds.
-\begin{spacenum}
-    \item Use at least 200 points for your time vector \bluecode{t}.
-    \item Add a title \textit{Damped Cosine Oscillation}.
-    \item Label the x-axis as \textit{Time (s)} and the y-axis as \textit{Amplitude}.
-    \item Turn the grid on.
-\end{spacenum}
-\end{exercise}
-
-\begin{exercise}{Multiple Signals on One Plot}
-\begin{spacenum}
-    \item Create a time vector \bluecode{t\_multi} from 0 to 1 second with a step of 0.005.
-    \item Generate three signals:
-        \begin{itemize}
-            \item \(s_1(t) = \sin(2\pi \cdot 3t)\)
-            \item \(s_2(t) = 0.5 \cos(2\pi \cdot 8t + \pi/4)\)
-            \item \(s_3(t) = s_1(t) + s_2(t)\)
-        \end{itemize}
-    \item Plot all three signals (\(s_1, s_2, s_3\)) on the same axes.
-    \item Use different colors and line styles for each signal (e.g., blue solid for \(s_1\), red dashed for \(s_2\), green dash-dot for \(s_3\)).
-    \item Add a legend to identify each signal.
-    \item Add an appropriate title and axis labels.
-\end{spacenum}
-\end{exercise}
-
-\begin{exercise}{Subplots}
-Create a figure with two subplots arranged vertically (2 rows, 1 column).
-\begin{spacenum}
-    \item In the top subplot, plot \(y = x^2\) for \(x\) from -5 to 5. Add a title \textit{y = x\textasciicircum2}.
-    \item In the bottom subplot, plot \(y = x^3\) for \(x\) from -5 to 5. Add a title \textit{y = x\textasciicircum3}.
-    \item Ensure both subplots have grids and appropriate x and y axis labels.
-\end{spacenum}
-\end{exercise}
 
 
 
 
 
 
-\chapter{MATLAB Scripts (M-files)}
+
+
+
+\chapter{\MATLAB Scripts (M-files)}
 
 
 \section{Script Structure}
 Scripts allow you to store a sequence of commands in a text file with the extension \bluecode{.m}. At the top of a script you may include comments describing its purpose. You can separate sections of code with double percent signs (\bluecode{\%\%}) so that you can run sections independently in the Editor.
+
+\begin{exercise}{Script for Circle Calculations}
+    Write a \MATLAB script that:
+    \begin{spacenum}
+        \item Prompts the user to enter the radius of a circle using the \bluecode{input} function. Store it in a variable \bluecode{radius}.
+        \item Calculates the diameter, circumference, and area of the circle.
+        \item Displays these three calculated values to the Command Window with descriptive text (e.g., "The diameter is: ..."). Use \bluecode{disp} or \bluecode{fprintf}.
+    \end{spacenum}
+    Save the script as \bluecode{circle\_analyzer.m} and run it.
+    \end{exercise}
 
 \section{Example: Simple Signal Analysis}
 Create a new file named \bluecode{simple\_signal\_analysis.m} in the Editor and enter the following code:
@@ -765,20 +788,8 @@ disp('Signal analysis complete')
 
 This script generates a sine wave, adds random noise, and plots a zoomed-in view of the first 100 samples to clearly illustrate the noise effect. Save the file and run it by typing \bluecode{simple\_signal\_analysis} in the Command Window. A figure window will display the resulting waveform.
 
-\section{Debugging and Breakpoints}
-You can set breakpoints in the Editor by clicking to the left of a line number. When you run the script, execution will pause at the breakpoint and you can inspect variable values in the Workspace. Use the \bluecode{dbstep} command to step line by line, \bluecode{dbcont} to continue to the next breakpoint, and \bluecode{dbquit} to exit debug mode.
 
-\section{Exercises for MATLAB Scripts}
-\begin{exercise}{Script for Circle Calculations}
-Write a MATLAB script that:
-\begin{spacenum}
-    \item Prompts the user to enter the radius of a circle using the \bluecode{input} function. Store it in a variable \bluecode{radius}.
-    \item Calculates the diameter, circumference, and area of the circle.
-    \item Displays these three calculated values to the Command Window with descriptive text (e.g., "The diameter is: ..."). Use \bluecode{disp} or \bluecode{fprintf}.
-\end{spacenum}
-Save the script as \bluecode{circle\_analyzer.m} and run it.
-\end{exercise}
-
+    
 \begin{exercise}{Script for Signal Generation and Basic Analysis}
 Create a script named \bluecode{noisy\_pulse\_analysis.m} that performs the following:
 \begin{spacenum}
@@ -792,10 +803,15 @@ Create a script named \bluecode{noisy\_pulse\_analysis.m} that performs the foll
 \end{spacenum}
 \end{exercise}
 
+\section{Debugging and Breakpoints}
+You can set breakpoints in the Editor by clicking to the left of a line number. When you run the script, execution will pause at the breakpoint and you can inspect variable values in the Workspace. Use the \bluecode{dbstep} command to step line by line, \bluecode{dbcont} to continue to the next breakpoint, and \bluecode{dbquit} to exit debug mode.
+
+
+
 
 
 \chapter{Solving Equations and Systems}
-MATLAB provides powerful tools for solving various types of equations and systems of equations, ranging from simple algebraic expressions to complex systems of ordinary differential equations (ODEs). This chapter introduces three key functions: \bluecode{solve} for symbolic solutions, \bluecode{fsolve} for numerical solutions of nonlinear systems, and \bluecode{ode45} for numerically solving ODEs.
+\MATLAB provides powerful tools for solving various types of equations and systems of equations, ranging from simple algebraic expressions to complex systems of ordinary differential equations (ODEs). This chapter introduces three key functions: \bluecode{solve} for symbolic solutions, \bluecode{fsolve} for numerical solutions of nonlinear systems, and \bluecode{ode45} for numerically solving ODEs.
 
 \section{Symbolic Solutions with \bluecode{solve}}
 The \bluecode{solve} function, part of the Symbolic Math Toolbox, is used to find symbolic solutions to algebraic equations and systems of equations. You first define symbolic variables using \bluecode{syms}.
@@ -808,6 +824,13 @@ eqn = x_sym^2 - 5*x_sym + 6 == 0; % Define the equation (note the use of ==)
 sol_x = solve(eqn, x_sym)       % Solve for x_sym
 \end{lstlisting}
 The result \bluecode{sol\_x} will be a symbolic vector containing the solutions.
+
+\begin{exercise}{Symbolic Solution of a Nonlinear Equation}
+Use the \bluecode{solve} function to find all symbolic solutions for \(x\) in the equation:
+\[ x^3 - 6x^2 + 11x - 6 = 0 \]
+
+Display the solution.
+\end{exercise}
 
 \subsection*{Solving Systems of Linear Equations Symbolically}
 Consider the system:
@@ -829,6 +852,19 @@ eq3 = -2*z_s + 3*x_s + 4*y_s == 0;
 \end{lstlisting}
 The solutions will be returned for each variable. Note that for purely linear systems like this, matrix division (\bluecode{A\textbackslash b}) is often more efficient numerically if you don't specifically need symbolic expressions.
 
+\begin{exercise}{Solving Systems of Linear Equations (Numerical and Symbolic)}
+\begin{spacenum}
+    \item For the system:
+    \[\systeme{2x_1 + 3x_2 - x_3 = 8, x_1 + x_2 + x_3 = 9, 3x_1 + x_2 - 2x_3 = -4} \]
+
+
+    Solve it by first converting to matrix form \bluecode{A*x = b} and using \MATLAB's backslash operator (\bluecode{\textbackslash}).  Display the solution vector \bluecode{x}.
+    \item Solve the same system symbolically using the \bluecode{solve} function. Compare the results.
+\end{spacenum}
+\end{exercise}
+
+
+
 \section{Numerical Root Finding with \bluecode{fsolve}}
 The \bluecode{fsolve} function, part of the Optimization Toolbox, finds roots (zeros) of systems of nonlinear equations numerically. It requires an initial guess for the solution.
 
@@ -840,6 +876,8 @@ my_func = @(x_num) x_num .* exp(x_num) - 1;
 initial_guess = 0.5; % An initial estimate for the root
 root_x = fsolve(my_func, initial_guess)
 \end{lstlisting}
+
+
 
 \subsection*{Solving Systems of Nonlinear Equations}
 Consider a system:
@@ -861,8 +899,18 @@ solution_sys = fsolve(@my_system, initial_guesses_sys, options)
 \end{lstlisting}
 The function \bluecode{my\_system} must be saved in its own M-file named \bluecode{my\_system.m} or defined as a local function if using a script.
 
+
+\begin{exercise}{Numerical Root Finding with \bluecode{fsolve}}
+    The equation \( \cos(x) = x \) has a single real root.
+    \begin{spacenum}
+        \item Define an anonymous function representing \(f(x) = \cos(x) - x\).
+        \item Plot \(f(x)\) for \(x \in [0, \pi/2]\) to visually estimate the root's location.
+        \item Use \bluecode{fsolve} with an appropriate initial guess based on your plot to find the numerical value of the root.
+    \end{spacenum}
+    \end{exercise}
+
 \section{Numerical Solution of ODEs with \bluecode{ode45}}
-MATLAB offers a suite of ODE solvers; \bluecode{ode45} is a versatile solver based on an explicit Runge-Kutta (4,5) formula, suitable for many non-stiff problems. It solves initial value problems of the form $\frac{d\mathbf{y}}{dt} = f(t, \mathbf{y})$, with $\mathbf{y}(t_0) = \mathbf{y}_0$.
+\MATLAB offers a suite of ODE solvers; \bluecode{ode45} is a versatile solver based on an explicit Runge-Kutta (4,5) formula, suitable for many non-stiff problems. It solves initial value problems of the form $\frac{d\mathbf{y}}{dt} = f(t, \mathbf{y})$, with $\mathbf{y}(t_0) = \mathbf{y}_0$.
 
 \subsection*{Solving a Single First-Order ODE}
 Consider $\frac{dy}{dt} = -2y + \sin(t)$, with $y(0) = 1$.
@@ -940,33 +988,6 @@ Let $y_1 = x$ and $y_2 = \frac{dx}{dt}$. Then:
 This system can then be solved using \bluecode{ode45} as shown above.
 
 
-\section{Exercises for Solving Equations and Systems}
-\begin{exercise}{Solving Systems of Linear Equations (Numerical and Symbolic)}
-\begin{spacenum}
-    \item For the system:
-    \[\systeme{2x_1 + 3x_2 - x_3 = 8, x_1 + x_2 + x_3 = 9, 3x_1 + x_2 - 2x_3 = -4} \]
-
-
-    Solve it by first converting to matrix form \bluecode{A*x = b} and using MATLAB's backslash operator (\bluecode{\textbackslash}).  Display the solution vector \bluecode{x}.
-    \item Solve the same system symbolically using the \bluecode{solve} function. Compare the results.
-\end{spacenum}
-\end{exercise}
-
-\begin{exercise}{Symbolic Solution of a Nonlinear Equation}
-Use the \bluecode{solve} function to find all symbolic solutions for \(x\) in the equation:
-\[ x^3 - 6x^2 + 11x - 6 = 0 \]
-
-Display the solution.
-\end{exercise}
-
-\begin{exercise}{Numerical Root Finding with \bluecode{fsolve}}
-The equation \( \cos(x) = x \) has a single real root.
-\begin{spacenum}
-    \item Define an anonymous function representing \(f(x) = \cos(x) - x\).
-    \item Plot \(f(x)\) for \(x \in [0, \pi/2]\) to visually estimate the root's location.
-    \item Use \bluecode{fsolve} with an appropriate initial guess based on your plot to find the numerical value of the root.
-\end{spacenum}
-\end{exercise}
 
 \begin{exercise}{Solving a Second-Order ODE (Mass-Spring-Damper)}
 Consider the second-order ODE for a mass-spring-damper system:
@@ -979,7 +1000,7 @@ Assume \(F(t) = 0\) (no external force). Let \(m=1\), \(a=0.5\), and \(k=2\).
 Initial conditions are \(x(0)=1\) (initial displacement) and \(\frac{dx}{dt}(0)=0\) (initial velocity). \\
 \begin{spacenum}
     \item Convert this second-order ODE into a system of two first-order ODEs.
-    \item Write a MATLAB function that defines this system for use with \bluecode{ode45}.
+    \item Write a \MATLAB function that defines this system for use with \bluecode{ode45}.
     \item Solve the system over the time interval \(t \in [0, 20]\) using \bluecode{ode45}.
     \item Plot the displacement \(x(t)\) versus time.
     \item Plot the velocity \(\frac{dx}{dt}(t)\) versus time.
@@ -988,7 +1009,7 @@ Initial conditions are \(x(0)=1\) (initial displacement) and \(\frac{dx}{dt}(0)=
 \end{exercise}
 
 
-\chapter{Mastering the MATLAB Help System}
+\chapter{Mastering the \MATLAB Help System}
 
 \section{Command-Window Help}
 If you need a quick reminder of how to use a function, type: 
@@ -1020,13 +1041,23 @@ To open the full documentation with examples, diagrams, and extended explanation
 doc functionName
 \end{lstlisting}
 
-This opens the MATLAB Help Browser with rich content including syntax, parameter descriptions, examples, and links to related topics. For example:
+This opens the \MATLAB Help Browser with rich content including syntax, parameter descriptions, examples, and links to related topics. For example:
 
 \begin{lstlisting}[style=matlabstyle]
 doc plot
 \end{lstlisting}
 
 This command shows all customization options for plotting, including line styles, colors, and advanced features like axes properties.
+
+\begin{exercise}{Exploring \bluecode{findpeaks}}
+\begin{spacenum}
+    \item Use \bluecode{help findpeaks} to understand its basic purpose.
+    \item Use \bluecode{doc findpeaks} to explore its syntax more thoroughly, especially options like \bluecode{'MinPeakHeight'} and \bluecode{'MinPeakDistance'}.
+    \item Create a sample signal with a few distinct peaks (e.g., sum of a few Gaussians, or a noisy sinusoid).
+    \item Use \bluecode{findpeaks} to locate the peaks in your signal. Plot the signal and mark the found peaks on the plot (hint: \bluecode{findpeaks} can return peak locations). Experiment with the options you found in the documentation.
+\end{spacenum}
+\end{exercise}
+
 
 \section{Searching Across Functions}
 In the Help browser, use the search bar to find relevant documentation by entering general topics or specific terms. For instance, searching for “filter design” brings up digital filter tools, apps, and tutorials.
@@ -1042,15 +1073,6 @@ This opens the documentation and highlights all pages matching the phrase.
 If you're not sure how to approach a task, browsing through categories like “Signal Processing” or “Data Visualization” in the Help Browser is often helpful.
 
 
-\section{Exercises for Mastering the Help System}
-\begin{exercise}{Exploring \bluecode{findpeaks}}
-\begin{spacenum}
-    \item Use \bluecode{help findpeaks} to understand its basic purpose.
-    \item Use \bluecode{doc findpeaks} to explore its syntax more thoroughly, especially options like \bluecode{'MinPeakHeight'} and \bluecode{'MinPeakDistance'}.
-    \item Create a sample signal with a few distinct peaks (e.g., sum of a few Gaussians, or a noisy sinusoid).
-    \item Use \bluecode{findpeaks} to locate the peaks in your signal. Plot the signal and mark the found peaks on the plot (hint: \bluecode{findpeaks} can return peak locations). Experiment with the options you found in the documentation.
-\end{spacenum}
-\end{exercise}
 
 \begin{exercise}{Investigating a Matrix Function}
 You want to create a matrix where elements increase diagonally (e.g., a Hankel or Toeplitz matrix, or simply a matrix with a specific diagonal pattern).
@@ -1065,9 +1087,9 @@ You want to create a matrix where elements increase diagonally (e.g., a Hankel o
 
 \chapter{Conclusion and Next Steps}
 
-During this lab, you have learned how to configure the MATLAB desktop layout to suit your workflow, perform essential arithmetic and array-based computations, and visualize numerical data using MATLAB’s built-in plotting tools. You also wrote and executed a simple MATLAB script that generates and analyzes a noisy sine wave, reinforcing your understanding of variable creation, vectorized operations, and basic programming structure. Additionally, you explored the MATLAB help system to independently access documentation and syntax examples, a critical skill for continued learning.
+During this lab, you have learned how to configure the \MATLAB desktop layout to suit your workflow, perform essential arithmetic and array-based computations, and visualize numerical data using \MATLAB’s built-in plotting tools. You also wrote and executed a simple \MATLAB script that generates and analyzes a noisy sine wave, reinforcing your understanding of variable creation, vectorized operations, and basic programming structure. Additionally, you explored the \MATLAB help system to independently access documentation and syntax examples, a critical skill for continued learning.
 
-These foundational skills lay the groundwork for more advanced topics to come. In the next session, we will expand on signal creation by generating a variety of fundamental waveforms including sine, square, and pulse trains, as well as simulating noise such as Gaussian white noise. You will also simulate simple sensor outputs and begin to examine signals in the time domain. To support this, you are encouraged to review the \textit{Signal Generation and Resampling} module available in the \textit{Core Signal Processing Techniques in MATLAB} learning path, which provides useful background for Lab 2.
+These foundational skills lay the groundwork for more advanced topics to come. In the next session, we will expand on signal creation by generating a variety of fundamental waveforms including sine, square, and pulse trains, as well as simulating noise such as Gaussian white noise. You will also simulate simple sensor outputs and begin to examine signals in the time domain. To support this, you are encouraged to review the \textit{Signal Generation and Resampling} module available in the \textit{Core Signal Processing Techniques in \MATLAB} learning path, which provides useful background for Lab 2.
 
 
 
