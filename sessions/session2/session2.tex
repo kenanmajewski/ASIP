@@ -336,10 +336,12 @@ end
 % For simplicity, we use A_fundamental as the amplitude of the first harmonic.
 
 figure;
-plot(t_synth, y_synth_square, 'c-', 'LineWidth', 1.5);
+plot(t_synth, y_synth_square, 'r-', 'LineWidth', 1.5);
 title(['Synthesized Square Wave (Sum of ', num2str(num_harmonics_to_sum), ...
             ' Odd Harmonics)']);
-xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+xlabel('Time (s)'); 
+ylabel('Amplitude'); 
+grid on;
 \end{lstlisting}
 Note: The overall amplitude of the synthesized wave depends on the scaling chosen for \(A_{\text{fundamental}}\) and the number of harmonics. To achieve a specific peak amplitude for the final square wave, further scaling of \bluecode{y\_synth\_square} might be necessary.
 
@@ -409,7 +411,10 @@ y_p_rect = A_p * rectpuls(t_p - t_center_p, PW_p);
 figure; plot(t_p, y_p_rect, 'k-', 'LineWidth', 2);
 title(['Rectangular Pulse (rectpuls): PW=' ... 
     num2str(PW_p) 's, Center=' num2str(t_center_p) 's']);
-xlabel('Time (s)'); ylabel('Amplitude'); grid on; ylim([-0.1*A_p, A_p*1.1]);
+xlabel('Time (s)'); 
+ylabel('Amplitude'); 
+grid on; 
+ylim([-0.1*A_p, A_p*1.1]);
 \end{lstlisting}
 
 \begin{exercise}{Delayed Rectangular Pulse}

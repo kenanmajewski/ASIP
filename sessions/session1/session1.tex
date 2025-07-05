@@ -782,8 +782,6 @@ title('Noisy 50 Hz Sine Wave (First 100 Samples)')
 xlabel('Time (s)')
 ylabel('Amplitude')
 grid on
-
-disp('Signal analysis complete')
 \end{lstlisting}
 
 This script generates a sine wave, adds random noise, and plots a zoomed-in view of the first 100 samples to clearly illustrate the noise effect. Save the file and run it by typing \bluecode{simple\_signal\_analysis} in the Command Window. A figure window will display the resulting waveform.
@@ -976,7 +974,6 @@ ylabel('x_2');
 title('Phase Portrait (x_2 vs. x_1)');
 grid on;
 \end{lstlisting}
-The function \bluecode{ode\_system\_func} should be saved in its own M-file named \bluecode{ode\_system\_func.m} or defined as a local function.
 
 \subsection*{Solving a Second-Order ODE}
 A second-order ODE like $m \frac{d^2x}{dt^2} = -kx - a \frac{dx}{dt}$ must first be converted to a system of two first-order ODEs.
@@ -1096,5 +1093,8 @@ These foundational skills lay the groundwork for more advanced topics to come. I
 % \newpage
 % \bibliographystyle{ieeetr}
 % \bibliography{references}
+
+% https://flyingv.ucsd.edu/azad/Matlab_LaTeX_Figures.pdf
+% https://gubner.ece.wisc.edu/matlabLaTeXandIEEE/matlabPlotForIEEEtran.pdf
 
 \end{document}
