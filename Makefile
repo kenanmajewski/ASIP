@@ -56,6 +56,13 @@ distclean: clean
 	@echo "⮕ Removing PDFs"
 	find sessions -type f -name '*.pdf' -delete
 
+# --- ZIP ---
+ZIP_NAME := sessions.zip
+
+zip: build
+	@echo "⮕ Creating archive: $(ZIP_NAME)"
+	@zip -j $(ZIP_NAME) $(PDFS)
+
 
 # --- HELP ---
 help:
@@ -64,4 +71,5 @@ help:
 	@echo "  make view <session>      	Build & open sessions/<session>/<session>.pdf"
 	@echo "  make clean      		Remove .aux, .log, .out, .toc files"
 	@echo "  make distclean  		Remove aux files AND PDFs"
+	@echo "  make zip               Create ZIP archive of all PDFs"
 	@echo "  make help       		Show this message"
