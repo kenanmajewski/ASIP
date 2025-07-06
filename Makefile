@@ -57,7 +57,7 @@ distclean: clean
 	find sessions -type f -name '*.pdf' -delete
 
 # --- ZIP ---
-ZIP_NAME := sessions.zip
+ZIP_NAME := ASIP.zip
 
 zip: build
 	@echo "⮕ Creating archive: $(ZIP_NAME)"
