@@ -22,7 +22,7 @@
 
 
 \labtitle{Aeronautical Systems Integration Project}
-\labnumber{Lab 3: Basic Digital Filtering in MATLAB}
+\labnumber{Lab 3: Spectral and Time-Frequency Analysis}
 \labauthor{M.Sc. Eng. Kenan Majewski}
 \labdate{Warsaw, 2025}
 \lablogo{../../fig/logos/logomeilX.png}
@@ -52,294 +52,256 @@ title style={font=\small}
 \pagestyle{uheadings}
 
 \maketitle
-
 \textbf{Objective}
 
 By the end of this lab session, you will be able to:
 \begin{itemize}
-    \item Understand the basic concept of digital filtering and its purpose (e.g., noise reduction, signal separation).
-    \item Implement and apply a Moving Average (FIR) filter to a noisy signal in MATLAB.
-    \item Understand the effect of the moving average filter's window length on its smoothing characteristics.
-    \item Implement and apply a simple first-order recursive (IIR) filter.
-    \item Utilize the \texttt{filter()} function in MATLAB to apply FIR and IIR filters using their numerator and denominator coefficients.
-    \item Observe and qualitatively compare the time-domain output of filtered signals with the original noisy signals.
-    \item Gain an initial appreciation for how filtering affects a signal's frequency content (visual inspection of plots).
+    \item Understand the fundamental purpose of spectral analysis and the transition from the time domain to the frequency domain.
+    \item Compute the Fast Fourier Transform (FFT) of a discrete-time signal using MATLAB's \texttt{fft} function.
+    \item Correctly process and interpret the output of the \texttt{fft} function to generate a physically meaningful single-sided amplitude spectrum.
+    \item Identify the dominant frequency components present in a stationary signal by analyzing its spectrum.
+    \item Recognize the limitations of the FFT for analyzing signals whose frequency content changes over time (non-stationary signals).
+    \item Understand the concept of the Short-Time Fourier Transform (STFT) and the time-frequency resolution trade-off.
+    \item Generate and interpret a spectrogram using MATLAB's \texttt{spectrogram} function to analyze non-stationary signals.
 \end{itemize}
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item Successful completion of Lab 1 and Lab 2, covering MATLAB fundamentals and signal generation.
-    \item Ability to generate noisy signals in MATLAB (e.g., a sinusoid corrupted by additive Gaussian white noise).
+    \item Successful completion of Labs 1, 2, and 3, covering MATLAB fundamentals, signal generation, and basic filtering.
+    \item Access to MATLAB with the Signal Processing Toolbox (for functions like \texttt{spectrogram}, \texttt{hamming}, etc.).
 \end{itemize}
 
 \textbf{Recommended Supplementary Online Learning}
 \begin{itemize}
-    \item Review relevant concepts from the \textit{MATLAB Onramp} tutorial.
-    \item It is strongly recommended to engage with the \textit{"Signal Generation and Resampling"} module from the \textit{Core Signal Processing Techniques in MATLAB} learning path provided by MathWorks. This lab session will reinforce and provide practical application for many concepts introduced therein.
+    \item It is strongly recommended to engage with the \textit{"Spectral Analysis Techniques"} and \textit{"Time-Frequency Analysis"} modules from the \textit{Core Signal Processing Techniques in MATLAB} learning path provided by MathWorks.
 \end{itemize}
 
 \tableofcontents
 
-\chapter{Introduction to Digital Filtering}
+\chapter{Introduction to Frequency Domain Analysis}
 
-Digital filtering is a fundamental operation in signal processing, employed to modify or enhance a signal by selectively attenuating or passing certain frequency components. In many engineering applications, including avionics, signals acquired from sensors or transmitted through communication channels are often corrupted by noise, interference, or unwanted components. Digital filters provide a powerful and flexible means to remove such disturbances, extract desired information, or shape the signal's spectral characteristics.
+In the preceding laboratory sessions, we have focused on representing and manipulating signals in the \textbf{time domain}. This perspective shows us how a signal's amplitude changes over time. While this is an intuitive and essential view, it does not easily reveal the underlying oscillatory components that constitute the signal. Many engineering problems, from identifying structural vibrations in an airframe to demodulating communication signals or diagnosing faults in rotating machinery, depend on understanding the signal's \textbf{frequency content}.
 
-This laboratory session introduces the concepts and practical implementation of basic digital filters in MATLAB. We will focus on two common types of linear time-invariant (LTI) filters: Finite Impulse Response (FIR) filters, specifically the moving average filter, and simple Infinite Impulse Response (IIR) filters. Students will learn how to design and apply these filters to noisy signals, observe their effects in both the time and frequency domains (qualitatively), and understand the trade-offs involved.
+This lab introduces \textbf{frequency domain analysis}, a powerful paradigm that allows us to view a signal not as a sequence of amplitudes over time, but as a composite of sinusoids of different frequencies and amplitudes. The primary tool for transitioning from the time domain to the frequency domain is the \textbf{Fourier Transform}. For discrete-time signals, this is implemented computationally using the highly efficient \textbf{Fast Fourier Transform (FFT)} algorithm.
 
-The primary MATLAB function for applying digital filters that we will utilize is \texttt{filter()}. We will also touch upon concepts of filter coefficients and visualizing filter responses, although a deep dive into filter design theory is beyond the scope of this introductory session.
+We will begin by learning how to use the FFT in MATLAB to compute the spectrum of a signal, which reveals its stationary frequency components. However, many real-world signals are \textbf{non-stationary}, meaning their frequency content changes over time. A classic example in avionics is a Doppler radar signal from an accelerating target, where the frequency shift changes continuously. For such signals, the standard FFT provides an average frequency content but loses all temporal information.
 
+To address this limitation, we will then explore \textbf{time-frequency analysis}, specifically using the \textbf{spectrogram}. The spectrogram provides a richer, three-dimensional view of a signal, showing how its spectral content evolves over time. This technique is indispensable for analyzing transient events, frequency-modulated signals, and other complex non-stationary phenomena.
 
-\chapter{Fundamentals of Digital Filters}
+\chapter{Spectral Analysis with the Fast Fourier Transform (FFT)}
+\label{chap:fft_analysis}
 
-A digital filter operates on a discrete-time input signal \(x[n]\) to produce a discrete-time output signal \(y[n]\). The relationship between the input and output is typically described by a linear constant-coefficient difference equation.
+The Fast Fourier Transform (FFT) is an algorithm that computes the Discrete Fourier Transform (DFT) of a sequence. It efficiently converts a signal from its time-domain representation into its frequency-domain representation, revealing the amplitude and phase of the various frequency components that make up the signal.
 
-\section{Basic Filter Concepts}
-\begin{itemize}
-    \item \textbf{Filter Coefficients}: These are the numerical values that define the characteristics of the filter. For many common filters, these are represented by two sets of coefficients: \(b_k\) (numerator or feedforward coefficients) and \(a_k\) (denominator or feedback coefficients).
-    \item \textbf{Impulse Response}: The output of a filter when the input is a unit impulse signal \(\delta[n]\). The impulse response, \(h[n]\), completely characterizes an LTI filter.
-    \item \textbf{Frequency Response}: Describes how the filter affects sinusoidal components of different frequencies. It indicates the gain and phase shift introduced by the filter at each frequency. Common filter types based on frequency response include:
-        \begin{itemize}
-            \item \textbf{Low-pass filter (LPF)}: Passes low-frequency components and attenuates high-frequency components.
-            \item \textbf{High-pass filter (HPF)}: Passes high-frequency components and attenuates low-frequency components.
-            \item \textbf{Band-pass filter (BPF)}: Passes frequencies within a certain band and attenuates frequencies outside that band.
-            \item \textbf{Band-stop filter (BSF) / Notch filter}: Attenuates frequencies within a certain band and passes frequencies outside that band.
-        \end{itemize}
-\end{itemize}
+\section{From the Time Domain to the Frequency Domain}
+A signal that appears complex in the time domain, such as the sum of several sinusoids and noise, can be decomposed into its constituent parts in the frequency domain. Plotting the magnitude of the FFT output versus frequency results in a \textbf{spectrum}. For a signal composed of several sine waves, its spectrum will exhibit distinct peaks at the frequencies of those sine waves. This makes the FFT an excellent tool for identifying periodicities within a signal.
 
-\section{Filter Categories}
-Digital filters are broadly classified into two main categories:
+\section{Using the \texttt{fft} Function in MATLAB}
+The core function for this analysis is \texttt{fft(X)}, where \texttt{X} is the input time-domain signal vector. While the function call is simple, correctly interpreting its output requires several processing steps.
 
-\begin{itemize}
-    \item \textbf{Finite Impulse Response (FIR) Filters}:
-        \begin{itemize}
-            \item The impulse response \(h[n]\) is of finite duration.
-            \item The output \(y[n]\) depends only on present and past input samples.
-            \item The difference equation has only \(b_k\) coefficients (all \(a_k\) are zero except \(a_0=1\)).
-            \[ y[n] = \sum_{k=0}^{M} b_k x[n-k] \]
-            \item FIR filters are inherently stable and can be designed to have linear phase, which is desirable in many applications as it avoids phase distortion.
-        \end{itemize}
+\begin{lstlisting}[style=matlabstyle, caption={Basic FFT Computation}]
+% Assume 'noisy_signal' and 'fs' are defined from a previous lab/example
+% e.g., noisy_signal = sin(2*pi*50*t) + 0.7*sin(2*pi*120*t) + 0.5*randn(size(t));
+%       where fs = 1000; t = 0:1/fs:1-1/fs;
 
-    \item \textbf{Infinite Impulse Response (IIR) Filters}:
-        \begin{itemize}
-            \item The impulse response \(h[n]\) is theoretically of infinite duration (though it typically decays to negligible values).
-            \item The output \(y[n]\) depends on present and past input samples, as well as past output samples (feedback).
-            \item The difference equation involves both \(b_k\) and \(a_k\) coefficients.
-            \[ \sum_{k=0}^{N} a_k y[n-k] = \sum_{k=0}^{M} b_k x[n-k] \]
-            Conventionally, \(a_0=1\), so this is often written as:
-            \[ y[n] = \sum_{k=0}^{M} b_k x[n-k] - \sum_{k=1}^{N} a_k y[n-k] \]
-            \item IIR filters can achieve a desired frequency response with a lower filter order (fewer coefficients) compared to FIR filters, making them computationally more efficient. However, they can be unstable if not designed carefully and generally do not have linear phase.
-        \end{itemize}
-\end{itemize}
-
-\section{The \texttt{filter()} Function in MATLAB}
-MATLAB's primary function for applying LTI digital filters is \texttt{filter(b, a, x)}, where:
-\begin{itemize}
-    \item \texttt{b} is a vector of the numerator (feedforward) coefficients \([b_0, b_1, ..., b_M]\).
-    \item \texttt{a} is a vector of the denominator (feedback) coefficients \([a_0, a_1, ..., a_N]\). For FIR filters, \texttt{a} is typically set to \texttt{1} (or \texttt{[1]} as \(a_0=1\) and other \(a_k=0\)).
-    \item \texttt{x} is the input signal vector.
-\end{itemize}
-The function returns the filtered output signal vector \texttt{y}.
-
-
-\chapter{Moving Average Filter (FIR)}
-The moving average filter is one of the simplest FIR low-pass filters. It operates by averaging a number of recent input samples to produce each output sample. This averaging process tends to smooth out rapid fluctuations (high-frequency noise) in the signal.
-
-\section{Principle and Implementation}
-A \(K\)-point moving average filter is defined by the difference equation:
-\[ y[n] = \frac{1}{K} \sum_{k=0}^{K-1} x[n-k] \]
-This means the output at time \(n\) is the average of the current input and the \(K-1\) previous input samples.
-
-The filter coefficients for a \(K\)-point moving average filter are:
-\begin{itemize}
-    \item Numerator coefficients \texttt{b}: A vector of \(K\) elements, each equal to \(1/K\).
-    \[ b = \left[ \frac{1}{K}, \frac{1}{K}, ..., \frac{1}{K} \right] \quad (K \text{ terms}) \]
-    \item Denominator coefficient \texttt{a}: Simply \texttt{1}.
-\end{itemize}
-
-\begin{lstlisting}[style=matlabstyle, caption={Implementing a Moving Average Filter}]
-% --- Generate a Noisy Signal (Example from Lab 2) ---
-fs = 1000;      % Sampling frequency
-T = 1/fs;
-duration = 1;   % seconds
-t = (0:T:duration-T);
-
-f0_signal = 10; % Frequency of desired sine wave
-A_signal = 1;
-clean_signal = A_signal * sin(2*pi*f0_signal*t);
-
-noise_std = 0.5;
-noise = noise_std * randn(size(t));
-noisy_signal = clean_signal + noise;
-
-% --- Moving Average Filter Parameters ---
-K = 10; % Window length of the moving average filter (e.g., 10 points)
-
-% Define filter coefficients
-b_ma = (1/K) * ones(1, K); % Numerator coefficients
-a_ma = 1;                  % Denominator coefficient (for FIR)
-
-% --- Apply the Moving Average Filter ---
-filtered_signal_ma = filter(b_ma, a_ma, noisy_signal);
-
-% --- Plotting ---
-figure;
-subplot(3,1,1);
-plot(t, clean_signal, 'k-', 'LineWidth',1);
-title('Original Clean Signal');
-xlabel('Time (s)'); ylabel('Amplitude'); grid on;
-
-subplot(3,1,2);
-plot(t, noisy_signal, 'b-');
-title(['Noisy Signal (Noise Std Dev: ', num2str(noise_std), ')']);
-xlabel('Time (s)'); ylabel('Amplitude'); grid on;
-
-subplot(3,1,3);
-plot(t, filtered_signal_ma, 'r-', 'LineWidth',1.5);
-title(['Filtered Signal (Moving Average, K=', num2str(K), ')']);
-xlabel('Time (s)'); ylabel('Amplitude'); grid on;
-
-sgtitle('Moving Average Filtering Example');
+% Compute the FFT of the signal
+Y = fft(noisy_signal);
 \end{lstlisting}
+The output \texttt{Y} is a vector of complex numbers of the same length as \texttt{noisy\_signal}. These complex numbers contain both magnitude and phase information for each frequency component.
 
-\section{Effect of Window Length (\texttt{K})}
-The window length \(K\) is a critical parameter for the moving average filter:
-\begin{itemize}
-    \item \textbf{Small \(K\)}: Less smoothing, faster response to changes in the signal, but less effective at noise attenuation.
-    \item \textbf{Large \(K\)}: More smoothing, slower response to changes (introduces more lag or "smearing" of signal features), but more effective at attenuating high-frequency noise.
-\end{itemize}
+\section{Interpreting and Plotting the FFT Output}
+The raw output \texttt{Y} from the \texttt{fft} function is not immediately suitable for direct plotting. It must be processed to yield a physically meaningful amplitude spectrum.
 
-\begin{exercise}{Varying Window Length of Moving Average Filter}
 \begin{enumerate}
-    \item Generate a noisy sine wave similar to the example provided (e.g., 5 Hz sine wave, amplitude 1, corrupted by Gaussian noise with std dev 0.4, for 1 second, fs=1000 Hz).
-    \item Apply a moving average filter to this noisy signal using three different window lengths: \(K=5\), \(K=15\), and \(K=30\).
-    \item Plot the original noisy signal and the three filtered outputs in separate subplots of a single figure.
-    \item Observe and briefly comment on how the smoothness of the filtered signal and the attenuation of noise change with different values of \(K\). Note any perceived lag or distortion of the underlying sine wave.
+    \item \textbf{Calculate Signal Length}: The number of points in the signal, \texttt{L}, is crucial for scaling.
+    \item \textbf{Compute the Two-Sided Spectrum}: The magnitude of the complex FFT output is found using \texttt{abs()}. To get the actual amplitudes, this result is normalized by the signal length \texttt{L}.
+    \begin{lstlisting}[style=matlabstyle]
+L = length(noisy_signal); % Number of samples
+P2 = abs(Y/L); % Two-sided spectrum P2
+    \end{lstlisting}
+    \item \textbf{Compute the Single-Sided Spectrum}: For real-valued input signals like the ones we are using, the FFT output is symmetric about the center. The first half of \texttt{P2} corresponds to positive frequencies, and the second half corresponds to negative frequencies. We are typically only interested in the positive frequency spectrum. The single-sided spectrum \texttt{P1} is extracted from the first half of \texttt{P2}. The amplitudes in \texttt{P1} (excluding the DC component at frequency 0) are then multiplied by 2 to account for the energy from the corresponding negative frequencies that were discarded.
+    \begin{lstlisting}[style=matlabstyle]
+% Extract the first half (from DC up to Nyquist frequency)
+P1 = P2(1:L/2+1);
+
+% Double the amplitudes (except for DC and Nyquist if L is even)
+P1(2:end-1) = 2*P1(2:end-1);
+    \end{lstlisting}
+    \item \textbf{Define the Frequency Domain Vector}: The x-axis for our spectrum plot must be a vector of frequency values. This vector ranges from 0 (the DC component) up to the Nyquist frequency (\texttt{fs/2}).
+    \begin{lstlisting}[style=matlabstyle]
+f_axis = fs*(0:(L/2))/L; % Frequency vector
+    \end{lstlisting}
 \end{enumerate}
-\end{exercise}
 
+\subsection*{Complete Example: Plotting the Spectrum}
+The following script combines all the steps to generate and plot the single-sided amplitude spectrum of a signal composed of two sinusoids and noise.
 
-\chapter{Simple First-Order Recursive Filter (IIR)}
-A simple first-order recursive (IIR) low-pass filter can be described by the difference equation:
-\[ y[n] = (1-\alpha)x[n] + \alpha y[n-1] \]
-where \(0 \le \alpha < 1\) is a filter coefficient that controls the amount of smoothing.
-\begin{itemize}
-    \item As \(\alpha \to 0\), the filter has less smoothing (output follows input more closely).
-    \item As \(\alpha \to 1\), the filter has more smoothing (output changes more slowly).
-\end{itemize}
+\begin{lstlisting}[style=matlabstyle, caption={Complete FFT Analysis of a Two-Tone Signal}]
+% 1. Signal Generation
+fs = 1000;            % Sampling frequency
+T = 1/fs;             % Sampling period
+L = 1500;             % Length of signal
+t = (0:L-1)*T;        % Time vector
 
-This equation can be rewritten to match the standard form for the \texttt{filter()} function:
-\[ y[n] - \alpha y[n-1] = (1-\alpha)x[n] \]
-From this, we can identify the coefficients:
-\begin{itemize}
-    \item Numerator coefficient \texttt{b}: \texttt{[(1-\(\alpha\))]}
-    \item Denominator coefficients \texttt{a}: \texttt{[1, -\(\alpha\)]}
-\end{itemize}
+% Create a signal with two frequency components: 50 Hz and 120 Hz
+S = 0.7*sin(2*pi*50*t) + sin(2*pi*120*t);
+X = S + 1.5*randn(size(t)); % Add noise
 
-\begin{lstlisting}[style=matlabstyle, caption={Implementing a First-Order Recursive (IIR) Filter}]
-% --- Use the same noisy_signal as in the Moving Average example ---
-% fs = 1000; t, noisy_signal should be available from previous section
+% 2. FFT Computation
+Y = fft(X);
 
-% --- First-Order Recursive Filter Parameter ---
-alpha = 0.9; % Filter coefficient (0 <= alpha < 1)
-             % Higher alpha means more smoothing
+% 3. Process FFT Output for Plotting
+P2 = abs(Y/L);
+P1 = P2(1:L/2+1);
+P1(2:end-1) = 2*P1(2:end-1);
 
-% Define filter coefficients
-b_iir = (1 - alpha);        % Numerator coefficient
-a_iir = [1, -alpha];        % Denominator coefficients
+% 4. Define Frequency Axis
+f = fs*(0:(L/2))/L;
 
-% --- Apply the First-Order IIR Filter ---
-filtered_signal_iir = filter(b_iir, a_iir, noisy_signal);
-
-% --- Plotting (Compare with Noisy Signal) ---
+% 5. Plotting
 figure;
-subplot(2,1,1);
-plot(t, noisy_signal, 'b-');
-title(['Noisy Signal (Noise Std Dev: ', num2str(noise_std), ')']); % Assuming noise_std is defined
-xlabel('Time (s)'); ylabel('Amplitude'); grid on;
-
-subplot(2,1,2);
-plot(t, filtered_signal_iir, 'g-', 'LineWidth',1.5);
-title(['Filtered Signal (First-Order IIR, \alpha=', num2str(alpha), ')']);
-xlabel('Time (s)'); ylabel('Amplitude'); grid on;
-
-sgtitle('First-Order Recursive IIR Filtering Example');
+plot(f, P1)
+title('Single-Sided Amplitude Spectrum of X(t)')
+xlabel('f (Hz)')
+ylabel('|P1(f)|')
+grid on;
 \end{lstlisting}
+The resulting plot should show two distinct peaks at 50 Hz and 120 Hz, with amplitudes close to 0.7 and 1.0 respectively, rising above the noise floor.
 
-\begin{exercise}{Effect of \(\alpha\) in First-Order IIR Filter}
+\section*{Exercises for Spectral Analysis}
+\begin{exercise}{Spectrum of a Single Sinusoid}
 \begin{enumerate}
-    \item Generate a noisy square wave (e.g., 2 Hz square wave, amplitude 1.5, 50\% duty cycle, corrupted by Gaussian noise std dev 0.5, for 2 seconds, fs=500 Hz).
-    \item Apply a first-order recursive IIR filter to this noisy signal using two different values for \(\alpha\): \(\alpha = 0.7\) and \(\alpha = 0.95\).
-    \item Plot the original noisy square wave and the two filtered outputs in separate subplots of a single figure.
-    \item Observe and comment on how the choice of \(\alpha\) affects the smoothing of the noise and the sharpness of the square wave edges.
+    \item Generate a clean (no noise) sine wave with an amplitude of \texttt{1.5}, a frequency of \texttt{100 Hz}, a duration of \texttt{1 second}, and a sampling frequency of \texttt{800 Hz}.
+    \item Compute and plot its single-sided amplitude spectrum using the method described above.
+    \item Verify that the plot shows a single, sharp peak. At what frequency does the peak occur, and what is its approximate amplitude? Does this match the parameters used to generate the signal?
 \end{enumerate}
 \end{exercise}
 
-
-\chapter{Qualitative Frequency Domain View (Optional Exploration)}
-While a formal frequency domain analysis (e.g., using FFT, plotting magnitude responses) will be covered later, we can get a qualitative sense of how filters affect frequency content by observing their impact on signals composed of multiple sinusoids or on noisy signals.
-
-Low-pass filters, like the moving average and the simple IIR filter we've discussed, are designed to attenuate high-frequency components (like noise) while passing low-frequency components (like the underlying desired signal).
-
-\begin{exercise}{Filtering a Multi-Component Signal (Exploratory)}
+\begin{exercise}{Identifying Components in a Composite Signal}
 \begin{enumerate}
-    \item Create a composite signal \texttt{x\_composite} that is the sum of:
+    \item Create a signal \texttt{composite\_sig} that is the sum of three cosine waves:
+    \begin{itemize}
+        \item Component 1: Amplitude = \texttt{2.0}, Frequency = \texttt{60 Hz}
+        \item Component 2: Amplitude = \texttt{1.2}, Frequency = \texttt{150 Hz}
+        \item Component 3: Amplitude = \texttt{0.8}, Frequency = \texttt{250 Hz}
+    \end{itemize}
+    Use \texttt{fs = 1200 Hz} and a duration of \texttt{1.5 seconds}.
+    \item Add a small amount of Gaussian noise (e.g., standard deviation \texttt{0.5}) to the signal.
+    \item Compute and plot the single-sided amplitude spectrum of the noisy composite signal.
+    \item Can you clearly identify the three original frequency components as peaks in the spectrum? Label the peaks on your plot if possible (e.g., using \texttt{text()} or by annotating the figure manually).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Spectrum of a Square Wave}
+\begin{enumerate}
+    \item Generate a symmetric square wave (50\% duty cycle) with an amplitude of \texttt{1.0}, a fundamental frequency \texttt{f0 = 30 Hz}, a duration of \texttt{2 seconds}, and \texttt{fs = 1000 Hz}.
+    \item Compute and plot its single-sided amplitude spectrum.
+    \item A square wave is known to be composed of its fundamental frequency and its odd harmonics (3*f0, 5*f0, 7*f0, etc.). Do you see peaks in your spectrum at these expected harmonic frequencies (e.g., at 30 Hz, 90 Hz, 150 Hz, ...)? Observe the relative amplitudes of these harmonic peaks.
+\end{enumerate}
+\end{exercise}
+
+\chapter{Time-Frequency Analysis with the Spectrogram}
+\label{chap:spectrogram_analysis}
+
+\section{The Limitation of FFT for Non-Stationary Signals}
+The FFT is extremely powerful for analyzing \textbf{stationary signals}—signals whose frequency content does not change over time. However, many signals of interest are \textbf{non-stationary}. A classic example is a \textbf{chirp signal}, where the frequency increases or decreases over time.
+\begin{lstlisting}[style=matlabstyle, caption={A Linear Chirp Signal}]
+fs_chirp = 1000; t_chirp = 0:1/fs_chirp:2-1/fs_chirp;
+% Chirp from 10 Hz to 200 Hz over 2 seconds
+y_chirp = chirp(t_chirp, 10, 2, 200);
+\end{lstlisting}
+If you take the FFT of the entire chirp signal, the resulting spectrum will show that there is energy spread across the 10-200 Hz range, but it gives no information about \emph{when} each frequency occurred. We lose all temporal information.
+
+\section{The Short-Time Fourier Transform (STFT) and Spectrogram}
+To analyze non-stationary signals, we need a method that can show how the frequency content evolves over time. This is the purpose of \textbf{time-frequency analysis}. The most common method is the \textbf{Short-Time Fourier Transform (STFT)}.
+
+The STFT works by:
+\begin{enumerate}
+    \item Dividing the long time-domain signal into shorter, overlapping segments.
+    \item Applying a "window" function (e.g., a Hamming or Hann window) to each segment to smooth its edges.
+    \item Computing the FFT of each windowed segment.
+    \item Stacking these consecutive FFTs together to form a 2D representation.
+\end{enumerate}
+The resulting 2D plot of the magnitude of the STFT is called a \textbf{spectrogram}. It displays time on one axis, frequency on the other axis, and the amplitude (or power) of each frequency component at each point in time as a color intensity.
+
+\subsection*{The Time-Frequency Resolution Trade-off}
+A critical concept in STFT is the trade-off imposed by the choice of window length:
+\begin{itemize}
+    \item \textbf{Long Window}: Provides good \textbf{frequency resolution}. The FFT of a longer segment can distinguish between two closely spaced frequency components. However, it provides poor \textbf{time resolution}, as it averages the frequency content over a long duration, making it difficult to pinpoint the exact time an event occurred.
+    \item \textbf{Short Window}: Provides good \textbf{time resolution}. It can precisely locate a transient event in time. However, it provides poor \textbf{frequency resolution}, as the short segment does not contain enough cycles to resolve finely spaced frequencies, leading to a "smeared" spectrum.
+\end{itemize}
+Choosing an appropriate window length depends on the specific characteristics of the signal being analyzed.
+
+\section{The \texttt{spectrogram} Function in MATLAB}
+MATLAB's Signal Processing Toolbox provides the \texttt{spectrogram} function to compute and display the STFT. Its syntax can be:
+\texttt{spectrogram(x, window, noverlap, nfft, fs)}
+\begin{itemize}
+    \item \texttt{x}: The input signal.
+    \item \texttt{window}: The windowing function and its length (e.g., \texttt{hamming(128)} for a 128-point Hamming window).
+    \item \texttt{noverlap}: The number of samples of overlap between consecutive windows. A common choice is 50\% of the window length.
+    \item \texttt{nfft}: The number of points to use for the FFT calculation for each segment. Typically set to be equal to or greater than the window length.
+    \item \texttt{fs}: The sampling frequency.
+\end{itemize}
+Calling \texttt{spectrogram} with no output arguments will automatically generate a plot.
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Spectrogram of a Chirp Signal}]
+% Use the 'y_chirp' signal generated previously
+window_len = 128; % 128-sample window
+noverlap_len = 64;  % 50% overlap
+nfft_val = 128;     % FFT length
+
+figure;
+spectrogram(y_chirp, hamming(window_len), noverlap_len, nfft_val, fs_chirp, 'yaxis');
+title('Spectrogram of a Linear Chirp Signal');
+\end{lstlisting}
+The \texttt{'yaxis'} argument conveniently plots frequency on the y-axis, which is standard. The plot should clearly show a line whose frequency increases linearly from 10 Hz to 200 Hz over the 2-second duration.
+
+\section*{Exercises for Time-Frequency Analysis}
+\begin{exercise}{Spectrogram of a Frequency-Hopping Signal}
+\begin{enumerate}
+    \item Create a non-stationary signal by concatenating two sine waves.
         \begin{itemize}
-            \item A low-frequency sine wave: e.g., Amplitude=1, Frequency=2 Hz.
-            \item A high-frequency sine wave: e.g., Amplitude=0.3, Frequency=50 Hz.
+            \item The first part should be a sine wave at \texttt{50 Hz} for \texttt{1 second}.
+            \item The second part should be a sine wave at \texttt{150 Hz} for \texttt{1 second}.
         \end{itemize}
-        Generate this for 1 second with fs=1000 Hz.
-    \item Apply a moving average filter (e.g., \(K=20\)) to \texttt{x\_composite}.
-    \item Apply a first-order IIR filter (e.g., \(\alpha=0.9\)) to \texttt{x\_composite}.
-    \item Plot the original composite signal and the two filtered outputs in separate subplots.
-    \item Observe how each filter affects the low-frequency and high-frequency components. Does the output primarily retain the low-frequency sine wave? This provides a visual indication of low-pass filtering action.
+        Use a sampling frequency of \texttt{1000 Hz}. Make sure the amplitudes are the same (e.g., 1.0).
+    \item Generate and display the spectrogram of this concatenated signal. Choose a reasonable window length (e.g., 100 samples) and overlap (e.g., 50 samples).
+    \item Does the spectrogram clearly show an abrupt jump in frequency at t=1 second?
 \end{enumerate}
 \end{exercise}
 
-
-\chapter{Consolidated Laboratory Exercises}
-
-Apply the filtering techniques learned to new signal scenarios.
-
-\begin{exercise}{Filtering a Specific Noisy Signal}
+\begin{exercise}{Analyzing a Signal with a Transient Event}
 \begin{enumerate}
-    \item Generate a "clean" signal as a sine wave: \(y(t) = 2.5 \cdot \sin(2\pi \cdot 8 t)\) for a duration of \texttt{1.5 seconds} with \texttt{fs = 600 Hz}.
-    \item Add Gaussian white noise with a standard deviation of \texttt{0.8} to this clean signal to create a \texttt{noisy\_input} signal.
-    \item Filter \texttt{noisy\_input} using a Moving Average filter with a window length \(K=12\).
-    \item Filter \texttt{noisy\_input} (separately) using a first-order IIR filter with \(\alpha=0.92\).
-    \item Create a figure with three subplots:
-        \begin{itemize}
-            \item Top: The original \texttt{noisy\_input} signal.
-            \item Middle: The output from the Moving Average filter.
-            \item Bottom: The output from the IIR filter.
-        \end{itemize}
-        Ensure all plots are clearly labeled with titles indicating the filter type and parameters. Comment briefly on the visual differences in the outputs of the two filters.
+    \item Generate a 2-second signal that consists of a continuous low-frequency sine wave (e.g., 20 Hz) with a short, high-frequency "burst" added in the middle.
+    \item To create the burst, generate a short (e.g., 0.2 seconds) sine wave at a high frequency (e.g., 200 Hz).
+    \item Add this burst to the low-frequency sine wave between t=0.9 and t=1.1 seconds. (Hint: create the burst, pad it with zeros on either side to match the total signal length, then add).
+    \item Generate and display the spectrogram of the final signal. Can you simultaneously see the continuous 20 Hz line and the short-lived burst at 200 Hz?
 \end{enumerate}
 \end{exercise}
 
-\begin{exercise}{Impact of Filtering on a Pulse Signal}
+\begin{exercise}{(Challenge) Time-Frequency Resolution Trade-off}
 \begin{enumerate}
-    \item Generate a clean rectangular pulse signal: Amplitude = \texttt{2}, Pulse Width = \texttt{0.1 s}, centered at \texttt{t = 0.5 s}. The total observation time should be \texttt{1 second} with \texttt{fs = 1000 Hz}.
-    \item Add a small amount of Gaussian white noise (e.g., std dev = \texttt{0.1}) to this pulse to create \texttt{noisy\_pulse}.
-    \item Apply a Moving Average filter with a window length \(K=5\) to \texttt{noisy\_pulse}.
-    \item Apply a Moving Average filter with a window length \(K=25\) to \texttt{noisy\_pulse}.
-    \item Plot the original \texttt{noisy\_pulse} and the two filtered outputs in separate subplots.
-    \item Observe and comment on how the different window lengths of the moving average filter affect the sharp edges of the pulse and the noise reduction. What trade-off do you notice?
+    \item Use the linear chirp signal from the example in this chapter (from 10 Hz to 200 Hz).
+    \item Generate a spectrogram for this chirp signal using a \textbf{very short window} (e.g., \texttt{window\_len = 16}, with \texttt{noverlap = 8}).
+    \item Generate another spectrogram for the same chirp signal using a \textbf{very long window} (e.g., \texttt{window\_len = 256}, with \texttt{noverlap = 128}).
+    \item Display both spectrograms side-by-side using \texttt{subplot}.
+    \item Comment on the differences. How does the short window affect the "thickness" of the frequency line? How does the long window affect the "smearing" at the start and end of the signal? Which plot gives you a better idea of the exact frequency at a given time? Which gives you a better idea of the exact time a given frequency is present?
 \end{enumerate}
 \end{exercise}
 
 
 \chapter{Conclusion and Next Steps}
 
-In this laboratory session, you were introduced to the fundamental principles of digital filtering and gained hands-on experience implementing basic FIR (Moving Average) and IIR (first-order recursive) filters in MATLAB. You learned how to apply these filters to noisy signals using the \texttt{filter()} function and observed the effects of key filter parameters, such as window length for the moving average filter and the coefficient \(\alpha\) for the first-order IIR filter, on the output signals.
+This laboratory session provided a practical introduction to the fundamental techniques of frequency domain and time-frequency analysis. You have learned how to transition from a time-domain view of a signal to its frequency-domain representation using the Fast Fourier Transform (FFT). You are now equipped to compute, process, and interpret the output of MATLAB's \texttt{fft} function to produce a meaningful amplitude spectrum, allowing you to identify the constituent frequencies of stationary signals.
 
-The exercises demonstrated the trade-off inherent in filter design: stronger smoothing (achieved by larger \(K\) or \(\alpha\) closer to 1) typically leads to better noise attenuation but can also cause more distortion of the underlying signal features, such as smearing of sharp edges or introduction of lag.
+Furthermore, you have explored the limitations of the standard FFT for non-stationary signals and have been introduced to a powerful alternative: time-frequency analysis via the spectrogram. By understanding the concept of the Short-Time Fourier Transform (STFT) and the critical time-frequency resolution trade-off, you can now use MATLAB's \texttt{spectrogram} function to visualize how a signal's frequency content evolves over time.
 
-The qualitative exploration of filtering a multi-component signal provided an initial glimpse into the frequency-selective nature of these filters, primarily their low-pass characteristics.
+These analytical skills are indispensable in numerous engineering fields. The ability to "see" a signal's frequency characteristics is key to diagnostics, system identification, communications, and more.
 
-Building on this foundation, future laboratory sessions will delve deeper into signal analysis and more sophisticated filtering techniques. The next session will introduce the concept of state estimation and the Kalman filter, a powerful tool for tracking signals and states in dynamic systems, often in the presence of noise. The understanding of basic filtering gained here will be beneficial as we explore how Kalman filters inherently perform a type of optimal filtering.
+In the next and final laboratory session on this topic, we will shift our focus to a different but related area of signal processing: \textbf{state estimation using the Kalman filter}. While frequency analysis helps us understand the composition of a signal, state estimation aims to estimate the underlying state of a dynamic system (such as position, velocity) from noisy measurements. This will bring us back to the time domain, but with a powerful new perspective on extracting information and tracking signals in the presence of uncertainty.
+
 
 % \newpage
-% \bibliographystyle{ieeetr}
-% \bibliography{references}
+% \bibliographystyle{ieeetr} % Or another style
+% \bibliography{references} % If you have a references.bib file
 
 \end{document}
