@@ -5,9 +5,9 @@
 
 Upon successful completion of this course, students will be able to:
 - Navigate the MATLAB environment and perform basic operations, including scripting and data visualization.
-- Generate various types of signals (e.g., sinusoidal, pulse, noise) in MATLAB.
-- Implement and apply basic digital filters to process signals in MATLAB.
+- Generate various types of signals (e.g., sinusoidal, pulse, noise).
 - Perform spectral analysis of signals using MATLAB tools.
+- Implement and apply basic digital filters to process signals.
 - Understand the fundamental principles of state estimation and the Kalman filter algorithm.
 - Implement a Kalman filter in MATLAB to estimate states for a given dynamic system.
 - Utilize MATLAB for simulation and analysis of signal processing and estimation problems.
@@ -40,7 +40,15 @@ Lab 2: Generating fundamental waveforms (sine, square, pulse) and noise (e.g., G
 
 Supplementary Material: "Signal Generation and Resampling" module from the Core Signal Processing Techniques in MATLAB learning path.
 
-### Session 3 (2 Hours): Basic Digital Filtering in MATLAB
+### Session 3 (2 Hours): Spectral Analysis in MATLAB
+
+Concepts of frequency domain, Fourier Transform (FFT).
+
+Lab 4: Performing spectral analysis using MATLAB's FFT functions. Visualizing power spectra. Introduction to time-frequency concepts if time permits.
+
+Supplementary Material: "Spectral Analysis Techniques" and "Time-Frequency Analysis" modules from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to spectral analysis.
+
+### Session 4 (2 Hours): Basic Digital Filtering in MATLAB
 
 Introduction to digital filters (e.g., moving average, simple FIR/IIR, simple low-pass, high-pass).
 
@@ -48,13 +56,6 @@ Lab 3: Implementing and applying simple filters to noisy signals using MATLAB fu
 
 Supplementary Material: "Filter Design and Analysis Methods" module from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to filtering.
 
-### Session 4 (2 Hours): Spectral Analysis in MATLAB
-
-Concepts of frequency domain, Fourier Transform (FFT).
-
-Lab 4: Performing spectral analysis using MATLAB's FFT functions. Visualizing power spectra. Introduction to time-frequency concepts if time permits.
-
-Supplementary Material: "Spectral Analysis Techniques" and "Time-Frequency Analysis" modules from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to spectral analysis.
 
 ### Session 5 (2 Hours): Introduction to State Estimation & Simple Kalman Filter
 
