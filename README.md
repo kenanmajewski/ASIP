@@ -44,7 +44,7 @@ Supplementary Material: "Signal Generation and Resampling" module from the Core 
 
 Concepts of frequency domain, Fourier Transform (FFT).
 
-Lab 4: Performing spectral analysis using MATLAB's FFT functions. Visualizing power spectra. Introduction to time-frequency concepts if time permits.
+Lab 3: Performing spectral analysis using MATLAB's FFT functions. Visualizing power spectra. Introduction to time-frequency concepts if time permits.
 
 Supplementary Material: "Spectral Analysis Techniques" and "Time-Frequency Analysis" modules from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to spectral analysis.
 
@@ -52,12 +52,12 @@ Supplementary Material: "Spectral Analysis Techniques" and "Time-Frequency Analy
 
 Introduction to digital filters (e.g., moving average, simple FIR/IIR, simple low-pass, high-pass).
 
-Lab 3: Implementing and applying simple filters to noisy signals using MATLAB functions (e.g., filter). Observing filter effects.
+Lab 4: Implementing and applying simple filters to noisy signals using MATLAB functions (e.g., filter). Observing filter effects.
 
 Supplementary Material: "Filter Design and Analysis Methods" module from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to filtering.
 
 
-### Session 5 (2 Hours): Introduction to State Estimation & Simple Kalman Filter
+### Session 5 (2 Hours): Introduction to State Estimation
 
 Concept of system state, state-space representation (simple examples).
 
