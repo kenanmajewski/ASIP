@@ -57,18 +57,21 @@ title style={font=\small}
 By the end of this lab session, you will be able to:
 \begin{itemize}
     \item Understand the fundamental purpose of spectral analysis and the transition from the time domain to the frequency domain.
-    \item Compute the Fast Fourier Transform (FFT) of a discrete-time signal using MATLAB's \texttt{fft} function.
-    \item Correctly process and interpret the output of the \texttt{fft} function to generate a physically meaningful single-sided amplitude spectrum.
-    \item Identify the dominant frequency components present in a stationary signal by analyzing its spectrum.
-    \item Recognize the limitations of the FFT for analyzing signals whose frequency content changes over time (non-stationary signals).
-    \item Understand the concept of the Short-Time Fourier Transform (STFT) and the time-frequency resolution trade-off.
-    \item Generate and interpret a spectrogram using MATLAB's \texttt{spectrogram} function to analyze non-stationary signals.
+    \item Compute the Fast Fourier Transform (FFT) of a discrete-time signal and correctly process its output to generate a meaningful single-sided amplitude spectrum.
+    \item Explain the phenomenon of spectral leakage and apply \textbf{windowing functions} (e.g., Hamming, Kaiser) to mitigate its effects.
+    \item Understand and apply \textbf{zero-padding} to improve the visual resolution of a spectrum for more accurate peak frequency estimation.
+    \item Use MATLAB's \bluecode{periodogram} function as a robust tool for spectral estimation.
+    \item Automatically identify dominant frequency components in a spectrum using the \bluecode{findpeaks} function.
+    \item Select appropriate spectral analysis techniques based on signal characteristics, including \textbf{Welch's method} for noisy signals and an awareness of parametric methods for short signals.
+    \item Understand the limitations of stationary analysis and the concept of the Short-Time Fourier Transform (STFT).
+    \item Generate and interpret a \textbf{spectrogram}, understanding the time-frequency resolution trade-off.
+    \item Describe the principles of \textbf{Wavelet Analysis} and interpret a \textbf{scalogram} as an alternative for analyzing signals with transient features.
 \end{itemize}
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item Successful completion of Labs 1, 2, and 3, covering MATLAB fundamentals, signal generation, and basic filtering.
-    \item Access to MATLAB with the Signal Processing Toolbox (for functions like \texttt{spectrogram}, \texttt{hamming}, etc.).
+    \item Successful completion of Labs 1, and 2, covering MATLAB fundamentals, and signal generation.
+    \item Access to MATLAB with the Signal Processing Toolbox (for functions like \bluecode{spectrogram}, \bluecode{hamming}, etc.).
 \end{itemize}
 
 \textbf{Recommended Supplementary Online Learning}
@@ -88,7 +91,11 @@ We will begin by learning how to use the FFT in MATLAB to compute the spectrum o
 
 To address this limitation, we will then explore \textbf{time-frequency analysis}, specifically using the \textbf{spectrogram}. The spectrogram provides a richer, three-dimensional view of a signal, showing how its spectral content evolves over time. This technique is indispensable for analyzing transient events, frequency-modulated signals, and other complex non-stationary phenomena.
 
-\chapter{Spectral Analysis with the Fast Fourier Transform (FFT)}
+% We will quickly see that using the FFT effectively is more nuanced than a single function call. Real-world data is finite, which introduces artifacts that can distort the spectrum. We will learn to manage these using techniques like \textbf{windowing} and \textbf{zero-padding}, and we will use robust MATLAB functions like \bluecode{periodogram} that simplify this process.
+
+% Furthermore, many real-world signals are \textbf{non-stationary}, meaning their frequency content changes over time. An engine accelerating, a Doppler radar tracking a maneuvering target, or a "chirp" signal are all examples. For these signals, the standard FFT provides an average frequency content but loses all temporal information. To address this limitation, we will explore \textbf{time-frequency analysis}, using the \textbf{spectrogram} to visualize how a signal's spectral content evolves over time, and introducing \textbf{wavelet analysis} as a powerful alternative for signals with sharp, transient events.
+
+\chapter{Spectral Analysis of Stationary Signals}
 \label{chap:fft_analysis}
 
 The Fast Fourier Transform (FFT) is an algorithm that computes the Discrete Fourier Transform (DFT) of a sequence. It efficiently converts a signal from its time-domain representation into its frequency-domain representation, revealing the amplitude and phase of the various frequency components that make up the signal.
@@ -96,30 +103,29 @@ The Fast Fourier Transform (FFT) is an algorithm that computes the Discrete Four
 \section{From the Time Domain to the Frequency Domain}
 A signal that appears complex in the time domain, such as the sum of several sinusoids and noise, can be decomposed into its constituent parts in the frequency domain. Plotting the magnitude of the FFT output versus frequency results in a \textbf{spectrum}. For a signal composed of several sine waves, its spectrum will exhibit distinct peaks at the frequencies of those sine waves. This makes the FFT an excellent tool for identifying periodicities within a signal.
 
-\section{Using the \texttt{fft} Function in MATLAB}
-The core function for this analysis is \texttt{fft(X)}, where \texttt{X} is the input time-domain signal vector. While the function call is simple, correctly interpreting its output requires several processing steps.
+\section{Using the \bluecode{fft} Function in MATLAB}
+The core function for this analysis is \bluecode{fft(X)}, where \bluecode{X} is the input time-domain signal vector. While the function call is simple, correctly interpreting its output requires several processing steps.
 
 \begin{lstlisting}[style=matlabstyle, caption={Basic FFT Computation}]
-% Assume 'noisy_signal' and 'fs' are defined from a previous lab/example
-% e.g., noisy_signal = sin(2*pi*50*t) + 0.7*sin(2*pi*120*t) + 0.5*randn(size(t));
-%       where fs = 1000; t = 0:1/fs:1-1/fs;
+% e.g., noisy_sig = sin(2*pi*50*t) + 0.7*sin(2*pi*120*t) + 0.5*randn(size(t));
+% where fs = 1000; t = 0:1/fs:1-1/fs;
 
 % Compute the FFT of the signal
-Y = fft(noisy_signal);
+Y = fft(noisy_sig);
 \end{lstlisting}
-The output \texttt{Y} is a vector of complex numbers of the same length as \texttt{noisy\_signal}. These complex numbers contain both magnitude and phase information for each frequency component.
+The output \bluecode{Y} is a vector of complex numbers of the same length as \bluecode{noisy\_signal}. These complex numbers contain both magnitude and phase information for each frequency component.
 
 \section{Interpreting and Plotting the FFT Output}
-The raw output \texttt{Y} from the \texttt{fft} function is not immediately suitable for direct plotting. It must be processed to yield a physically meaningful amplitude spectrum.
+The raw output \bluecode{Y} from the \bluecode{fft} function is not immediately suitable for direct plotting. It must be processed to yield a physically meaningful amplitude spectrum.
 
 \begin{enumerate}
-    \item \textbf{Calculate Signal Length}: The number of points in the signal, \texttt{L}, is crucial for scaling.
-    \item \textbf{Compute the Two-Sided Spectrum}: The magnitude of the complex FFT output is found using \texttt{abs()}. To get the actual amplitudes, this result is normalized by the signal length \texttt{L}.
+    \item \textbf{Calculate Signal Length}: The number of points in the signal, \bluecode{L}, is crucial for scaling.
+    \item \textbf{Compute the Two-Sided Spectrum}: The magnitude of the complex FFT output is found using \bluecode{abs()}. To get the actual amplitudes, this result is normalized by the signal length \bluecode{L}.
     \begin{lstlisting}[style=matlabstyle]
-L = length(noisy_signal); % Number of samples
+L = length(noisy_sig); % Number of samples
 P2 = abs(Y/L); % Two-sided spectrum P2
     \end{lstlisting}
-    \item \textbf{Compute the Single-Sided Spectrum}: For real-valued input signals like the ones we are using, the FFT output is symmetric about the center. The first half of \texttt{P2} corresponds to positive frequencies, and the second half corresponds to negative frequencies. We are typically only interested in the positive frequency spectrum. The single-sided spectrum \texttt{P1} is extracted from the first half of \texttt{P2}. The amplitudes in \texttt{P1} (excluding the DC component at frequency 0) are then multiplied by 2 to account for the energy from the corresponding negative frequencies that were discarded.
+    \item \textbf{Compute the Single-Sided Spectrum}: For real-valued input signals like the ones we are using, the FFT output is symmetric about the center. The first half of \bluecode{P2} corresponds to positive frequencies, and the second half corresponds to negative frequencies. We are typically only interested in the positive frequency spectrum. The single-sided spectrum \bluecode{P1} is extracted from the first half of \bluecode{P2}. The amplitudes in \bluecode{P1} (excluding the zero-frequency component) are then multiplied by 2 to account for the energy from the corresponding negative frequencies that were discarded.
     \begin{lstlisting}[style=matlabstyle]
 % Extract the first half (from DC up to Nyquist frequency)
 P1 = P2(1:L/2+1);
@@ -127,13 +133,12 @@ P1 = P2(1:L/2+1);
 % Double the amplitudes (except for DC and Nyquist if L is even)
 P1(2:end-1) = 2*P1(2:end-1);
     \end{lstlisting}
-    \item \textbf{Define the Frequency Domain Vector}: The x-axis for our spectrum plot must be a vector of frequency values. This vector ranges from 0 (the DC component) up to the Nyquist frequency (\texttt{fs/2}).
+    \item \textbf{Define the Frequency Domain Vector}: The x-axis for our spectrum plot must be a vector of frequency values. This vector ranges from 0 (the DC component) up to the Nyquist frequency (\bluecode{fs/2}).
     \begin{lstlisting}[style=matlabstyle]
 f_axis = fs*(0:(L/2))/L; % Frequency vector
     \end{lstlisting}
 \end{enumerate}
 
-\subsection*{Complete Example: Plotting the Spectrum}
 The following script combines all the steps to generate and plot the single-sided amplitude spectrum of a signal composed of two sinusoids and noise.
 
 \begin{lstlisting}[style=matlabstyle, caption={Complete FFT Analysis of a Two-Tone Signal}]
@@ -163,15 +168,15 @@ figure;
 plot(f, P1)
 title('Single-Sided Amplitude Spectrum of X(t)')
 xlabel('f (Hz)')
-ylabel('|P1(f)|')
+ylabel('Amplitude |P1(f)|')
 grid on;
 \end{lstlisting}
+
 The resulting plot should show two distinct peaks at 50 Hz and 120 Hz, with amplitudes close to 0.7 and 1.0 respectively, rising above the noise floor.
 
-\section*{Exercises for Spectral Analysis}
 \begin{exercise}{Spectrum of a Single Sinusoid}
 \begin{enumerate}
-    \item Generate a clean (no noise) sine wave with an amplitude of \texttt{1.5}, a frequency of \texttt{100 Hz}, a duration of \texttt{1 second}, and a sampling frequency of \texttt{800 Hz}.
+    \item Generate a clean (no noise) sine wave with an amplitude of \bluecode{1.5}, a frequency of \bluecode{100 Hz}, a duration of \bluecode{1 second}, and a sampling frequency of \bluecode{800 Hz}.
     \item Compute and plot its single-sided amplitude spectrum using the method described above.
     \item Verify that the plot shows a single, sharp peak. At what frequency does the peak occur, and what is its approximate amplitude? Does this match the parameters used to generate the signal?
 \end{enumerate}
@@ -179,41 +184,166 @@ The resulting plot should show two distinct peaks at 50 Hz and 120 Hz, with ampl
 
 \begin{exercise}{Identifying Components in a Composite Signal}
 \begin{enumerate}
-    \item Create a signal \texttt{composite\_sig} that is the sum of three cosine waves:
+    \item Create a signal \bluecode{composite\_sig} that is the sum of three cosine waves:
     \begin{itemize}
-        \item Component 1: Amplitude = \texttt{2.0}, Frequency = \texttt{60 Hz}
-        \item Component 2: Amplitude = \texttt{1.2}, Frequency = \texttt{150 Hz}
-        \item Component 3: Amplitude = \texttt{0.8}, Frequency = \texttt{250 Hz}
+        \item Component 1: Amplitude = \bluecode{2.0}, Frequency = \bluecode{60 Hz}
+        \item Component 2: Amplitude = \bluecode{1.2}, Frequency = \bluecode{150 Hz}
+        \item Component 3: Amplitude = \bluecode{0.8}, Frequency = \bluecode{250 Hz}
     \end{itemize}
-    Use \texttt{fs = 1200 Hz} and a duration of \texttt{1.5 seconds}.
-    \item Add a small amount of Gaussian noise (e.g., standard deviation \texttt{0.5}) to the signal.
+    Use \bluecode{fs = 1200 Hz} and a duration of \bluecode{1.5 seconds}.
+    \item Add a small amount of Gaussian noise (e.g., standard deviation \bluecode{0.5}) to the signal.
     \item Compute and plot the single-sided amplitude spectrum of the noisy composite signal.
-    \item Can you clearly identify the three original frequency components as peaks in the spectrum? Label the peaks on your plot if possible (e.g., using \texttt{text()} or by annotating the figure manually).
+    \item Can you clearly identify the three original frequency components as peaks in the spectrum? Label the peaks on your plot if possible (e.g., using \bluecode{text()} or by annotating the figure manually).
 \end{enumerate}
 \end{exercise}
 
 \begin{exercise}{Spectrum of a Square Wave}
 \begin{enumerate}
-    \item Generate a symmetric square wave (50\% duty cycle) with an amplitude of \texttt{1.0}, a fundamental frequency \texttt{f0 = 30 Hz}, a duration of \texttt{2 seconds}, and \texttt{fs = 1000 Hz}.
+    \item Generate a symmetric square wave (50\% duty cycle) with an amplitude of \bluecode{1.0}, a fundamental frequency \bluecode{f0 = 30 Hz}, a duration of \bluecode{2 seconds}, and \bluecode{fs = 1000 Hz}.
     \item Compute and plot its single-sided amplitude spectrum.
     \item A square wave is known to be composed of its fundamental frequency and its odd harmonics (3*f0, 5*f0, 7*f0, etc.). Do you see peaks in your spectrum at these expected harmonic frequencies (e.g., at 30 Hz, 90 Hz, 150 Hz, ...)? Observe the relative amplitudes of these harmonic peaks.
 \end{enumerate}
 \end{exercise}
 
+
+
+\section{Improving the Spectrum: Windowing and Zero-Padding}
+The basic FFT assumes the signal is infinitely periodic. Since we only have a finite segment, this is equivalent to multiplying an infinite signal by a rectangular window. This abrupt truncation causes energy to "leak" from the true frequency into adjacent frequency bins, creating artifacts called \textbf{sidelobes}. This \textbf{spectral leakage} can obscure weaker tones or make it difficult to distinguish between closely spaced frequencies.
+
+\subsection{Managing Spectral Leakage with Windowing}
+To reduce leakage, we can apply a tapered \textbf{window function} to the signal before the FFT. This smooths the edges of the signal, reducing the abruptness of the truncation.
+\begin{itemize}
+    \item \textbf{Rectangular Window (default):} No tapering. Provides the best frequency resolution (narrowest main lobe) but the worst spectral leakage (highest sidelobes).
+    \item \textbf{Hamming, Hann, Kaiser Windows:} These are common tapered windows. They reduce sidelobe height (less leakage) at the cost of slightly widening the main lobe (reduced frequency resolution).
+\end{itemize}
+The choice of window involves a trade-off between resolving closely spaced frequencies and detecting low-amplitude frequencies near high-amplitude ones.
+
+\subsection{Improving Peak Estimation with Zero-Padding}
+The frequency resolution of a DFT is fundamentally limited by \(\Delta f = fs/N\), where \(N\) is the signal length. The FFT only computes the spectrum at these discrete points. If a true peak falls between these points, its amplitude and location will be estimated inaccurately.
+
+\textbf{Zero-padding} involves appending zeros to the end of the signal before the FFT. This does \textit{not} improve the fundamental resolution, but it increases the number of points in the FFT (e.g., to `nfft > N`), effectively interpolating the spectrum. This results in a smoother plot and allows for a more precise visual estimation of the peak's true location and amplitude.
+
+\section{A More Robust Approach: The \bluecode{periodogram}}
+Manually applying windows and zero-padding can be cumbersome. The \bluecode{periodogram} function from the Signal Processing Toolbox automates this process. It computes the power spectral density (PSD), which is proportional to the amplitude squared.
+
+\begin{lstlisting}[style=matlabstyle, caption={Using periodogram for Robust Spectral Estimation}]
+% Use signal X from the previous example
+% fs = 1000; X = 0.7*sin(...) + sin(...) + noise;
+
+% Define parameters
+win = hamming(length(X)); % Choose a Hamming window
+nfft = 2^12; % Use 4096 points for a smooth, zero-padded spectrum
+
+% Compute and plot the periodogram (in dB)
+figure;
+periodogram(X, win, nfft, fs);
+title('Periodogram of Two-Tone Signal with Hamming Window');
+\end{lstlisting}
+
+\begin{lstlisting}[style=matlabstyle, caption={Using periodogram for Robust Spectral Estimation}]
+    % 1. Signal Generation
+    fs = 2000; L = 2000; t = (0:L-1)/fs;
+    X = 0.9*cos(2*pi*250*t) + 0.7*cos(2*pi*400*t) + 0.2*randn(size(t));
+    
+    % 2. Define periodogram parameters
+    win = kaiser(L, 6); % Use a Kaiser window with beta=6 for good sidelobe reduction
+    nfft = 2^12; % Use 4096 points for a smooth, zero-padded spectrum
+    
+    % 3. Compute and plot the periodogram (in dB)
+    figure;
+    periodogram(X, win, nfft, fs);
+    title('Periodogram of a Two-Tone Signal');
+\end{lstlisting}
+
+
+The plot is in decibels (dB), a logarithmic scale that is excellent for viewing both strong and weak frequency components simultaneously.
+
+\section{Automated Peak Finding}
+Visual inspection is useful, but for automated analysis, we can use the \bluecode{findpeaks} function to locate spectral peaks programmatically.
+
+\begin{lstlisting}[style=matlabstyle, caption={Automated Peak Finding on a Spectrum}]
+% First, get the spectral data from periodogram without plotting
+[p, f] = periodogram(X, hamming(length(X)), 2^12, fs);
+
+% Find the 2 most prominent peaks
+[pks, locs] = findpeaks(p, f, 'NPeaks', 2, 'SortStr', 'descend');
+
+% Display the results
+disp('Found Peaks:');
+for i = 1:length(pks)
+    fprintf(' Frequency: %.2f Hz, Power: %.2f dB\n', locs(i), 10*log10(pks(i)));
+end
+% Note: The periodogram output 'p' is power. If you need to convert back
+% to linear amplitude for comparison with the original signal, 
+% you would use sqrt(p).
+\end{lstlisting}
+
+\begin{exercise}{Windowing and Leakage}
+\begin{enumerate}
+    \item Create a signal that is the sum of two sine waves:
+    \begin{itemize}
+        \item Component 1: Amplitude = \bluecode{1.0}, Frequency = \bluecode{100 Hz}
+        \item Component 2: Amplitude = \bluecode{0.1}, Frequency = \bluecode{115 Hz} (a weaker tone)
+    \end{itemize}
+    Use \bluecode{fs = 1000 Hz} and a duration of \bluecode{1 second}.
+    \item Compute and plot the periodogram using a \textbf{rectangular window} (\bluecode{rectwin(L)}). Can you clearly see the 115 Hz tone, or is it obscured by the sidelobes of the 100 Hz tone?
+    \item Now, compute and plot the periodogram using a \textbf{Hamming window} (\bluecode{hamming(L)}). Is the 115 Hz tone more visible? Comment on the change in the width of the 100 Hz peak.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Identifying Harmonics of a Square Wave}
+\begin{enumerate}
+    \item Generate a symmetric square wave with amplitude \bluecode{1.0}, fundamental frequency \bluecode{f0 = 50 Hz}, duration \bluecode{2 seconds}, and \bluecode{fs = 2000 Hz}.
+    \item Compute its spectrum using \bluecode{periodogram} with a Kaiser window (\bluecode{kaiser(L, 5)}).
+    \item Use \bluecode{findpeaks} to identify the 4 strongest peaks.
+    \item A square wave's spectrum consists of its fundamental frequency and its odd harmonics (3*f0, 5*f0, 7*f0, etc.). Do the frequencies found by \bluecode{findpeaks} match the expected harmonic frequencies (50 Hz, 150 Hz, 250 Hz, 350 Hz)?
+\end{enumerate}
+\end{exercise}
+
+\section{Advanced Spectral Estimation for Challenging Signals}
+While the periodogram is powerful, specific signal characteristics may call for specialized methods.
+
+\subsection{Welch's Method for Noisy Signals}
+If a signal is very noisy, the periodogram can still appear erratic. \textbf{Welch's method} (\bluecode{pwelch}) reduces this noise-induced variance by:
+\begin{enumerate}
+    \item Dividing the signal into smaller, overlapping segments.
+    \item Computing a windowed periodogram for each segment.
+    \item Averaging these periodograms together.
+\end{enumerate}
+This averaging reduces the variance of the noise in the spectrum, making the underlying signal peaks much clearer. The trade-off is a potential reduction in frequency resolution because each segment is shorter than the original signal.
+
+\subsection{Parametric and Subspace Methods for Short Signals}
+The resolution of non-parametric methods like the periodogram and Welch's is fundamentally limited by the amount of data. If you have a very short signal, these methods may fail. In such cases, \textbf{parametric} and \textbf{subspace} methods can provide superior resolution.
+
+\begin{itemize}
+    \item \textbf{Parametric Methods} (e.g., \bluecode{pburg}, \bluecode{pyulear}) assume the signal was generated by a specific model (e.g., as the output of an all-pole filter). If the model is a good fit, they can produce very high-resolution spectra from short data records.
+    \item \textbf{Subspace Methods} (e.g., \bluecode{pmusic}, \bluecode{peig}) are based on an eigenanalysis of the data's correlation matrix. They are exceptionally good at finding sinusoids buried in noise, even with short signals. To use them, you must specify the dimension of the signal subspace, which for real sinusoids is twice the number of expected tones.
+\end{itemize}
+These methods are powerful but should be used with care, as a poor model assumption can lead to incorrect results. They are typically reserved for situations where standard methods prove insufficient.
+
+
+
 \chapter{Time-Frequency Analysis with the Spectrogram}
 \label{chap:spectrogram_analysis}
 
 \section{The Limitation of FFT for Non-Stationary Signals}
-The FFT is extremely powerful for analyzing \textbf{stationary signals}—signals whose frequency content does not change over time. However, many signals of interest are \textbf{non-stationary}. A classic example is a \textbf{chirp signal}, where the frequency increases or decreases over time.
+The FFT and periodogram are powerful for \textbf{stationary signals}---those whose frequency content is constant over time. However, many signals are \textbf{non-stationary}. A classic example is a \textbf{chirp signal}, where frequency changes over time.
+
 \begin{lstlisting}[style=matlabstyle, caption={A Linear Chirp Signal}]
-fs_chirp = 1000; t_chirp = 0:1/fs_chirp:2-1/fs_chirp;
-% Chirp from 10 Hz to 200 Hz over 2 seconds
-y_chirp = chirp(t_chirp, 10, 2, 200);
+fs_chirp = 1000; t_chirp = 0:1/fs_chirp:2;
+% Chirp from 10 Hz to 200 Hz over its duration
+y_chirp = chirp(t_chirp, 10, t_chirp(end), 200);
 \end{lstlisting}
-If you take the FFT of the entire chirp signal, the resulting spectrum will show that there is energy spread across the 10-200 Hz range, but it gives no information about \emph{when} each frequency occurred. We lose all temporal information.
+
+Taking a single FFT of this entire signal would show energy spread across the 10--200 Hz range, but it would give no information about \emph{when} each frequency occurred.
 
 \section{The Short-Time Fourier Transform (STFT) and Spectrogram}
-To analyze non-stationary signals, we need a method that can show how the frequency content evolves over time. This is the purpose of \textbf{time-frequency analysis}. The most common method is the \textbf{Short-Time Fourier Transform (STFT)}.
+The \textbf{Short-Time Fourier Transform (STFT)} is the most common tool for analyzing\\ non-stationary signals. It works by sliding a window over the signal and computing an FFT for each windowed segment. The result is a series of spectra, each corresponding to a different point in time. A plot of these spectra stacked together is called a \textbf{spectrogram}, which visualizes:
+\begin{itemize}
+    \item \textbf{Time} on the x-axis.
+    \item \textbf{Frequency} on the y-axis.
+    \item \textbf{Power/Amplitude} as color intensity.
+\end{itemize}
 
 The STFT works by:
 \begin{enumerate}
@@ -222,7 +352,8 @@ The STFT works by:
     \item Computing the FFT of each windowed segment.
     \item Stacking these consecutive FFTs together to form a 2D representation.
 \end{enumerate}
-The resulting 2D plot of the magnitude of the STFT is called a \textbf{spectrogram}. It displays time on one axis, frequency on the other axis, and the amplitude (or power) of each frequency component at each point in time as a color intensity.
+This process captures how the frequency content of the signal changes over time, allowing us to visualize transient events and frequency modulation.
+
 
 \subsection*{The Time-Frequency Resolution Trade-off}
 A critical concept in STFT is the trade-off imposed by the choice of window length:
@@ -232,38 +363,45 @@ A critical concept in STFT is the trade-off imposed by the choice of window leng
 \end{itemize}
 Choosing an appropriate window length depends on the specific characteristics of the signal being analyzed.
 
-\section{The \texttt{spectrogram} Function in MATLAB}
-MATLAB's Signal Processing Toolbox provides the \texttt{spectrogram} function to compute and display the STFT. Its syntax can be:
-\texttt{spectrogram(x, window, noverlap, nfft, fs)}
+\section{The \bluecode{spectrogram} Function in MATLAB}
+MATLAB's Signal Processing Toolbox provides the \bluecode{spectrogram} function to compute and display the STFT. Its syntax can be:
+\bluecode{spectrogram(x, window, noverlap, nfft, fs)}
 \begin{itemize}
-    \item \texttt{x}: The input signal.
-    \item \texttt{window}: The windowing function and its length (e.g., \texttt{hamming(128)} for a 128-point Hamming window).
-    \item \texttt{noverlap}: The number of samples of overlap between consecutive windows. A common choice is 50\% of the window length.
-    \item \texttt{nfft}: The number of points to use for the FFT calculation for each segment. Typically set to be equal to or greater than the window length.
-    \item \texttt{fs}: The sampling frequency.
+    \item \bluecode{x}: The input signal.
+    \item \bluecode{window}: The windowing function and its length (e.g., \bluecode{hamming(128)} for a 128-point Hamming window).
+    \item \bluecode{noverlap}: The number of samples of overlap between consecutive windows. A common choice is 50\% of the window length.
+    \item \bluecode{nfft}: The number of points to use for the FFT calculation for each segment. Typically set to be equal to or greater than the window length.
+    \item \bluecode{fs}: The sampling frequency.
 \end{itemize}
-Calling \texttt{spectrogram} with no output arguments will automatically generate a plot.
+Calling \bluecode{spectrogram} with no output arguments will automatically generate a plot.
+% window   - the windowing function and its length 
+% (e.g., hamming(128) for a 128-point Hamming window)
+% noverlap - the number of samples of overlap between consecutive windows 
+% (e.g., 96 for 75% overlap)
+% nfft     - the number of points to use for the FFT calculation 
+% for each segment (e.g., 256 for zero-padding)
+% fs       - the sampling frequency (e.g., 1000 Hz)
 \begin{lstlisting}[style=matlabstyle, caption={Generating a Spectrogram of a Chirp Signal}]
 % Use the 'y_chirp' signal generated previously
-window_len = 128; % 128-sample window
-noverlap_len = 64;  % 50% overlap
-nfft_val = 128;     % FFT length
+window_len = 128; % 128-sample Hamming window is the default
+noverlap_len = 96;  % 75% overlap is a good starting point
+nfft_val = 256;     % FFT length for zero-padding
 
 figure;
-spectrogram(y_chirp, hamming(window_len), noverlap_len, nfft_val, fs_chirp, 'yaxis');
+spectrogram(y_chirp, ... 
+    hamming(window_len), noverlap_len, nfft_val, fs_chirp, 'yaxis');
 title('Spectrogram of a Linear Chirp Signal');
 \end{lstlisting}
-The \texttt{'yaxis'} argument conveniently plots frequency on the y-axis, which is standard. The plot should clearly show a line whose frequency increases linearly from 10 Hz to 200 Hz over the 2-second duration.
+The plot should clearly show a line whose frequency increases linearly from 10 Hz to 200 Hz over time.
 
-\section*{Exercises for Time-Frequency Analysis}
 \begin{exercise}{Spectrogram of a Frequency-Hopping Signal}
 \begin{enumerate}
     \item Create a non-stationary signal by concatenating two sine waves.
         \begin{itemize}
-            \item The first part should be a sine wave at \texttt{50 Hz} for \texttt{1 second}.
-            \item The second part should be a sine wave at \texttt{150 Hz} for \texttt{1 second}.
+            \item The first part should be a sine wave at \bluecode{50 Hz} for \bluecode{1 second}.
+            \item The second part should be a sine wave at \bluecode{150 Hz} for \bluecode{1 second}.
         \end{itemize}
-        Use a sampling frequency of \texttt{1000 Hz}. Make sure the amplitudes are the same (e.g., 1.0).
+        Use a sampling frequency of \bluecode{1000 Hz}. Make sure the amplitudes are the same (e.g., 1.0).
     \item Generate and display the spectrogram of this concatenated signal. Choose a reasonable window length (e.g., 100 samples) and overlap (e.g., 50 samples).
     \item Does the spectrogram clearly show an abrupt jump in frequency at t=1 second?
 \end{enumerate}
@@ -281,21 +419,55 @@ The \texttt{'yaxis'} argument conveniently plots frequency on the y-axis, which 
 \begin{exercise}{(Challenge) Time-Frequency Resolution Trade-off}
 \begin{enumerate}
     \item Use the linear chirp signal from the example in this chapter (from 10 Hz to 200 Hz).
-    \item Generate a spectrogram for this chirp signal using a \textbf{very short window} (e.g., \texttt{window\_len = 16}, with \texttt{noverlap = 8}).
-    \item Generate another spectrogram for the same chirp signal using a \textbf{very long window} (e.g., \texttt{window\_len = 256}, with \texttt{noverlap = 128}).
-    \item Display both spectrograms side-by-side using \texttt{subplot}.
+    \item Generate a spectrogram for this chirp signal using a \textbf{very short window} (e.g., \bluecode{window\_len = 16}, with \bluecode{noverlap = 8}).
+    \item Generate another spectrogram for the same chirp signal using a \textbf{very long window} (e.g., \bluecode{window\_len = 256}, with \bluecode{noverlap = 128}).
+    \item Display both spectrograms side-by-side using \bluecode{subplot}.
     \item Comment on the differences. How does the short window affect the "thickness" of the frequency line? How does the long window affect the "smearing" at the start and end of the signal? Which plot gives you a better idea of the exact frequency at a given time? Which gives you a better idea of the exact time a given frequency is present?
 \end{enumerate}
 \end{exercise}
 
+\section{Beyond the Spectrogram: An Introduction to Wavelet Analysis}
+
+The STFT's fixed window size is a limitation. For a signal with both a brief, high-frequency transient and a slow, low-frequency oscillation, no single window size is optimal. This is where \textbf{wavelet analysis} excels.
+
+\begin{itemize}
+    \item \textbf{What is a Wavelet?} Unlike the sine wave, which is infinite, a wavelet is a small, rapidly decaying, wave-like oscillation that is localized in time. Examples include the Morlet and Mexican Hat wavelets.
+    \item \textbf{The Continuous Wavelet Transform (CWT):} The CWT (\bluecode{cwt}) compares the signal to stretched and compressed versions of a mother wavelet. It uses compressed (short) wavelets to analyze high-frequency events, providing excellent time resolution. It uses stretched (long) wavelets to analyze low-frequency events, providing excellent frequency resolution. This \textbf{adaptive time-frequency resolution} is its key advantage over the STFT.
+    \item \textbf{The Scalogram:} The plot of the magnitude of the CWT is called a \textbf{scalogram}. It is similar to a spectrogram but typically uses a logarithmic frequency axis, which is natural for the scaling process of wavelets.
+\end{itemize}
+Wavelets are superior for analyzing signals with sharp, transient features, abrupt changes, or components at vastly different frequencies.
+
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Scalogram of a Signal with a Transient}]
+    % Create a 20Hz sine wave with a short, high-frequency burst
+    fs_cwt = 1000; t_cwt = 0:1/fs_cwt:2;
+    y_base = sin(2*pi*20*t_cwt);
+    burst = 0.5 * sin(2*pi*200*t_cwt) .* (t_cwt > 0.9 & t_cwt < 1.1);
+    y_transient = y_base + burst;
+    
+    % Generate and display the scalogram
+    figure;
+    cwt(y_transient, fs_cwt);
+    title('Scalogram of Signal with Transient Burst');
+\end{lstlisting}
+
+\begin{exercise}{(Challenge) Spectrogram vs. Scalogram}
+    \begin{enumerate}
+        \item Use the signal \bluecode{y\_transient} from the CWT example code block above (a 20 Hz sine wave with a 200 Hz burst in the middle).
+        \item In a single figure using \bluecode{subplot(2,1,1)}, generate the \textbf{spectrogram} of this signal. Use a window of 128 samples.
+        \item In the second subplot (\bluecode{subplot(2,1,2)}), generate the \textbf{scalogram} of the same signal using \bluecode{cwt}.
+        \item Compare the two plots. How well does the spectrogram localize the 20 Hz continuous tone? How well does it localize the 200 Hz burst in time and frequency? Now look at the scalogram. Do you notice a difference in how it represents the low-frequency and high-frequency components? Comment on which tool seems better suited for this type of signal.
+    \end{enumerate}
+    \end{exercise}
+
 
 \chapter{Conclusion and Next Steps}
 
-This laboratory session provided a practical introduction to the fundamental techniques of frequency domain and time-frequency analysis. You have learned how to transition from a time-domain view of a signal to its frequency-domain representation using the Fast Fourier Transform (FFT). You are now equipped to compute, process, and interpret the output of MATLAB's \texttt{fft} function to produce a meaningful amplitude spectrum, allowing you to identify the constituent frequencies of stationary signals.
+This lab provided a practical guide to spectral and time-frequency analysis. You have learned not only how to compute a basic FFT but also how to address its real-world limitations. By understanding and applying concepts like \textbf{windowing} to reduce spectral leakage and \textbf{zero-padding} to improve peak estimation, you can now produce cleaner, more reliable spectra using tools like the \bluecode{periodogram}. You have also been introduced to advanced methods like \textbf{Welch's technique} for noisy signals, preparing you for more challenging analysis tasks.
 
-Furthermore, you have explored the limitations of the standard FFT for non-stationary signals and have been introduced to a powerful alternative: time-frequency analysis via the spectrogram. By understanding the concept of the Short-Time Fourier Transform (STFT) and the critical time-frequency resolution trade-off, you can now use MATLAB's \texttt{spectrogram} function to visualize how a signal's frequency content evolves over time.
+Furthermore, you have moved beyond stationary analysis to explore the dynamics of non-stationary signals. By mastering the \textbf{spectrogram} and understanding the critical \textbf{time-frequency resolution trade-off}, you can now visualize how a signal's spectral content evolves over time.
 
-These analytical skills are indispensable in numerous engineering fields. The ability to "see" a signal's frequency characteristics is key to diagnostics, system identification, communications, and more.
+These analytical skills are indispensable. The ability to "see" a signal's characteristics in the frequency or time-frequency domain is key to diagnostics, communications, system identification, and countless other engineering disciplines. The following labs will build on these techniques to design filters and analyze more complex systems.
 
 % \newpage
 % \bibliographystyle{ieeetr} % Or another style
