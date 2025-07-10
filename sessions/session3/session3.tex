@@ -73,7 +73,7 @@ By the end of this lab session, you will be able to:
     \item Successful completion of Labs 1, and 2, covering MATLAB fundamentals, and signal generation.
     \item Access to MATLAB with the Signal Processing Toolbox (for functions like \bluecode{spectrogram}, \bluecode{hamming}, etc.).
 \end{itemize}
-
+% Wavelet toolbox for cwt
 \textbf{Recommended Supplementary Online Learning}
 \begin{itemize}
     \item It is strongly recommended to engage with the \textit{"Spectral Analysis Techniques"} and \textit{"Time-Frequency Analysis"} modules from the \textit{Core Signal Processing Techniques in MATLAB} learning path provided by MathWorks.
@@ -423,7 +423,7 @@ The STFT's fixed window size is a limitation. For a signal with both a brief, hi
 Wavelets are superior for analyzing signals with sharp, transient features, abrupt changes, or components at vastly different frequencies.
 
 
-\begin{lstlisting}[style=matlabstyle, caption={Generating a Scalogram of a Signal with a Transient}]
+\begin{lstlisting}[style=matlabstyle, caption={Generating a Scalogram of a Signal with a Transient Burst}]
     % Create a 20Hz sine wave with a short, high-frequency burst
     fs_cwt = 1000; t_cwt = 0:1/fs_cwt:2;
     y_base = sin(2*pi*20*t_cwt);
