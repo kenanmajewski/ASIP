@@ -232,6 +232,7 @@ Manually applying windows and zero-padding can be cumbersome. The \bluecode{peri
 
 % Define parameters
 win = hamming(length(X)); % Choose a Hamming window
+% or alternatively, use kaiser(length(X), 5) for a Kaiser window
 nfft = 2^12; % Use 4096 points for a smooth, zero-padded spectrum
 
 % Compute and plot the periodogram (in dB)
@@ -239,22 +240,6 @@ figure;
 periodogram(X, win, nfft, fs);
 title('Periodogram of Two-Tone Signal with Hamming Window');
 \end{lstlisting}
-
-\begin{lstlisting}[style=matlabstyle, caption={Using periodogram for Robust Spectral Estimation}]
-    % 1. Signal Generation
-    fs = 2000; L = 2000; t = (0:L-1)/fs;
-    X = 0.9*cos(2*pi*250*t) + 0.7*cos(2*pi*400*t) + 0.2*randn(size(t));
-    
-    % 2. Define periodogram parameters
-    win = kaiser(L, 6); % Use a Kaiser window with beta=6 for good sidelobe reduction
-    nfft = 2^12; % Use 4096 points for a smooth, zero-padded spectrum
-    
-    % 3. Compute and plot the periodogram (in dB)
-    figure;
-    periodogram(X, win, nfft, fs);
-    title('Periodogram of a Two-Tone Signal');
-\end{lstlisting}
-
 
 The plot is in decibels (dB), a logarithmic scale that is excellent for viewing both strong and weak frequency components simultaneously.
 
