@@ -59,10 +59,10 @@ By the end of this lab session, you will be able to:
 \begin{itemize}
     \item Understand the purpose of digital filtering for noise reduction and signal enhancement.
      \item Differentiate between the primary characteristics of Finite Impulse Response (FIR) and Infinite Impulse Response (IIR) filters.
-    \item Implement and apply a Moving Average (FIR) filter to a noisy signal in MATLAB.
+    \item Implement and apply a Moving Average (FIR) filter to a noisy signal in \MATLAB.
     \item Understand the effect of the moving average filter's window length on its smoothing characteristics.
     \item Implement and apply a simple first-order recursive (IIR) filter.
-    \item Utilize the \texttt{filter()} function in MATLAB to apply FIR and IIR filters using their numerator and denominator coefficients.
+    \item Utilize the \bluecode{filter()} function in \MATLAB to apply FIR and IIR filters using their numerator and denominator coefficients.
     \item Observe and qualitatively compare the time-domain output of filtered signals with the original noisy signals.
     \item Gain an initial appreciation for how filtering affects a signal's frequency content (visual inspection of plots).
     \item Gain a conceptual understanding of filter stability through pole-zero plots.
@@ -70,14 +70,14 @@ By the end of this lab session, you will be able to:
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item Successful completion of Lab 1, 2, and 3 covering MATLAB fundamentals, signal generation and spectral and time-frequency analysis.
-    \item Ability to generate noisy signals in MATLAB (e.g., a sinusoid corrupted by additive Gaussian white noise).
+    \item Successful completion of Lab 1, 2, and 3 covering \MATLAB fundamentals, signal generation and spectral and time-frequency analysis.
+    \item Ability to generate noisy signals in \MATLAB (e.g., a sinusoid corrupted by additive Gaussian white noise).
 \end{itemize}
 
 \textbf{Recommended Supplementary Online Learning}
 \begin{itemize}
-    \item Review relevant concepts from the \textit{MATLAB Onramp} tutorial.
-    \item Engage with the \textit{"Core Signal Processing Techniques in MATLAB"} and the \textit{"Filter Design in MATLAB"} learning paths provided by MathWorks. This lab provides a practical foundation for the concepts introduced therein.
+    \item Review relevant concepts from the \textit{\MATLAB Onramp} tutorial.
+    \item Engage with the \textit{"Core Signal Processing Techniques in \MATLAB"} and the \textit{"Filter Design in \MATLAB"} learning paths provided by MathWorks. This lab provides a practical foundation for the concepts introduced therein.
 \end{itemize}
 
 
@@ -85,7 +85,7 @@ By the end of this lab session, you will be able to:
 
 \chapter{Introduction to Digital Filtering}
 
-Real-world signals acquired from sensors in aerospace systems are often contaminated by noise, interference from other electronic components, or other unwanted frequency components. This makes it challenging to analyze the signal and retrieve relevant information, whether it's for navigation, communication, or control. Digital filtering is a fundamental signal processing technique used to selectively modify a signal's frequency content, allowing us to remove noise, enhance signal quality, and extract desired information.
+Real-world signals acquired from sensors are often contaminated by noise, interference from other electronic components, or other unwanted frequency components. This makes it challenging to analyze the signal and retrieve relevant information, whether it's for navigation, communication, or control. Digital filtering is a fundamental signal processing technique used to selectively modify a signal's frequency content, allowing us to remove noise, enhance signal quality, and extract desired information.
 
 This lab introduces the practical design and application of two primary categories of digital filters: \textbf{Finite Impulse Response (FIR)} filters and \textbf{Infinite Impulse Response (IIR)} filters. The choice between them involves critical engineering trade-offs:
 \begin{itemize}
@@ -93,75 +93,73 @@ This lab introduces the practical design and application of two primary categori
     \item \textbf{IIR filters} are computationally efficient, capable of achieving sharp frequency cutoffs with a much lower filter order (fewer coefficients) than FIR filters. This makes them ideal for applications with limited computational resources, such as real-time systems on embedded hardware. However, this efficiency comes at the cost of a non-linear phase response and the potential for instability if not designed carefully.
 \end{itemize}
 
-We will begin by implementing simple examples of each filter type---the moving average (FIR) and a first-order recursive filter (IIR)---using MATLAB's core \texttt{filter()} function. We will then delve deeper, exploring how to analyze a filter's behavior through its various responses (magnitude, phase, impulse) and how to address common issues like filter-induced delay.
+We will begin by implementing simple examples of each filter type---the moving average (FIR) and a first-order recursive filter (IIR)---using \MATLAB's core \bluecode{filter()} function. We will then delve deeper, exploring how to analyze a filter's behavior through its various responses (magnitude, phase, impulse) and how to address common issues like filter-induced delay.
 
 
 \chapter{Fundamentals of Digital Filters}
 
-A digital filter operates on a discrete-time input signal \(x[n]\) to produce a discrete-time output signal \(y[n]\). The relationship between the input and output is typically described by a linear constant-coefficient difference equation.
+A digital filter operates on a discrete-time input signal \(x[n]\) to produce a discrete-time output signal \(y[n]\). The relationship between the input and output is typically described by a linear constant-coefficient difference equation. This equation is the mathematical blueprint for the filter, defining precisely how each new output sample is calculated from the input samples and, potentially, from previous output samples.
+
+The general form of this equation is:
+\begin{equation}
+\sum_{k=0}^{N} a_k y[n-k] = \sum_{k=0}^{M} b_k x[n-k]
+\end{equation}
+
+Assuming \(a_0 = 1\), which is standard practice, we can rearrange the equation to express the current output \(y[n]\) explicitly:
+\begin{equation}
+y[n] = \sum_{k=0}^{M} b_k x[n-k] - \sum_{k=1}^{N} a_k y[n-k]
+\label{eq:difference_equation}
+\end{equation}
+
+Let's break down this crucial equation:
+\begin{itemize}
+    \item \textbf{\(y[n]\):} The current output sample at time index \(n\).
+    \item \textbf{\(x[n-k]\):} The current (\(k=0\)) and past (\(k>0\)) input samples. The term \(\sum b_k x[n-k]\) is the \textbf{feedforward} part of the filter. It represents a weighted sum of the input signal's history.
+    \item \textbf{\(y[n-k]\):} The past (\(k>0\)) output samples. The term \(\sum a_k y[n-k]\) is the \textbf{feedback} or \textbf{recursive} part of the filter. It uses previously calculated output values to determine the current one.
+    \item \textbf{\(b_k\) and \(a_k\):} These are the \textbf{filter coefficients} . They are constant numbers that define the filter's characteristics
+\end{itemize}
+
+This single equation provides the foundation for the two primary categories of digital filters: Finite Impulse Response (FIR) and Infinite Impulse Response (IIR) Filters.
 
 \section{Basic Filter Concepts}
 
-Designing a practical filter is an exercise in managing trade-offs. It's impossible to create an "ideal" filter with an instantaneous transition from passing to blocking frequencies. Instead, we define a set of specifications that describe what is "good enough" for an application. For a low-pass filter, these are:
+Designing a practical filter is an exercise in managing trade-offs. It's impossible to create an "ideal" filter with an instantaneous transition from passing to blocking frequencies. Instead, we define a set of specifications that describe what is "good enough" for an application.
+
+\subsection{Filter Specifications and the Concept of Order}
+
+We define how "good enough" a filter must be through a set of key specifications. For a low-pass filter, these specifications define the boundaries between what to keep and what to remove:
 
 \begin{itemize}
-    \item \textbf{Passband Frequency (\(F_p\))}: The edge of the frequency range that the filter should pass. Frequencies below \(F_p\) are in the passband.
-    \item \textbf{Stopband Frequency (\(F_s\))}: The edge of the frequency range that the filter should block. Frequencies above \(F_s\) are in the stopband.
-    \item \textbf{Transition Band}: The frequency range between \(F_p\) and \(F_s\). A narrower transition band requires a more complex (higher order) filter.
-    \item \textbf{Passband Ripple (\(R_p\))}: The maximum allowable deviation or fluctuation in amplitude within the passband, typically specified in decibels (dB).
-    \item \textbf{Stopband Attenuation (\(A_s\))}: The minimum amount of attenuation (reduction in amplitude) required in the stopband, also specified in dB.
+    \item \textbf{Passband:} The range of frequencies that the filter should pass with minimal distortion. The edge of this band is the \textbf{Passband Frequency (\(F_p\))}.
+    \item \textbf{Stopband:} The range of frequencies that the filter should block or attenuate. The edge of this band is the \textbf{Stopband Frequency (\(F_s\))}.
+    \item \textbf{Transition Band:} The intermediate frequency range between the passband and stopband (\(F_p\) to \(F_s\)). An ideal filter has a transition band of zero width, but for a real filter, a narrower transition band is more difficult to achieve.
+    \item \textbf{Passband Ripple (\(R_p\)):} The maximum allowable fluctuation in amplitude within the passband, typically specified in decibels (dB). A smaller ripple means the passed signal is less distorted.
+    \item \textbf{Stopband Attenuation (\(A_s\)):} The minimum required reduction in amplitude in the stopband, also specified in dB. A higher attenuation means unwanted signals are more effectively removed.
 \end{itemize}
-The stringency of these specifications directly impacts the \textbf{filter order}—the number of coefficients required. Tighter specifications (e.g., a narrower transition band, less ripple, more attenuation) demand a higher filter order, which in turn requires more memory and computational power.
+
+These specifications directly impact the \textbf{filter order}, which is a measure of the filter's complexity (essentially, the number of coefficients required). Tighter specifications—such as a narrower transition band, less passband ripple, or greater stopband attenuation—demand a higher filter order. A higher-order filter provides better performance but requires more memory, more computational power, and introduces a longer delay.
 
 \begin{figure}[h!]
     \centering
-    %\includegraphics[width=0.8\textwidth]{filter_specs.png} % You would need to create an image like this
+    %\includegraphics[width=0.8\textwidth]{filter_specs.png} % You would need to create this image
     \caption{Key specifications for a low-pass filter: passband, stopband, transition band, passband ripple, and stopband attenuation.}
     \label{fig:filterspecs}
 \end{figure}
 
+\subsection{Characterizing a Filter: Frequency and Impulse Response}
+
+Once a filter is designed (i.e., its coefficients are known), we can characterize its behavior in two primary ways:
 
 \begin{itemize}
-    \item \textbf{Filter Coefficients}: These are the numerical values that define the characteristics of the filter. For many common filters, these are represented by two sets of coefficients: \(b_k\) (numerator or feedforward coefficients) and \(a_k\) (denominator or feedback coefficients).
-    \item \textbf{Impulse Response}: The output of a filter when the input is a unit impulse signal \(\delta[n]\). The impulse response, \(h[n]\), completely characterizes an LTI filter.
-    \item \textbf{Frequency Response}: Describes how the filter affects sinusoidal components of different frequencies. It indicates the gain and phase shift introduced by the filter at each frequency. Common filter types based on frequency response include:
+    \item \textbf{Frequency Response}: This is the most intuitive characterization. It describes how the filter affects sinusoidal components of different frequencies. The frequency response has two parts: the \textbf{magnitude response}, which shows the gain (amplification or attenuation) at each frequency, and the \textbf{phase response}, which shows the time delay or phase shift at each frequency. The shape of the magnitude response defines the basic filter types:
         \begin{itemize}
-            \item \textbf{Low-pass filter (LPF)}: Passes low-frequency components and attenuates high-frequency components.
-            \item \textbf{High-pass filter (HPF)}: Passes high-frequency components and attenuates low-frequency components.
-            \item \textbf{Band-pass filter (BPF)}: Passes frequencies within a certain band and attenuates frequencies outside that band.
-            \item \textbf{Band-stop filter (BSF) / Notch filter}: Attenuates frequencies within a certain band and passes frequencies outside that band.
-        \end{itemize}
-\end{itemize}
-
-\section{Filter Categories}
-Digital filters are broadly classified into two main categories:
-
-\begin{itemize}
-    \item \textbf{Finite Impulse Response (FIR) Filters}:
-        \begin{itemize}
-            \item The impulse response \(h[n]\) is of finite duration.
-            \item The output \(y[n]\) depends only on present and past input samples.
-            \item The difference equation has only \(b_k\) coefficients (all \(a_k\) are zero except \(a_0=1\)).
-            \begin{equation}
-                y[n] = \sum_{k=0}^{M} b_k x[n-k]
-            \end{equation}
-            \item FIR filters are inherently stable and can be designed to have linear phase, which is desirable in many applications as it avoids phase distortion.
+            \item \textbf{Low-pass filter (LPF)}: Passes low frequencies, attenuates high frequencies.
+            \item \textbf{High-pass filter (HPF)}: Passes high frequencies, attenuates low frequencies.
+            \item \textbf{Band-pass filter (BPF)}: Passes frequencies within a specific band.
+            \item \textbf{Band-stop (or Notch) filter (BSF)}: Attenuates frequencies within a specific band.
         \end{itemize}
 
-    \item \textbf{Infinite Impulse Response (IIR) Filters}:
-        \begin{itemize}
-            \item The impulse response \(h[n]\) is theoretically of infinite duration (though it typically decays to negligible values).
-            \item The output \(y[n]\) depends on present and past input samples, as well as past output samples (feedback).
-            \item The difference equation involves both \(b_k\) and \(a_k\) coefficients.
-            \begin{equation}
-                \sum_{k=0}^{N} a_k y[n-k] = \sum_{k=0}^{M} b_k x[n-k]
-            \end{equation}
-            Conventionally, \(a_0=1\), so this is often written as:
-            \begin{equation}
-                y[n] = \sum_{k=0}^{M} b_k x[n-k] - \sum_{k=1}^{N} a_k y[n-k]
-            \end{equation}
-            \item IIR filters can achieve a desired frequency response with a lower filter order (fewer coefficients) compared to FIR filters, making them computationally more efficient. However, they can be unstable if not designed carefully and generally do not have linear phase.
-        \end{itemize}
+    \item \textbf{Impulse Response (\(h[n]\))}: This is the filter's output when the input is a single unit impulse (\(\delta[n]\)), which is a single sample of '1' followed by all zeros. The impulse response is the filter's unique time-domain "fingerprint" and completely characterizes its behavior for any input signal. The nature of this response, whether it is finite or infinite in duration, gives the two main filter categories their names and is a direct consequence of the filter's structure (with or without feedback).
 \end{itemize}
 
 
@@ -198,12 +196,12 @@ Digital filters are broadly classified into two main categories:
 
 
 
-\section{The \texttt{filter()} Function in MATLAB}
-MATLAB's primary function for applying these LTI digital filters is \texttt{y = filter(b, a, x)}, where:
+\section{The \bluecode{filter()} Function in \MATLAB}
+\MATLAB's primary function for applying these LTI digital filters is \bluecode{y = filter(b, a, x)}, where:
 \begin{itemize}
-    \item \texttt{b} is the vector of numerator (feedforward) coefficients \([b_0, b_1, \dots, b_M]\).
-    \item \texttt{a} is the vector of denominator (feedback) coefficients \([a_0, a_1, \dots, a_N]\). For FIR filters, \texttt{a} is simply \texttt{1}.
-    \item \texttt{x} is the input signal vector.
+    \item \bluecode{b} is the vector of numerator (feedforward) coefficients \([b_0, b_1, \dots, b_M]\).
+    \item \bluecode{a} is the vector of denominator (feedback) coefficients \([a_0, a_1, \dots, a_N]\). For FIR filters, \bluecode{a} is simply \bluecode{1}.
+    \item \bluecode{x} is the input signal vector.
 \end{itemize}
 
 
@@ -224,9 +222,9 @@ This means the output at time \(n\) is the average of the current input and the 
 The filter coefficients for a \(K\)-point moving average filter are:
 
 \begin{itemize}
-    \item Numerator coefficients \texttt{b}: A vector of \(K\) elements, each equal to \(1/K\).
+    \item Numerator coefficients \bluecode{b}: A vector of \(K\) elements, each equal to \(1/K\).
     \[ b = \left[ \frac{1}{K}, \frac{1}{K}, ..., \frac{1}{K} \right] \quad (K \text{ terms}) \]
-    \item Denominator coefficient \texttt{a}: Simply \texttt{1}.
+    \item Denominator coefficient \bluecode{a}: Simply \bluecode{1}.
 \end{itemize}
 
 
@@ -275,7 +273,7 @@ xlabel('Time (s)'); ylabel('Amplitude'); grid on;
 sgtitle('Moving Average Filtering Example');
 \end{lstlisting}
 
-\section{Effect of Window Length (\texttt{K})}
+\section{Effect of Window Length (\bluecode{K})}
 The window length \(K\) is a critical parameter for the moving average filter:
 \begin{itemize}
     \item \textbf{Small \(K\)}: Less smoothing, faster response to changes in the signal, but less effective at noise attenuation.
@@ -299,7 +297,7 @@ When you plotted the filtered signal, you may have noticed two effects:
 \end{enumerate}
 
 \section{Compensating for Delay: Zero-Phase Filtering}
-In many offline applications, we can correct for this delay. MATLAB's \texttt{filtfilt()} function performs zero-phase filtering. It applies the filter to the signal once in the forward direction, and then again to the reversed sequence. This process cancels out the phase distortion and results in a filtered signal with zero delay, perfectly aligned with the original.
+In many offline applications, we can correct for this delay. \MATLAB's \bluecode{filtfilt()} function performs zero-phase filtering. It applies the filter to the signal once in the forward direction, and then again to the reversed sequence. This process cancels out the phase distortion and results in a filtered signal with zero delay, perfectly aligned with the original.
 
 \begin{lstlisting}[style=matlabstyle, caption={Comparing `filter` and `filtfilt`}]
 % --- Use the same signals and filter from the previous example ---
@@ -328,14 +326,19 @@ xlim([0.2 0.5]); % Zoom in to see the delay clearly
 \begin{exercise}{Zero-Phase Filtering on a Pulse}
 \begin{enumerate}
     \item Generate a clean rectangular pulse (Amplitude 2, PW 0.1s, center 0.5s, duration 1s, fs=1000Hz). Add a small amount of noise (std dev 0.1).
-    \item Filter this noisy pulse with a moving average filter (\(K=25\)) using both \texttt{filter()} and \texttt{filtfilt()}.
+    \item Filter this noisy pulse with a moving average filter (\(K=25\)) using both \bluecode{filter()} and \bluecode{filtfilt()}.
     \item Plot the original noisy pulse, the causally filtered output, and the zero-phase filtered output on the same axes.
-    \item Comment on how \texttt{filtfilt()} not only removes the lag but also affects the smearing of the pulse edges compared to the one-way \texttt{filter()} function.
+    \item Comment on how \bluecode{filtfilt()} not only removes the lag but also affects the smearing of the pulse edges compared to the one-way \bluecode{filter()} function.
 \end{enumerate}
 \end{exercise}
 
 
 \chapter{Infinite Impulse Response (IIR) Filters}
+
+Infinite Impulse Response (IIR) filters are a class of digital filters distinguished by their computational efficiency. This efficiency is achieved through a recursive structure, wherein previous output values are utilized in the computation of the current output. This recursive nature enables the realization of highly selective frequency responses with a significantly lower filter order compared to their non-recursive counterparts (FIR filters).
+
+\section{Analysis of a First-Order Recursive System}
+
 A simple first-order recursive (IIR) low-pass filter can be described by the difference equation:
 
 \begin{equation}
@@ -348,15 +351,15 @@ where \(0 \le \alpha < 1\) is a filter coefficient that controls the amount of s
     \item As \(\alpha \to 1\), the filter has more smoothing (output changes more slowly).
 \end{itemize}
 
-This equation can be rewritten to match the standard form for the \texttt{filter()} function:
+This equation can be rewritten to match the standard form for the \bluecode{filter()} function:
 
 \begin{equation}
     y[n] - \alpha y[n-1] = (1-\alpha)x[n]
 \end{equation}
 From this, we can identify the coefficients:
 \begin{itemize}
-    \item Numerator coefficient \texttt{b}: \texttt{[(1-\(\alpha\))]}
-    \item Denominator coefficients \texttt{a}: \texttt{[1, -\(\alpha\)]}
+    \item Numerator coefficient \bluecode{b}: \bluecode{[(1-\(\alpha\))]}
+    \item Denominator coefficients \bluecode{a}: \bluecode{[1, -\(\alpha\)]}
 \end{itemize}
 
 \begin{lstlisting}[style=matlabstyle, caption={Implementing a First-Order Recursive (IIR) Filter}]
@@ -402,50 +405,118 @@ sgtitle('First-Order Recursive IIR Filtering Example');
 
 
 \section{Filter Stability and Pole-Zero Plots}
-A key concern for IIR filters is \textbf{stability}. An unstable filter will produce an output that grows without bound, even for a bounded input. Stability is determined by the location of the filter's \textbf{poles}.
+While the scalar parameter \(\alpha\) provides an intuitive understanding of this specific first-order system, a more general and powerful method for analyzing the properties of any Linear Time-Invariant (LTI) filter is required. This is accomplished through pole-zero analysis in the Z-domain.
 
-A filter can be represented by its \textit{transfer function} in the z-domain, \(H(z) = B(z)/A(z)\).
+A primary consideration in IIR filter design is stability. A filter is defined as Bounded-Input, Bounded-Output (BIBO) stable if and only if every bounded input sequence produces a bounded output sequence. An unstable filter will generate an unbounded output, rendering it practically useless.
+
+The behavior of an LTI digital filter is fully characterized by its transfer function, \(H(z)\), which is the Z-transform of its impulse response. For a filter described by a difference equation, \(H(z)\) is a rational function in \(z^{-1}\) given by:
+\begin{equation}
+    H(z) = \frac{Y(z)}{X(z)} = \frac{\sum_{k=0}^{M} b_k z^{-k}}{\sum_{k=0}^{N} a_k z^{-k}}
+\end{equation}
 \begin{itemize}
-    \item \textbf{Zeros} are the roots of the numerator polynomial \(B(z)\). They are frequencies where the filter's response is zero.
-    \item \textbf{Poles} are the roots of the denominator polynomial \(A(z)\). They are frequencies where the filter's response goes to infinity.
+    \item The \textbf{zeros} of the system are the roots of the numerator polynomial \(B(z)\). These are the complex frequencies for which the system's response is completely nullified (\(H(z)=0\)).
+    \item The \textbf{poles} of the system are the roots of the denominator polynomial \(A(z)\). These are the complex frequencies for which the system's response is singular (\(|H(z)| \to \infty\)). The poles represent the natural modes of the system's response.
 \end{itemize}
-\textbf{For a filter to be stable, all of its poles must lie inside the unit circle in the complex z-plane.}
-Since FIR filters have a denominator of \(a=1\), all their poles are at the origin (\(z=0\)), making them inherently stable. IIR filters, however, can have poles anywhere.
 
-\begin{lstlisting}[style=matlabstyle, caption={Visualizing Poles and Zeros}]
-% Use the coefficients from our IIR filter
-alpha = 0.95;
+The stability of the filter is determined exclusively by the locations of its poles in the complex z-plane. The recursive nature of IIR filters gives rise to an impulse response of infinite duration. For the system to be BIBO stable, its impulse response \(h[n]\) must be absolutely summable (\(\sum_{n=-\infty}^{\infty} |h[n]| < \infty\)). This condition is directly met if and only if all poles of the transfer function \(H(z)\) lie strictly inside the unit circle.
+
+\textbf{Stability Condition:} A discrete-time LTI system is BIBO stable if and only if the region of convergence of its transfer function \(H(z)\) includes the unit circle. For causal systems, this is equivalent to requiring that all poles have a magnitude less than 1.
+
+A pole \(p\) with magnitude \(|p|<1\) corresponds to a term in the impulse response that decays geometrically, ensuring the response is summable. Conversely, a pole with magnitude \(|p| \ge 1\) corresponds to a term that does not decay, leading to an unbounded response and thus, instability.
+
+In the context of our first-order system, the transfer function's denominator is \(A(z) = 1 - \alpha z^{-1}\). The single pole is located at the root of \(1 - \alpha z^{-1} = 0\), which is \(z = \alpha\). Therefore, the stability condition \(|p|<1\) is satisfied by the initial constraint \(|\alpha|<1\). The proximity of this pole to the unit circle dictates the filter's selectivity; as \(\alpha \to 1\), the pole approaches the unit circle at \(z=1\) (representing DC or 0 Hz), which enhances the magnitude response at low frequencies and results in a more pronounced low-pass characteristic.
+
+\section{Visualizing System Stability with Pole-Zero Plots}
+
+While the stability criterion is a mathematical rule, a more intuitive and immediate assessment can be made by visualizing the system's poles and zeros in the complex z-plane. This graphical representation allows for a rapid confirmation of stability and provides insight into the filter's frequency response characteristics. MATLAB provides functions to both compute the pole/zero locations and to generate the plot.
+
+\subsection{From Coefficients to Pole-Zero Representation}
+
+The primary tool for this analysis is the pole-zero plot, which graphically displays the roots of the numerator (zeros) and the denominator (poles) of the system's transfer function \(H(z)\). Before plotting, the pole and zero locations must be computed from the filter's difference equation coefficients.
+
+\begin{itemize}
+    \item \bluecode{tf2zpk(b, a)}: This function serves as a converter between system representations. It takes the Transfer Function (\textbf{tf}) coefficients, which are our numerator (\bluecode{b}) and denominator (\bluecode{a}) vectors, and converts them to the Zero-Pole-Gain (\textbf{zpk}) representation. It returns three outputs: \bluecode{z}, a column vector containing the locations of the zeros; \bluecode{p}, a column vector containing the locations of the poles; and \bluecode{k}, the overall system gain.
+    \item \bluecode{zplane(z, p)}: This function generates the canonical pole-zero plot. It takes the vectors of zero and pole locations as input and creates a plot of the complex z-plane. By convention, zeros are marked with an 'o', poles are marked with an 'x', and a unit circle is drawn as a reference for assessing stability.
+\end{itemize}
+
+The following code demonstrates this process for our first-order IIR filter.
+
+\begin{lstlisting}[style=matlabstyle, caption={Visualizing Poles and Zeros of the First-Order IIR Filter}]
+% --- Define Filter Coefficients ---
+% Let's use a value of alpha that creates a strong low-pass filter
+alpha = 0.95; 
 b_iir = (1 - alpha);
 a_iir = [1, -alpha];
 
-% Calculate poles and zeros from transfer function coefficients
+% --- Convert from Transfer Function to Zero-Pole-Gain Form ---
+% This step computes the locations of the poles and zeros numerically.
 [z, p, k] = tf2zpk(b_iir, a_iir);
 
-% Plot the poles and zeros
+fprintf('Pole is located at z = %.2f\n', p);
+fprintf('Zero is located at z = %.2f\n', z);
+
+% --- Generate the Pole-Zero Plot ---
 figure;
 zplane(z, p);
 title(['Pole-Zero Plot for IIR Filter with \alpha = ' num2str(alpha)]);
-% For this filter, the pole is at z = alpha. As long as |alpha|<1, it's stable.
+grid on;
+legend('Zero', 'Pole');
 \end{lstlisting}
 
-
-
-\chapter{Visualizing and Analyzing Filter Characteristics}
-Understanding a filter's behavior requires looking beyond just its time-domain output. We can analyze a filter's characteristics by examining its various responses.
-
-\section{Magnitude and Phase Response}
-The \textbf{frequency response} describes how a filter affects sinusoids of different frequencies. It has two components:
+\subsection{Interpreting the Plot}
+Upon running the code, a figure is generated showing the z-plane. For \(\alpha = 0.95\):
 \begin{itemize}
-    \item \textbf{Magnitude Response}: Shows the gain (amplification or attenuation) of the filter at each frequency. It tells us which frequencies are passed and which are blocked.
-    \item \textbf{Phase Response}: Shows the phase shift (time delay) the filter introduces at each frequency. A linear phase response is a straight line, indicating constant delay for all frequencies.
+    \item A single \textbf{pole} (marked by 'x') is located on the positive real axis at \(z = 0.95\). Since its magnitude is less than 1, it lies \textbf{inside the unit circle}, visually confirming that the filter is BIBO stable. The pole's proximity to the unit circle at \(z=1\) (the point corresponding to DC/0 Hz) indicates that the filter will have a strong response at low frequencies, consistent with its function as a low-pass filter.
+    \item A single \textbf{zero} (marked by 'o') is located at the origin (\(z=0\)). This is a feature of this simple filter structure and has a minimal effect on the magnitude response shape.
 \end{itemize}
-The \texttt{freqz()} function is used to compute and plot this.
+This visualization provides an immediate and powerful confirmation of the filter's stability, directly linking the theoretical criterion to a graphical representation.
 
-\begin{lstlisting}[style=matlabstyle, caption={Plotting Frequency Response}]
-% Use the coefficients from the Moving Average (FIR) and IIR filters
-% b_ma, a_ma, b_iir, a_iir, fs should be available
+\begin{exercise}{Exploring the Stability Boundary}
+This exercise will investigate the relationship between pole location and filter stability in both the z-domain and the time domain.
 
-figure;
+\begin{enumerate}
+    \item \textbf{The Unstable Case:}
+        \begin{itemize}
+            \item Define a new first-order IIR filter with an \(\alpha\) value \textbf{greater than 1}, for example, \(\alpha = 1.02\).
+            \item Generate and display the pole-zero plot for this new filter. Observe the location of the pole relative to the unit circle. Based on the plot, is this filter stable?
+        \end{itemize}
+    \item \textbf{The Marginally Stable Case:}
+        \begin{itemize}
+            \item Define a third filter with \(\alpha\) exactly equal to 1.
+            \item Generate its pole-zero plot. Where does the pole lie? A system with a single pole on the unit circle and no poles outside is termed "marginally stable."
+        \end{itemize}
+    \item \textbf{Time-Domain Verification:}
+        \begin{itemize}
+            \item Create a simple input signal, such as a unit impulse: \bluecode{impulse\_sig = [1, zeros(1, 49)];}
+            \item Apply the \textbf{stable} filter (\(\alpha=0.95\)), the \textbf{marginally stable} filter (\(\alpha=1.0\)), and the \textbf{unstable} filter (\(\alpha=1.02\)) to this impulse signal.
+            \item Plot the three resulting output signals (the impulse responses) on separate subplots of a single figure.
+        \end{itemize}
+    \item \textbf{Analysis:}
+        \begin{itemize}
+            \item Describe the three output waveforms. How does the time-domain response of the stable filter (decaying), marginally stable filter (constant), and unstable filter (growing) directly correspond to the pole locations you observed in the z-plane?
+        \end{itemize}
+\end{enumerate}
+\end{exercise}
+
+\chapter{Characterizing Filter Performance: Frequency and Impulse Response}
+
+Applying a filter to a signal and observing the time-domain output is a necessary final step, but it provides limited insight into the filter's intrinsic properties. To truly understand a filter's behavior and verify that it meets our design goals, we must analyze it from two fundamental perspectives: its response in the frequency domain and its signature in the time domain.
+
+\section{The Frequency Domain View: Magnitude and Phase Response}
+
+The \textbf{frequency response} is arguably the most critical characterization of a filter. It provides a complete picture of how the filter will affect any input signal by detailing its effect on every possible frequency component. It is a complex-valued function, typically visualized as two separate plots:
+
+\begin{itemize}
+    \item \textbf{Magnitude Response}: This plot quantifies the gain (amplification or attenuation) of the filter as a function of frequency. It visually confirms the filter's type (e.g., low-pass, high-pass) and its effectiveness by showing the passband, stopband, and transition band characteristics. It is typically plotted on a logarithmic scale (decibels, dB) to accommodate a wide dynamic range.
+    \item \textbf{Phase Response}: This plot illustrates the phase shift, or time delay, that the filter imparts on each frequency component. A linear phase response (a straight line) is a highly desirable property, as it signifies a constant group delay. This means all frequency components are delayed by the same amount, preserving the input signal's waveshape. Non-linear phase can cause phase distortion, altering the signal's temporal structure.
+\end{itemize}
+MATLAB's \bluecode{freqz()} function is the standard tool for computing and plotting the frequency response from a filter's coefficients.
+
+\begin{lstlisting}[style=matlabstyle, caption={Plotting the Frequency Response of FIR and IIR Filters}]
+% Assume coefficients b_ma, a_ma (Moving Average) and b_iir, a_iir (IIR)
+% are available from previous sections, along with the sampling frequency fs.
+
+figure('Name', 'Frequency Response Analysis');
 subplot(2,1,1);
 freqz(b_ma, a_ma, 1024, fs);
 title('Frequency Response of Moving Average FIR Filter (K=15)');
@@ -455,128 +526,167 @@ freqz(b_iir, a_iir, 1024, fs);
 title('Frequency Response of First-Order IIR Filter (\alpha=0.95)');
 \end{lstlisting}
 
-\section{Impulse Response}
-The \textbf{impulse response}, \(h[n]\), is the output of a filter when the input is a single unit impulse. It completely characterizes an LTI filter.
+\subsection*{Interpretation of the Frequency Response Plots}
 \begin{itemize}
-    \item For an \textbf{FIR} filter, the impulse response has a \textit{finite} length and is simply its 'b' coefficients.
-    \item For an \textbf{IIR} filter, the impulse response is theoretically \textit{infinite} in duration (though it decays to zero for stable filters).
+    \item \textbf{FIR Filter (Moving Average):} The magnitude plot confirms a low-pass characteristic, although it is not very selective (indicated by the wide transition band and shallow stopband attenuation). Critically, observe the \textbf{phase response plot: it is a perfect straight line}. This demonstrates the linear phase property inherent to this type of FIR filter, guaranteeing no phase distortion.
+    \item \textbf{IIR Filter (First-Order):} The magnitude plot also shows a low-pass characteristic, but with a smoother, monotonically decreasing shape. Now, examine its \textbf{phase response: it is a curved line}. This demonstrates a non-linear phase response. Different frequencies will be delayed by different amounts, which can distort the waveshape of complex signals. This is the fundamental trade-off for the IIR filter's efficiency.
 \end{itemize}
-The \texttt{impz()} function visualizes this response.
 
-\begin{lstlisting}[style=matlabstyle, caption={Plotting Impulse Response}]
-figure;
+\section{The Time Domain View: Impulse Response}
+
+The \textbf{impulse response}, denoted \(h[n]\), is the filter's output when the input is a single unit impulse \(\delta[n]\) (a '1' followed by zeros). This response is the filter's unique time-domain "fingerprint" and completely characterizes its behavior. According to the principles of LTI systems, the response to any arbitrary input signal is simply the convolution of that signal with the filter's impulse response.
+
+The nature of \(h[n]\) directly reflects the filter's internal structure:
+\begin{itemize}
+    \item For an \textbf{FIR} filter, which lacks feedback, the impulse response has a \textit{finite} duration. In fact, for a direct-form FIR filter, the impulse response is identical to its 'b' coefficients.
+    \item For a stable \textbf{IIR} filter, the presence of feedback means the impulse response is theoretically \textit{infinite} in duration, though it must decay exponentially toward zero for the filter to be stable.
+\end{itemize}
+MATLAB's \bluecode{impz()} function computes and visualizes this fundamental response.
+
+\begin{lstlisting}[style=matlabstyle, caption={Plotting the Impulse Response of FIR and IIR Filters}]
+figure('Name', 'Impulse Response Analysis');
 subplot(2,1,1);
-impz(b_ma, a_ma, 50); % Show 50 points of the response
-title('Impulse Response of Moving Average FIR Filter (Finite)');
+impz(b_ma, a_ma, 50); % Display the first 50 samples of the response
+title('Impulse Response of Moving Average FIR Filter (Finite Duration)');
+xlabel('Samples (n)'); ylabel('Amplitude'); grid on;
 
 subplot(2,1,2);
 impz(b_iir, a_iir, 50);
 title('Impulse Response of First-Order IIR Filter (Infinite, Decaying)');
+xlabel('Samples (n)'); ylabel('Amplitude'); grid on;
 \end{lstlisting}
 
-\chapter{Qualitative Frequency Domain View (Optional Exploration)}
+\subsection*{Interpretation of the Impulse Response Plots}
+\begin{itemize}
+    \item \textbf{FIR Filter (Moving Average):} The plot shows a rectangular pulse of constant amplitude that lasts for exactly 15 samples (the filter length, K) and is zero everywhere else. This visually confirms the \textbf{finite} nature of the response.
+    \item \textbf{IIR Filter (First-Order):} The plot shows a decaying exponential. The response begins at a maximum value and then asymptotically approaches zero but never truly reaches it. This visually confirms the \textbf{infinite} nature of the response and, because it decays, also provides another confirmation of the filter's stability. The rate of decay is governed by the pole location (\(\alpha\)).
+\end{itemize}
+
+\begin{exercise}{Comprehensive Analysis of a Unknown Filter}
+You are given the coefficients for an unknown digital filter. Your task is to perform a complete analysis to determine its properties and observe its effect on a test signal.
+
+The filter coefficients are:\\
+\bluecode{b = [0.0201, 0.0402, 0.0201];} \\
+\bluecode{a = [1.0000, -1.5610, 0.6414];}
+
+Assume a sampling frequency \bluecode{fs = 1000 Hz}.
+
+\begin{enumerate}
+    \item \textbf{Frequency Response Analysis:}
+        \begin{itemize}
+            \item Plot the filter's magnitude and phase response using \bluecode{freqz()}.
+            \item Based on the magnitude plot, what type of filter is this (e.g., low-pass, high-pass)? Estimate its -3 dB cutoff frequency by inspecting the plot.
+            \item Is the phase response linear or non-linear? What does this imply about the filter's potential to distort a signal's waveshape?
+        \end{itemize}
+    
+    \item \textbf{Impulse Response and Stability Analysis:}
+        \begin{itemize}
+            \item Plot the filter's impulse response for the first 100 samples using \bluecode{impz()}.
+            \item Based on the shape of the impulse response, is this an FIR or an IIR filter? Explain your reasoning.
+            \item Plot the filter's pole-zero diagram using \bluecode{zplane(b, a)}. Does the pole-zero plot confirm that the filter is stable? Why or why not?
+        \end{itemize}
+        
+    \item \textbf{Observing Phase Distortion:}
+        \begin{itemize}
+            \item Create a 1-second test signal that is sensitive to phase relationships, such as a fundamental with its third harmonic: \\
+            \bluecode{t = 0:1/fs:1-1/fs;} \\
+            \bluecode{test\_sig = sin(2*pi*30*t) + 0.5*sin(2*pi*90*t);}
+            \item Filter this \bluecode{test\_sig} using the unknown IIR filter.
+            \item For comparison, create a linear-phase FIR filter with a similar cutoff frequency (e.g., \bluecode{b\_fir = fir1(40, 0.2);}). Filter the \bluecode{test\_sig} with this FIR filter.
+            \item Plot three signals in subplots: the original \bluecode{test\_sig}, the IIR-filtered output, and the FIR-filtered output. Zoom in on a few cycles of the waveforms.
+        \end{itemize}
+        
+    \item \textbf{Conclusion:}
+        \begin{itemize}
+            \item Briefly summarize the characteristics of the unknown filter.
+            \item Comment on the differences you observed between the IIR and FIR filtered outputs in the time domain. How did the non-linear phase of the IIR filter manifest as a visible change in the signal's shape compared to the linear-phase FIR result?
+        \end{itemize}
+\end{enumerate}
+\end{exercise}
+
+\chapter{Qualitative Frequency Domain View (Optional)}
 While a formal frequency domain analysis (e.g., using FFT, plotting magnitude responses) will be covered later, we can get a qualitative sense of how filters affect frequency content by observing their impact on signals composed of multiple sinusoids or on noisy signals.
 
 Low-pass filters, like the moving average and the simple IIR filter we've discussed, are designed to attenuate high-frequency components (like noise) while passing low-frequency components (like the underlying desired signal).
 
 \begin{exercise}{Filtering a Multi-Component Signal (Exploratory)}
 \begin{enumerate}
-    \item Create a composite signal \texttt{x\_composite} that is the sum of:
+    \item Create a composite signal \bluecode{x\_composite} that is the sum of:
         \begin{itemize}
             \item A low-frequency sine wave: e.g., Amplitude=1, Frequency=2 Hz.
             \item A high-frequency sine wave: e.g., Amplitude=0.3, Frequency=50 Hz.
         \end{itemize}
         Generate this for 1 second with fs=1000 Hz.
-    \item Apply a moving average filter (e.g., \(K=20\)) to \texttt{x\_composite}.
-    \item Apply a first-order IIR filter (e.g., \(\alpha=0.9\)) to \texttt{x\_composite}.
+    \item Apply a moving average filter (e.g., \(K=20\)) to \bluecode{x\_composite}.
+    \item Apply a first-order IIR filter (e.g., \(\alpha=0.9\)) to \bluecode{x\_composite}.
     \item Plot the original composite signal and the two filtered outputs in separate subplots.
     \item Observe how each filter affects the low-frequency and high-frequency components. Does the output primarily retain the low-frequency sine wave? This provides a visual indication of low-pass filtering action.
 \end{enumerate}
 \end{exercise}
 
 
-% \chapter{Consolidated Laboratory Exercises}
-
-% Apply the filtering techniques learned to new signal scenarios.
-
-% \begin{exercise}{Filtering a Specific Noisy Signal}
-% \begin{enumerate}
-%     \item Generate a "clean" signal as a sine wave: \(y(t) = 2.5 \cdot \sin(2\pi \cdot 8 t)\) for a duration of \texttt{1.5 seconds} with \texttt{fs = 600 Hz}.
-%     \item Add Gaussian white noise with a standard deviation of \texttt{0.8} to this clean signal to create a \texttt{noisy\_input} signal.
-%     \item Filter \texttt{noisy\_input} using a Moving Average filter with a window length \(K=12\).
-%     \item Filter \texttt{noisy\_input} (separately) using a first-order IIR filter with \(\alpha=0.92\).
-%     \item Create a figure with three subplots:
-%         \begin{itemize}
-%             \item Top: The original \texttt{noisy\_input} signal.
-%             \item Middle: The output from the Moving Average filter.
-%             \item Bottom: The output from the IIR filter.
-%         \end{itemize}
-%         Ensure all plots are clearly labeled with titles indicating the filter type and parameters. Comment briefly on the visual differences in the outputs of the two filters.
-% \end{enumerate}
-% \end{exercise}
-
-% \begin{exercise}{Impact of Filtering on a Pulse Signal}
-% \begin{enumerate}
-%     \item Generate a clean rectangular pulse signal: Amplitude = \texttt{2}, Pulse Width = \texttt{0.1 s}, centered at \texttt{t = 0.5 s}. The total observation time should be \texttt{1 second} with \texttt{fs = 1000 Hz}.
-%     \item Add a small amount of Gaussian white noise (e.g., std dev = \texttt{0.1}) to this pulse to create \texttt{noisy\_pulse}.
-%     \item Apply a Moving Average filter with a window length \(K=5\) to \texttt{noisy\_pulse}.
-%     \item Apply a Moving Average filter with a window length \(K=25\) to \texttt{noisy\_pulse}.
-%     \item Plot the original \texttt{noisy\_pulse} and the two filtered outputs in separate subplots.
-%     \item Observe and comment on how the different window lengths of the moving average filter affect the sharp edges of the pulse and the noise reduction. What trade-off do you notice?
-% \end{enumerate}
-% \end{exercise}
-
 
 \chapter{Consolidated Laboratory Exercises}
 
 \begin{exercise}{Filtering a Specific Noisy Signal}
 \begin{enumerate}
-    \item Generate a clean signal: \(y(t) = 2.5 \sin(2\pi \cdot 8 t)\) for \texttt{1.5 seconds} with \texttt{fs = 600 Hz}.
-    \item Add Gaussian white noise with a standard deviation of \texttt{0.8} to create a \texttt{noisy\_input}.
-    \item Filter \texttt{noisy\_input} using a Moving Average filter with \(K=12\).
-    \item Filter \texttt{noisy\_input} (separately) using a first-order IIR filter with \(\alpha=0.92\).
+    \item Generate a clean signal: \(y(t) = 2.5 \sin(2\pi \cdot 8 t)\) for \bluecode{1.5 seconds} with \bluecode{fs = 600 Hz}.
+    \item Add Gaussian white noise with a standard deviation of \bluecode{0.8} to create a \bluecode{noisy\_input}.
+    \item Filter \bluecode{noisy\_input} using a Moving Average filter with \(K=12\).
+    \item Filter \bluecode{noisy\_input} (separately) using a first-order IIR filter with \(\alpha=0.92\).
     \item Create a figure with three subplots, plotting the noisy input, the MA-filtered output, and the IIR-filtered output.
-    \item In a separate figure, use \texttt{freqz} to plot and compare the magnitude responses of the two filters. Comment on which filter you expect to be "better" based on its frequency response.
+    \item In a separate figure, use \bluecode{freqz} to plot and compare the magnitude responses of the two filters. Comment on which filter you expect to be "better" based on its frequency response.
 \end{enumerate}
 \end{exercise}
 
 \begin{exercise}{Analysis and Comparison of Two Low-Pass Filters}
 You need to remove high-frequency noise from a signal containing important components up to 40 Hz. The sampling rate is 1000 Hz.
 \begin{enumerate}
-    \item \textbf{Signal Generation}: Create a composite signal \texttt{x\_comp} that is the sum of a 10 Hz sine wave (amplitude 1) and a 150 Hz sine wave (amplitude 0.3). This simulates a desired low-frequency signal with high-frequency interference.
+    \item \textbf{Signal Generation}: Create a composite signal \bluecode{x\_comp} that is the sum of a 10 Hz sine wave (amplitude 1) and a 150 Hz sine wave (amplitude 0.3). This simulates a desired low-frequency signal with high-frequency interference.
     \item \textbf{FIR Filter}: Apply a Moving Average filter with \(K=15\).
     \item \textbf{IIR Filter}: Apply a first-order IIR filter with \(\alpha=0.9\).
     \item \textbf{Time-Domain Comparison}: Plot the original signal, the FIR-filtered output, and the IIR-filtered output on the same axes. Which filter appears to attenuate the 150 Hz component more effectively?
-    \item \textbf{Zero-Phase Correction}: Apply the FIR filter again using \texttt{filtfilt()}. Add this to your plot. Observe the alignment.
-    \item \textbf{Frequency Response Analysis}: In a new figure, plot the magnitude responses of both the FIR and IIR filters using \texttt{freqz}.
-    \item \textbf{Stability Analysis}: In another figure, use \texttt{zplane} to plot the poles and zeros for both filters. Confirm that both are stable.
+    \item \textbf{Zero-Phase Correction}: Apply the FIR filter again using \bluecode{filtfilt()}. Add this to your plot. Observe the alignment.
+    \item \textbf{Frequency Response Analysis}: In a new figure, plot the magnitude responses of both the FIR and IIR filters using \bluecode{freqz}.
+    \item \textbf{Stability Analysis}: In another figure, use \bluecode{zplane} to plot the poles and zeros for both filters. Confirm that both are stable.
     \item \textbf{Conclusion}: Briefly summarize your findings. Which filter provides better attenuation of the 150Hz tone? What is the trade-off regarding phase/delay?
 \end{enumerate}
 \end{exercise}
 
 
+\begin{exercise}{Characterizing an Unknown "Black Box" Filter}
+You have been given a digital filter module, but its documentation is missing. You only have its difference equation coefficients. Your task is to perform a complete analysis to determine its properties.
+
+The filter coefficients are: \\
+\bluecode{b = [0.0563,  0.0000, -0.0563];} \\
+\bluecode{a = [1.0000, -1.1430,  0.4128];}
+
+Assume a sampling frequency \bluecode{fs = 1000 Hz}.
+
+\begin{enumerate}
+    \item \textbf{Frequency Response Characterization:}
+        \begin{itemize}
+            \item Plot the filter's magnitude and phase response using \bluecode{freqz()}.
+            \item Based on the magnitude plot, what type of filter is this (e.g., low-pass, high-pass, band-pass)?
+            \item At what frequency does the filter achieve its maximum gain? Is the phase response linear?
+        \end{itemize}
+
+    \item \textbf{Structural and Stability Analysis:}
+        \begin{itemize}
+            \item Based on the provided 'a' and 'b' coefficients, is this an FIR or an IIR filter? Justify your answer.
+            \item Plot the filter's impulse response for the first 150 samples using \bluecode{impz()}. Does the shape of the impulse response support your conclusion?
+            \item Plot the filter's pole-zero diagram using \bluecode{zplane(b, a)}. Does the plot confirm that the filter is BIBO stable? Explain your reasoning based on the pole locations.
+        \end{itemize}
+
+    \item \textbf{Summary:} Write a brief paragraph summarizing the "black box" filter. State its filter type (e.g., IIR, FIR), its frequency characteristic (e.g., low-pass), its peak response frequency, and its stability.
+\end{enumerate}
+\end{exercise}
 \chapter{Conclusion and Next Steps}
 
-In this laboratory session, you were introduced to the fundamental principles of digital filtering and gained hands-on experience implementing basic FIR (Moving Average) and IIR (first-order recursive) filters in MATLAB. You learned how to apply these filters to noisy signals using the \texttt{filter()} function and observed the effects of key filter parameters, such as window length for the moving average filter and the coefficient \(\alpha\) for the first-order IIR filter, on the output signals.
+In this laboratory session, you were introduced to the fundamental principles of digital filtering and gained hands-on experience implementing basic FIR (Moving Average) and IIR (first-order recursive) filters in \MATLAB. You learned how to apply these filters to noisy signals using the \bluecode{filter()} function and observed the effects of key filter parameters, such as window length for the moving average filter and the coefficient \(\alpha\) for the first-order IIR filter, on the output signals.
 
 The exercises demonstrated the trade-off inherent in filter design: stronger smoothing (achieved by larger \(K\) or \(\alpha\) closer to 1) typically leads to better noise attenuation but can also cause more distortion of the underlying signal features, such as smearing of sharp edges or introduction of lag.
 
 The qualitative exploration of filtering a multi-component signal provided an initial glimpse into the frequency-selective nature of these filters, primarily their low-pass characteristics.
-
-
-% In this lab, you have moved from simple filter application to a more comprehensive understanding of digital filter design and analysis. You implemented basic FIR and IIR filters, but more importantly, you explored the fundamental trade-offs between them concerning performance, computational cost, stability, and phase distortion.
-
-% You learned to characterize filters not just by their time-domain output, but by analyzing their frequency response, impulse response, and pole-zero locations. You gained practical skills in mitigating a key drawback of filtering—phase delay—using zero-phase filtering with \texttt{filtfilt}.
-
-% The concepts of filter specifications (passband, stopband, etc.) introduced here are the language of professional filter design. While we used simple methods to find our filter coefficients (\texttt{b} and \texttt{a}), real-world design involves using advanced algorithms to find optimal coefficients that meet a given set of specifications.
-
-% \newpage
-% \bibliographystyle{ieeetr}
-% \bibliography{references}
-
-% \begin{itemize}
-%     \item \textbf{\texttt{designfilt}}: A function-based approach to design filters by specifying the desired response characteristics.
-%     \item \textbf{Filter Designer App}: A graphical user interface (\texttt{filterDesigner}) that allows for interactive design, analysis, and comparison of a vast array of filter types and design algorithms (e.g., Windowing, Equiripple, Butterworth, Chebyshev).
-% \end{itemize}
 
 \end{document}
