@@ -52,35 +52,554 @@ title style={font=\small}
 \pagestyle{uheadings}
 
 \maketitle
-
 \textbf{Objective}
 
-By the end of this lab session, you will be able to:
+Upon successful completion of this laboratory session, the student will be able to:
 \begin{itemize}
-    \item X
+    \item Articulate the concept of a system's state and its fundamental role in the formulation of problems in estimation and control theory.
+    \item Formulate a mathematical model for a linear dynamic system using the state-space framework, comprising a process model and a measurement model.
+    \item Explain the theoretical foundation of the Kalman filter as an optimal recursive estimator for linear systems subject to Gaussian noise.
+    \item Distinguish between the time update (prediction) and measurement update (correction) phases of the recursive estimation algorithm.
+    \item Analyze the function of the process noise covariance (\(\mathbf{Q}\)) and measurement noise covariance (\(\mathbf{R}\)) matrices as parameters for characterizing model uncertainty and sensor precision, respectively.
+    \item Implement the discrete-time Kalman filter algorithm from its fundamental equations in a computational environment such as MATLAB.
+    \item Apply the implemented filter to a practical estimation problem: determining a static scalar quantity from a noisy measurement sequence.
+    \item Evaluate the filter's transient and steady-state performance by analyzing the convergence of the state estimate and its corresponding error covariance (\(\mathbf{P}\)).
 \end{itemize}
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item X
+    \item Successful completion of Labs 1 through 4, covering \MATLAB fundamentals, signal generation, and basic digital filtering.
+    \item A basic conceptual understanding of probability, including mean (expected value) and variance.
+    \item Familiarity with basic matrix notation.
 \end{itemize}
 
 \textbf{Recommended Supplementary Online Learning}
 \begin{itemize}
-    \item X
+    \item Explore the MathWorks video series \textit{"Understanding Kalman Filters"} for an excellent intuitive and visual explanation of the concepts.
+    \item Review the \MATLAB documentation for state estimation and the \texttt{kalman} function for more advanced applications.
 \end{itemize}
+
 
 \tableofcontents
 
-\chapter{Introduction}
+\chapter{From Filtering to State Estimation}
+
+The preceding laboratory exercises focused on digital filtering, a discipline concerned with the processing of measurement sequences to attenuate stochastic noise. Such methods operate directly on signal data to yield a smoothed output. However, a significant class of problems in control theory, navigation, and robotics necessitates the estimation of system properties that are not directly observable. For instance, while a Global Positioning System (GPS) receiver measures position, a comprehensive navigation solution requires knowledge of its velocity and acceleration vectors. These unmeasured quantities, in conjunction with the measured ones, constitute the \textbf{state} of the system.
+
+\textbf{State estimation} is the discipline of computing an optimal estimate of a system's internal state by leveraging a sequence of noisy and potentially incomplete measurements. In contrast to a signal filter, a state estimator is fundamentally model-based. It incorporates a mathematical \textit{model} that describes the system's dynamic behavior, allowing the estimator to predict the temporal evolution of the state vector. Upon the arrival of a new measurement, the estimator optimally fuses its prediction with the new information to produce a refined state estimate with reduced uncertainty.
+
+The \textbf{Kalman filter}, formulated by Rudolf E. Kálmán in 1960, is a cornerstone of modern estimation theory. It provides an optimal recursive algorithm for state estimation in linear dynamic systems perturbed by Gaussian white noise. The algorithm's efficacy lies in its recursive, two-phase structure:
+\begin{enumerate}
+    \item \textbf{Time Update (Prediction)}: The system's dynamic model is employed to propagate the state estimate and its associated error covariance forward in time.
+    \item \textbf{Measurement Update (Correction)}: A new measurement is used to correct the predicted state, yielding an updated (a posteriori) estimate with a smaller error covariance.
+\end{enumerate}
+This laboratory will establish the principles of state-space modeling and guide the implementation of a one-dimensional Kalman filter to demonstrate this powerful estimation framework.
 
 
+\chapter{Linear State-Space Models}
+
+The application of the Kalman filter requires the system to be described by the \textbf{state-space representation}. This mathematical framework comprises a pair of linear stochastic difference equations: one describing the system's dynamic evolution and the other relating the internal state to external measurements.
+
+\section{The Process Model}
+The process model, or system dynamics model, describes the temporal evolution of the state vector, \(\vb{x}\), from discrete time step \(k-1\) to \(k\). For a linear dynamic system, this is given by the state equation:
+
+\begin{equation}
+    \vb{x}_k = \mathbf{A}\vb{x}_{k-1} + \mathbf{B}\vb{u}_{k-1} + \vb{w}_{k-1}
+    \label{eq:state_equation}
+\end{equation}
+
+The constituents of this equation are:
+\begin{itemize}
+    \item \textbf{\(\vb{x}_k\)}: The \textbf{state vector} at time \(k\), which contains the minimum set of variables necessary to fully characterize the system at that instant.
+    \item \textbf{\(\mathbf{A}\)}: The \textbf{state transition matrix}, which maps the state from \(k-1\) to \(k\) based on the system's autonomous dynamics.
+    \item \textbf{\(\vb{u}_{k-1}\)}: The optional \textbf{control input vector}, representing known external excitations to the system.
+    \item \textbf{\(\mathbf{B}\)}: The \textbf{control input matrix}, which maps the control inputs to their effect on the state vector.
+    \item \textbf{\(\vb{w}_{k-1}\)}: The \textbf{process noise} vector, which models the uncertainty in the system dynamics. It is formally modeled as a zero-mean, white, Gaussian stochastic process with a known covariance matrix \(\mathbf{Q}\). The covariance is defined as \(E[\vb{w}_k \vb{w}_j^T] = \mathbf{Q}\delta_{kj}\), where \(\delta_{kj}\) is the Kronecker delta. \(\mathbf{Q}\) quantifies the magnitude of unmodeled disturbances or random accelerations acting upon the system.
+\end{itemize}
+
+\section{The Measurement Model}
+The measurement model describes the relationship between the internal state vector \(\vb{x}\) and the observable measurement vector \(\vb{z}\). For a linear system, this is given by the observation equation:
+
+\begin{equation}
+    \vb{z}_k = \mathbf{H}\vb{x}_k + \vb{v}_k
+    \label{eq:measurement_equation}
+\end{equation}
+
+The components are:
+\begin{itemize}
+    \item \textbf{\(\vb{z}_k\)}: The \textbf{measurement vector} at time \(k\), provided by the system's sensors.
+    \item \textbf{\(\mathbf{H}\)}: The \textbf{observation matrix}, which maps the state space into the measurement space.
+    \item \textbf{\(\vb{v}_k\)}: The \textbf{measurement noise} vector, representing sensor inaccuracies and random measurement errors. It is also modeled as a zero-mean, white, Gaussian process with covariance \(\mathbf{R}\), defined as \(E[\vb{v}_k \vb{v}_j^T] = \mathbf{R}\delta_{kj}\). The matrix \(\mathbf{R}\) is typically derived from sensor specifications.
+\end{itemize}
+A fundamental assumption of the Kalman filter is that the process noise \(\vb{w}_k\) and measurement noise \(\vb{v}_k\) are uncorrelated, i.e., \(E[\vb{w}_k \vb{v}_j^T] = \mathbf{0}\) for all \(k, j\).
+
+\section{Example: First-Order System for Estimating a Scalar Constant}
+Consider the problem of estimating a constant DC voltage from a noisy voltmeter. This represents one of the simplest dynamic systems.
+\begin{itemize}
+    \item \textbf{State (\(x\))}: The true, time-invariant voltage. The state vector is a scalar, \(\vb{x} = [x]\).
+    \item \textbf{Process Model}: The underlying physical assumption is that the true voltage is constant. Therefore, its value at time \(k\) is identical to its value at \(k-1\), subject to minor, unmodeled physical fluctuations (e.g., thermal drift).
+    \[ x_k = 1 \cdot x_{k-1} + w_{k-1} \]
+    This directly yields the scalar state-space parameters: \(A = 1\). As there is no external control, \(B=0\). The process noise \(w\) with variance \(Q\) accounts for any potential drift from perfect constancy.
+    
+    \item \textbf{Measurement Model}: The voltmeter measures the state directly, but its reading is corrupted by sensor noise.
+    \[ z_k = 1 \cdot x_k + v_k \]
+    This gives the measurement parameter \(H = 1\). The measurement noise \(v\) has variance \(R\), which corresponds to the precision of the voltmeter.
+\end{itemize}
+This first-order scalar system provides the basis for the initial Kalman filter implementation.
+
+
+\chapter{The Discrete-Time Kalman Filter Algorithm}
+
+The Kalman filter is a recursive estimator that computes the conditional mean and covariance of the state vector, conditioned on all available measurements. It maintains an estimate of the state, \(\hat{\vb{x}}\), and its error covariance, \(\mathbf{P} = E[(\vb{x}-\hat{\vb{x}})(\vb{x}-\hat{\vb{x}})^T]\). The algorithm iterates through two distinct phases for each measurement received.
+
+\section{Time Update (Prediction)}
+The time update phase projects the state and error covariance from the previous time step, \(k-1\), to the current time step, \(k\). This yields the \textit{a priori} estimates, denoted by the subscript \(k|k-1\), which signifies an estimate at time \(k\) conditioned on measurements up to time \(k-1\).
+
+\begin{enumerate}
+    \item \textbf{State Prediction}: The a posteriori state estimate from the previous step, \(\hat{\vb{x}}_{k-1|k-1}\), is propagated through the deterministic system model.
+    \begin{equation}
+        \hat{\vb{x}}_{k|k-1} = \mathbf{A}\hat{\vb{x}}_{k-1|k-1} 
+    \end{equation}
+    
+    \item \textbf{Error Covariance Prediction}: The error covariance is propagated through the model dynamics, and the uncertainty from the process noise is incorporated additively.
+    \begin{equation}
+        \mathbf{P}_{k|k-1} = \mathbf{A}\mathbf{P}_{k-1|k-1}\mathbf{A}^T + \mathbf{Q}
+    \end{equation}
+\end{enumerate}
+
+\section{Measurement Update (Correction)}
+The measurement update phase incorporates the new measurement \(\vb{z}_k\) to correct the a priori estimates. This yields the optimal \textit{a posteriori} estimates, denoted by the subscript \(k|k\), which are conditioned on all available measurements up to and including time \(k\).
+
+\begin{enumerate}
+    \item \textbf{Kalman Gain Computation}: The Kalman gain, \(\mathbf{K}_k\), is the optimal weighting factor that minimizes the trace of the a posteriori error covariance matrix. It balances the relative certainty of the predicted state and the new measurement.
+    \begin{equation}
+        \mathbf{K}_k = \mathbf{P}_{k|k-1} \mathbf{H}^T (\mathbf{H}\mathbf{P}_{k|k-1} \mathbf{H}^T + \mathbf{R})^{-1}
+    \end{equation}
+    
+    \item \textbf{State Estimate Update}: The a posteriori state estimate is formed by correcting the a priori estimate with the measurement residual (or innovation), \(\vb{y}_k = (\vb{z}_k - \mathbf{H}\hat{\vb{x}}_{k|k-1})\), weighted by the Kalman gain.
+    \begin{equation}
+        \hat{\vb{x}}_{k|k} = \hat{\vb{x}}_{k|k-1} + \mathbf{K}_k \vb{y}_k
+    \end{equation}
+    
+    \item \textbf{Error Covariance Update}: The error covariance is updated to reflect the reduction in uncertainty afforded by the measurement.
+    \begin{equation}
+        \mathbf{P}_{k|k} = (\mathbf{I} - \mathbf{K}_k \mathbf{H})\mathbf{P}_{k|k-1}
+    \end{equation}
+\end{enumerate}
+This predict-update cycle constitutes a single iteration of the filter. It is repeated for each subsequent measurement, enabling recursive and computationally efficient state estimation.
+
+\chapter{Lab Exercise: 1D Kalman Filter in \MATLAB}
+
+\section{Problem Statement}
+The objective is to estimate the true, constant voltage of a power supply. We have a voltmeter that provides noisy measurements. We will implement a 1D Kalman filter to process these measurements and produce an optimal estimate of the voltage and the uncertainty of that estimate.
+
+\section{Implementation in \MATLAB}
+We will now translate the algorithm steps from the previous chapter into \MATLAB code. We will simulate the scenario by first defining a "true" voltage, then generating noisy measurements around it, and finally feeding these measurements into our filter.
+
+\begin{lstlisting}[style=matlabstyle, caption={Implementing a 1D Kalman Filter to Estimate a Constant Value}]
+% --- 1. System Definition and Simulation Setup ---
+clear; clc; close all;
+
+n_samples = 100;    % Number of time steps (measurements)
+true_value = 5.0;   % The true, constant value we want to estimate 
+                    % (e.g., 5.0 Volts)
+
+% --- 2. Define State-Space Model (for our 1D constant value case) ---
+A = 1; % State transition matrix
+H = 1; % Observation matrix
+B = 0; % No control input
+
+% --- 3. Define Noise Covariances ---
+% Process Noise: How much we expect the "true value" to drift.
+% A small Q means we are confident the value is constant.
+Q = 1e-5; % Process noise variance (e.g., voltage drifts slightly)
+
+% Measurement Noise: How noisy our sensor is.
+% This should be related to the sensor's actual specification.
+R = 0.1; % Measurement noise variance (e.g., 0.1 V^2)
+
+% --- 4. Generate Synthetic Data (Simulating the real world) ---
+w = sqrt(Q) * randn(1, n_samples); % Process noise samples
+v = sqrt(R) * randn(1, n_samples); % Measurement noise samples
+
+x_true = zeros(1, n_samples);
+x_true(1) = true_value;
+for k = 2:n_samples
+    % The "true" value evolves with a little process noise
+    x_true(k) = A * x_true(k-1) + w(k-1); 
+end
+% The noisy measurements we get from our sensor
+z = H * x_true + v;
+
+% --- 5. Kalman Filter Initialization ---
+x_hat = zeros(1, n_samples); % State estimate
+P = zeros(1, n_samples);     % Error covariance estimate
+
+% Initial Guess: What we think the state is at the beginning.
+x_hat(1) = 3.0; % Let's start with a bad guess
+% Initial Uncertainty: How sure we are about our initial guess.
+P(1) = 1.0;     % Start with a relatively high uncertainty
+
+% --- 6. Main Kalman Filter Loop ---
+for k = 2:n_samples
+    % -- Predict Step --
+    % Project the state ahead
+    x_hat_minus = A * x_hat(k-1);
+    % Project the error covariance ahead
+    P_minus = A * P(k-1) * A' + Q;
+    
+    % -- Update Step --
+    % Compute the Kalman Gain
+    K = P_minus * H' / (H * P_minus * H' + R);
+    % Update estimate with measurement z(k)
+    x_hat(k) = x_hat_minus + K * (z(k) - H * x_hat_minus);
+    % Update the error covariance
+    P(k) = (1 - K * H) * P_minus;
+end
+
+% --- 7. Plotting the Results ---
+figure('Name', '1D Kalman Filter Performance');
+time_steps = 1:n_samples;
+
+% Plot State Estimate vs. True Value
+subplot(2,1,1);
+plot(time_steps, z, 'b.', 'DisplayName', 'Noisy Measurements');
+hold on;
+plot(time_steps, x_true, 'k-', 'LineWidth', 2, 'DisplayName', 'True Value');
+plot(time_steps, x_hat, 'r-', 'LineWidth', 2, 'DisplayName', 'Kalman Filter Estimate');
+title('Kalman Filter Estimate vs. True Value');
+xlabel('Time Step');
+ylabel('Value (e.g., Volts)');
+legend;
+grid on;
+
+% Plot Error Covariance (Uncertainty)
+subplot(2,1,2);
+plot(time_steps, P, 'm-', 'LineWidth', 2);
+title('Estimate Uncertainty (Error Covariance P)');
+xlabel('Time Step');
+ylabel('Variance');
+grid on;
+
+sgtitle('1D Kalman Filter for Estimating a Constant');
+\end{lstlisting}
+
+\begin{exercise}{Basic Implementation and Analysis}
+\begin{enumerate}
+    \item Run the provided \MATLAB script.
+    \item Observe the top plot. Does the Kalman filter estimate (red line) converge to the true value (black line)? How does it compare to the raw noisy measurements (blue dots)?
+    \item Observe the bottom plot. How does the estimate uncertainty (error covariance \(P\)) change over time? Explain why this behavior makes sense.
+    \item At approximately what time step does the filter become "confident" in its estimate (i.e., when does \(P\) stabilize at a low value)?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Effect of Initial Conditions}
+The filter's initial conditions (\texttt{x\_hat(1)} and \texttt{P(1)}) represent our prior belief about the system before any measurements are processed. Let's investigate their impact.
+\begin{enumerate}
+    \item Modify the script to use a very poor initial state estimate, for example, \texttt{x\_hat(1) = 0.0;}. Keep the initial uncertainty the same (\texttt{P(1) = 1.0;}). Rerun the simulation. Does the filter still converge to the true value? How is the initial transient phase affected?
+    \item Now, reset the initial state estimate to a good guess (\texttt{x\_hat(1) = 4.9;}) but set the initial uncertainty to be very high, e.g., \texttt{P(1) = 100.0;}. Rerun the simulation. What do you observe about the convergence speed?
+    \item Finally, use the same good guess (\texttt{x\_hat(1) = 4.9;}) but tell the filter you are very certain about it by setting a very low initial uncertainty, e.g., \texttt{P(1) = 0.001;}. Rerun the simulation. How does the filter behave now? Why might this be dangerous if your initial guess is actually wrong?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Tuning the Noise Parameters (Q and R)}
+The noise covariance parameters \(Q\) and \(R\) are critical tuning knobs that determine the filter's behavior. They encode our trust in our model versus our trust in our measurements.
+\begin{enumerate}
+    \item \textbf{High Trust in Measurements}: Reset the code to its original state. Now, significantly decrease the measurement noise variance to \texttt{R = 0.001}. This tells the filter that the sensor is very accurate. Rerun the simulation. How does the Kalman filter estimate (the red line) behave relative to the noisy measurements (blue dots)? Does it follow them more closely?
+    
+    \item \textbf{Low Trust in Measurements}: Now, do the opposite. Increase the measurement noise variance to \texttt{R = 5.0}. This tells the filter that the sensor is very unreliable. Rerun the simulation. Describe the behavior of the state estimate. Is it smoother or more responsive to the measurements?
+    
+    \item \textbf{High Trust in Model}: Reset \texttt{R} to its original value (\texttt{0.1}). Now, decrease the process noise variance to be extremely small, \texttt{Q = 1e-9}. This tells the filter that the true value is almost perfectly constant and will not change. Rerun the simulation. How does this affect the filter's long-term behavior and its final uncertainty \(P\)?
+    
+    \item \textbf{Low Trust in Model}: Finally, increase the process noise to \texttt{Q = 0.1}. This tells the filter that the true value itself might be changing or "wandering" significantly over time. Rerun the simulation. How does this prevent the filter's uncertainty \(P\) from converging to a very small value? Why is this useful for tracking a value that is not perfectly constant?
+\end{enumerate}
+\end{exercise}
+
+
+\chapter{Modeling Kinematic Systems in 2D}
+
+To track an object moving in a 2D plane (e.g., as seen on a radar screen), we must extend our 1D models. The state vector will now include components for each dimension of motion.
+
+\section{The 2D Constant Velocity (CV) Model}
+The CV model assumes the object moves with a constant velocity vector between time steps, subject to small, unmodeled accelerations.
+
+\paragraph{State Vector}
+The state must describe the position and velocity in both x and y directions. We stack these components into a single vector.
+\[ \vb{x} = \begin{bmatrix} p_x &  v_x &  p_y &  v_y \end{bmatrix}^T \]
+Note that the x and y dynamics are independent in this model.
+
+\paragraph{Process Model}
+The kinematics for each dimension are identical to the 1D case. For a time step \(\Delta t\):
+\begin{align*}
+    p_{x,k} &= p_{x,k-1} + v_{x,k-1} \Delta t \\
+    v_{x,k} &= v_{x,k-1} \\
+    p_{y,k} &= p_{y,k-1} + v_{y,k-1} \Delta t \\
+    v_{y,k} &= v_{y,k-1}
+\end{align*}
+We can write this as a single matrix equation \(\vb{x}_k = \mathbf{A}_{cv}\vb{x}_{k-1}\). The state transition matrix \(\mathbf{A}_{cv}\) is a block diagonal matrix composed of two 1D models:
+\[ \mathbf{A}_{cv} = \begin{bmatrix}
+1 & \Delta t & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & \Delta t \\
+0 & 0 & 0 & 1
+\end{bmatrix} \]
+
+\paragraph{Measurement Model}
+Let's assume we have a radar that provides noisy measurements of the object's x and y positions.
+\[ \vb{z}_k = \begin{bmatrix} z_x & z_y \end{bmatrix}_k^T \]
+The observation matrix \(\mathbf{H}_{cv}\) maps the 4D state vector to the 2D measurement vector:
+\[ \vb{z}_k = \begin{bmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} p_x \\ v_x \\ p_y \\ v_y \end{bmatrix}_k + \vb{v}_k \quad \implies \quad \mathbf{H}_{cv} = \begin{bmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \]
+
+
+\section{The 2D Coordinated Turn (CT) Model}
+The CV model will fail to track an object that is intentionally maneuvering. If the object's turn rate is known (or can be assumed), we can use a Constant Turn (CT) model. This model assumes the object moves at a constant speed and a constant, known turn rate \(\omega\).
+
+\paragraph{State Vector}
+The state vector is the same as the CV model; it contains only position and velocity. The turn rate \(\omega\) is a parameter of the model, not a state variable.
+\[ \vb{x} = \begin{bmatrix} p_x & v_x & p_y & v_y   \end{bmatrix} \]
+
+\paragraph{Process Model}
+Assuming the turn rate \(\omega\) is constant and known, the state propagation equations are:
+\begin{align*}
+    p_{x,k} &= p_{x,k-1} + \frac{v_{x,k-1}}{\omega_{k-1}}\sin(\omega_{k-1}\Delta t) - \frac{v_{y,k-1}}{\omega_{k-1}}(1 - \cos(\omega_{k-1}\Delta t)) \\
+    v_{x,k} &= v_{x,k-1}\cos(\omega_{k-1}\Delta t) - v_{y,k-1}\sin(\omega_{k-1}\Delta t) \\
+    p_{y,k} &= p_{y,k-1} + \frac{v_{x,k-1}}{\omega_{k-1}}(1 - \cos(\omega_{k-1}\Delta t)) + \frac{v_{y,k-1}}{\omega_{k-1}}\sin(\omega_{k-1}\Delta t) \\
+    v_{y,k} &= v_{x,k-1}\sin(\omega_{k-1}\Delta t) + v_{y,k-1}\cos(\omega_{k-1}\Delta t)
+\end{align*}
+
+The kinematic equations are linear and can be expressed with a state transition matrix \(\mathbf{A}_{ct}\).
+
+\[ \vb{x}_k = \mathbf{A}_{ct}(\omega)\vb{x}_{k-1} \]
+The state transition matrix is a function of the known turn rate \(\omega\):
+\[ \mathbf{A}_{ct}(\omega) = \begin{bmatrix}
+1 & \frac{\sin(\omega\Delta t)}{\omega} & 0 & -\frac{1-\cos(\omega\Delta t)}{\omega} \\
+0 & \cos(\omega\Delta t) & 0 & -\sin(\omega\Delta t) \\
+0 & \frac{1-\cos(\omega\Delta t)}{\omega} & 1 & \frac{\sin(\omega\Delta t)}{\omega} \\
+0 & \sin(\omega\Delta t) & 0 & \cos(\omega\Delta t)
+\end{bmatrix} \]
+
+\paragraph{Measurement Model}
+The observation matrix \(\mathbf{H}_{ct}\) is identical to the CV model, as it maps the 4D state to a 2D position measurement.
+\[ \mathbf{H}_{ct} = \begin{bmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \]
+
+\section{Designing the Covariance Matrices Q and R}
+
+\paragraph{Measurement Noise Covariance (R)}
+The \(\mathbf{R}\) matrix describes the sensor's noise characteristics. For independent x and y errors with variances \(\sigma_x^2\) and \(\sigma_y^2\), \(\mathbf{R}\) is diagonal:
+\[ \mathbf{R} = \begin{bmatrix} \sigma_x^2 & 0 \\ 0 & \sigma_y^2 \end{bmatrix} \]
+
+\paragraph{Process Noise Covariance (Q)}
+The \(\mathbf{Q}\) matrix represents the uncertainty in our dynamic model. For the CV and CT models, this uncertainty is typically assumed to arise from small, unmodeled accelerations that cause the object to deviate from its assumed path. A standard model for this is discretized continuous-time white noise.
+
+For both the 2D CV and 2D CT models, a common \(\mathbf{Q}\) matrix based on unmodeled acceleration variance \(\sigma_a^2\) can be used:
+\[ \mathbf{Q} = \begin{bmatrix}
+\frac{1}{4}\Delta t^4 & \frac{1}{2}\Delta t^3 & 0 & 0 \\
+\frac{1}{2}\Delta t^3 & \Delta t^2 & 0 & 0 \\
+0 & 0 & \frac{1}{4}\Delta t^4 & \frac{1}{2}\Delta t^3 \\
+0 & 0 & \frac{1}{2}\Delta t^3 & \Delta t^2
+\end{bmatrix} \sigma_a^2 \]
+Here, \(\sigma_a^2\) is our tuning knob. For the CT model, this noise accounts for deviations from the perfect circular path (e.g., changes in speed or turn rate).
+
+\chapter{Lab Exercise: Tracking a Maneuvering Aircraft}
+
+\section{Problem Statement}
+A civilian aircraft performs a standard-rate turn (\(3^\circ/\text{s}\)) as part of its flight path. A ground-based radar provides noisy position measurements at 1 Hz (\(\Delta t = 1.0\text{ s}\)). Your task is to implement and compare a CV filter and a CT filter to determine which model performs better and to understand the design trade-offs.
+
+\section{Generating the "True" Trajectory and Measurements}
+To ensure everyone works with the same data, use the following \MATLAB script to generate the aircraft's true path and the noisy radar measurements.
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating the Maneuvering Aircraft Trajectory}]
+clear; clc; close all;
+
+% --- Simulation Parameters ---
+dt = 1.0; % Time step (s)
+n_samples = 150; % Total simulation time
+time = 0:dt:(n_samples-1)*dt;
+
+% --- Trajectory Definition ---
+v_mag = 250; % Aircraft speed (m/s)
+turn_rate = deg2rad(3); % 3 deg/s standard rate turn
+turn_start = 50;
+turn_end = turn_start + (pi/2) / turn_rate; % Time to complete a 90-degree turn
+
+x_true = zeros(6, n_samples); % State: [px, vx, ax, py, vy, ay]
+x_true(:,1) = [0; v_mag; 0; 5000; 0; 0]; % Initial state
+
+% --- Propagate True Trajectory ---
+for k = 2:n_samples
+    t = time(k);
+    if t > turn_start && t <= turn_end
+        % Coordinated turn logic
+        heading = (t - turn_start) * turn_rate;
+        x_true(2,k) = v_mag * cos(heading);
+        x_true(5,k) = v_mag * sin(heading);
+    else
+        % Constant velocity logic
+        x_true(2,k) = x_true(2,k-1);
+        x_true(5,k) = x_true(5,k-1);
+    end
+    
+    % Use previous velocity to update position (Euler integration)
+    x_true(1,k) = x_true(1,k-1) + x_true(2,k-1) * dt;
+    x_true(4,k) = x_true(4,k-1) + x_true(5,k-1) * dt;
+    
+    % Calculate acceleration from change in velocity
+    x_true(3,k) = (x_true(2,k) - x_true(2,k-1)) / dt;
+    x_true(6,k) = (x_true(5,k) - x_true(5,k-1)) / dt;
+end
+
+% --- Generate Noisy Measurements ---
+R_val = 150^2; % Measurement noise variance (std dev = 150m)
+R_matrix = [R_val 0; 0 R_val];
+H_matrix = [1 0 0 0 0 0; 0 0 0 1 0 0];
+v = mvnrnd([0 0], R_matrix, n_samples)'; % Generate noise samples
+z = H_matrix * x_true + v; % Create noisy measurements
+
+% --- Plot the Scenario ---
+figure;
+plot(x_true(1,:), x_true(4,:), 'k-', 'LineWidth', 2, 'DisplayName', 'True Trajectory');
+hold on;
+scatter(z(1,:), z(2,:), 10, 'r.', 'DisplayName', 'Radar Measurements');
+grid on; axis equal;
+xlabel('Position X (m)'); ylabel('Position Y (m)');
+title('Aircraft Trajectory and Radar Measurements');
+legend;
+\end{lstlisting}
+
+\section{Laboratory Implementation Exercises}
+
+\begin{exercise}{Implementation of the Constant Velocity (CV) Filter}
+    The objective is to implement a Kalman filter predicated on a Constant Velocity (CV) motion model. The filter shall be designed to estimate the state of the simulated aircraft using the provided measurement data.
+    \begin{enumerate}
+        \item \textbf{Model Formulation}:
+            \begin{itemize}
+                \item The state vector is 4-dimensional. Define the state transition matrix \texttt{A\_cv} (4x4) and the observation matrix \texttt{H\_cv} (2x4).
+                \item Define the measurement noise covariance matrix \texttt{R\_cv} (2x2) from the provided sensor specifications.
+                \item Define the process noise covariance matrix \texttt{Q\_cv} (4x4), using a tuning parameter of \(\sigma_a = 5.0\) m/s\(^2\). This parameter quantifies the expected magnitude of unmodeled accelerations.
+            \end{itemize}
+        
+        \item \textbf{Filter Initialization}:
+            \begin{itemize}
+                \item Pre-allocate memory for the state estimate history, \texttt{x\_hat\_cv}.
+                \item Initialize the state estimate \texttt{x\_hat\_cv(:,1)} using the first measurement for position components and zero for velocity components.
+                \item Initialize the error covariance matrix \texttt{P\_cv} with large diagonal entries to reflect the low confidence in the initial state estimate.
+            \end{itemize}
+        
+        \item \textbf{Recursive Estimation Loop}:
+            \begin{itemize}
+                \item Construct a loop to iterate through the measurement sequence from \(k=2\) to \(N\).
+                \item Within the loop, implement the predict and update steps of the Kalman filter algorithm.
+                \item Store the a posteriori state estimate and error covariance at each time step.
+            \end{itemize}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Implementation of the Constant Turn (CT) Filter}
+    Implement a Kalman filter based on a Constant Turn (CT) motion model. This formulation assumes the turn rate, \(\omega\), is a known, time-invariant parameter.
+    \begin{enumerate}
+        \item \textbf{Model Formulation}:
+            \begin{itemize}
+                \item The state vector is 4-dimensional. Define the state transition matrix \texttt{A\_ct} (4x4), which is a function of the known turn rate \(\omega = 3^\circ/\text{s}\). The observation matrix \texttt{H\_ct} is identical to that of the CV model.
+                \item The measurement noise covariance \texttt{R\_ct} is also identical.
+                \item Define the process noise covariance \texttt{Q\_ct} (4x4). A smaller tuning parameter, e.g., \(\sigma_a = 2.0\) m/s\(^2\), may be justified, as the CT dynamics explicitly model the centripetal acceleration.
+            \end{itemize}
+            
+        \item \textbf{Filter Initialization}:
+            \begin{itemize}
+                \item Pre-allocate memory for the state estimate history, \texttt{x\_hat\_ct}.
+                \item Initialize the filter's state estimate and error covariance identically to the CV filter implementation.
+            \end{itemize}
+            
+        \item \textbf{Recursive Estimation Loop}:
+            \begin{itemize}
+                 \item Construct a second estimation loop to process the measurement sequence using the CT model's state-space representation.
+            \end{itemize}
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Filter Implementation with A Priori Model Scheduling}
+    It is evident that neither the CV nor the CT model is globally optimal for the entire trajectory due to model mismatch during specific phases of motion. A theoretically optimal filter would employ the correct motion model at each time step. In this simulation, such a filter can be constructed by leveraging a priori knowledge of the true trajectory schedule. The objective is to implement this idealized, switched-model filter.
+
+    \begin{enumerate}
+        \item \textbf{Implementation of a Switched-Model Filter}:
+            \begin{itemize}
+                \item Construct a new recursive estimation loop. Initialize a single 4D state estimate \(\hat{\vb{x}}\) and 4x4 covariance \(\mathbf{P}\).
+                \item The model selection criterion will not be data-driven, but will instead be a deterministic function of time based on the known maneuver schedule from the simulation setup.
+                \item Implement a conditional statement within the loop that evaluates the current simulation time, \(t_k\).
+                \item If \(t_k\) falls within the pre-defined maneuver interval, the predict step must utilize the Constant Turn matrices (\texttt{A\_ct}, \texttt{Q\_ct}).
+                \item For all other time steps, the predict step must utilize the Constant Velocity matrices (\texttt{A\_cv}, \texttt{Q\_cv}).
+                \item Since the state vector dimensionality is identical for both models, the state estimate and covariance matrix can be passed between models without requiring a transformation.
+            \end{itemize}
+
+        \item \textbf{Analysis and Conceptual Discussion}:
+            \begin{itemize}
+                \item Evaluate the performance of the hybrid filter by comparing its root-mean-square position error against the errors from the single-model filters. Quantify the improvement and discuss whether the resulting performance aligns with theoretical expectations.
+                \item The implemented model-switching logic relies on clairvoyant knowledge of the target's future behavior. Discuss the fundamental impracticality of this approach in operational tracking systems where such a priori information is unavailable.
+                \item Given the impracticality of a priori scheduling, formulate an alternative strategy for triggering model transitions. The proposed mechanism must be adaptive, relying solely on information available to the filter at runtime. Hypothesize how the filter's innovation sequence, \(\vb{y}_k = \vb{z}_k - \mathbf{H}\vb{\hat{x}}_{k|k-1}\), could serve as the basis for such a data-driven criterion.
+            \end{itemize}
+    \end{enumerate}
+\end{exercise}
+
+\chapter{Consolidated Laboratory Exercises}
+\begin{exercise}{Performance Evaluation of the Constant Velocity Filter}
+    \begin{enumerate}
+        \item Superimpose the estimated trajectory from the CV filter onto the plot of the true trajectory and measurements. Qualitatively assess the filter's tracking performance, identifying segments where the estimate is accurate and where it deviates significantly.
+        \item Quantify the filter's performance by computing the Euclidean position error at each time step and plotting this error as a function of time.
+        \item Provide a theoretical rationale for the pronounced increase in estimation error observed between t=50s and t=80s. This analysis should reference the fundamental assumptions inherent to the CV model. Identify the technical term for this discrepancy between the model's assumption and the target's actual dynamics.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Performance Evaluation of the Constant Turn Filter}
+    \begin{enumerate}
+        \item Overlay the CT filter's estimated trajectory on the same plot. Perform a qualitative comparison of the CT and CV filter tracks, focusing on their respective behaviors during the turning maneuver.
+        \item Generate the corresponding position error plot for the CT filter. Conduct a comparative analysis against the CV filter's error profile, particularly noting the peak error during the turn.
+        \item The CT filter is configured with a constant turn rate of \(3^\circ/\text{s}\). Identify the phases of the true trajectory where this assumption is invalid. Evaluate the CT filter's performance in these non-maneuvering regions relative to the CV filter.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Investigation of Model Mismatch}
+    \begin{enumerate}
+        \item This exercise investigates the filter's sensitivity to incorrect model parameterization. The true maneuver is a standard-rate turn.
+        \item Re-execute the CT filter simulation, but introduce a model mismatch by setting the assumed turn rate in the \(\mathbf{A}_{ct}\) matrix to a suboptimal value, for example, \(\omega = 1.5^\circ/\text{s}\).
+        \item Generate plots of the resulting trajectory and position error. Characterize the degradation in filter performance during the maneuver due to this parametric mismatch. Does the estimate diverge, or does it exhibit a systematic bias?
+        \item Based on these findings, discuss the conditions under which a CV filter tuned with a high process noise covariance (\(\mathbf{Q}\)) might be considered more robust than a CT filter with an inaccurately specified turn rate \(\omega\).
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Sensitivity Analysis of the Process Noise Covariance (\(\mathbf{Q}\))}
+    \begin{enumerate}
+        \item Conduct a sensitivity analysis on the CV filter by performing two additional simulation runs: one with a significantly reduced process noise variance (\(\sigma_a = 0.1\)) and one with a significantly increased process noise variance (\(\sigma_a = 50.0\)).
+        \item Superimpose the estimated trajectories from all three CV filter configurations (low, nominal, and high Q) on a single plot for comparison.
+        \item Characterize the response of the low-Q filter. Explain why its state estimate exhibits substantial lag during the turn, with reference to the filter's high confidence in its own (incorrect) model.
+        \item Characterize the response of the high-Q filter. While it tracks the maneuver more closely, identify and explain the detrimental effects on the estimate's quality, particularly the increased noise susceptibility during the rectilinear segments.
+        \item Synthesize a concluding statement that articulates the fundamental role of the \(\mathbf{Q}\) matrix in establishing the trade-off between model fidelity and responsiveness to new measurements.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Analysis of Filter-Reported Uncertainty (\(\mathbf{P}\) Matrix)}
+    \begin{enumerate}
+        \item For both the nominal CV and CT filters, plot the filter-reported uncertainty for the x-position as a function of time. This is calculated as the square root of the first diagonal element of the error covariance matrix, \(\mathbf{P}_k\).
+        \item Both uncertainty plots should converge to a steady-state value under constant conditions. Compare these values.
+        \item Focus the analysis on the maneuver interval (t=50s to t=80s). During this period, the CV filter's true error increases substantially, yet its reported uncertainty from \(\mathbf{P}\) fails to reflect this. This inconsistency is a form of \textit{filter divergence}. Provide a rationale for why the CV filter becomes statistically optimistic (i.e., overconfident) during a maneuver for which it is not designed.
+        \item Assess the CT filter's reported uncertainty during the same interval. Does its superior model fidelity lead to a more consistent relationship between its a posteriori error covariance and its actual estimation error?
+    \end{enumerate}
+\end{exercise}
 
 \chapter{Conclusion and Next Steps}
 
+In this lab, you have moved beyond simple signal filtering and into the realm of state estimation. You learned how to describe a system using the state-space framework and implemented the fundamental predict-update algorithm of the Kalman filter.
 
-% \newpage
-% \bibliographystyle{ieeetr}
-% \bibliography{references}
+Through the hands-on exercise of estimating a constant value, you have seen how the Kalman filter optimally blends a model-based prediction with noisy measurements to produce an estimate that is better than either source of information alone. You have also gained practical insight into how the filter's performance is critically dependent on its tuning parameters---the initial conditions and the process and measurement noise covariances (\(Q\) and \(R\)).
+
+The concepts learned here form the foundation for tracking and navigation systems used throughout aerospace and robotics. The same principles, extended to multi-dimensional and non-linear systems (via the Extended Kalman Filter and Unscented Kalman Filter), are used to estimate the position, velocity, and orientation of aircraft, spacecraft, and autonomous vehicles.
 
 \end{document}
