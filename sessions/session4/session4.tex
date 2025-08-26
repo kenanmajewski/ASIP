@@ -255,20 +255,35 @@ filtered_signal_ma = filter(b_ma, a_ma, noisy_signal);
 
 % --- Plotting ---
 figure;
-subplot(3,1,1);
+subplot(4,1,1);
 plot(t, clean_signal, 'k-', 'LineWidth',1);
 title('Original Clean Signal');
 xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+ylim([-2 2]);
 
-subplot(3,1,2);
+subplot(4,1,2);
 plot(t, noisy_signal, 'b-');
 title(['Noisy Signal (Noise Std Dev: ', num2str(noise_std), ')']);
 xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+ylim([-2 2]);
 
-subplot(3,1,3);
+subplot(4,1,3);
 plot(t, filtered_signal_ma, 'r-', 'LineWidth',1.5);
 title(['Filtered Signal (Moving Average, K=', num2str(K), ')']);
 xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+ylim([-2 2]);
+
+subplot(4,1,4);
+hold on;
+plot(t, clean_signal, 'k-', 'LineWidth',1);
+plot(t, noisy_signal, 'b-');
+plot(t, filtered_signal_ma, 'r-', 'LineWidth',1.5);
+hold off;
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+legend('Original', 'Noisy', 'Filtered');
+title('Comparison of Original, Noisy, and Filtered Signals');
+legend('show');
+ylim([-2 2]);
 
 sgtitle('Moving Average Filtering Example');
 \end{lstlisting}
@@ -299,7 +314,7 @@ When you plotted the filtered signal, you may have noticed two effects:
 \section{Compensating for Delay: Zero-Phase Filtering}
 In many offline applications, we can correct for this delay. \MATLAB's \bluecode{filtfilt()} function performs zero-phase filtering. It applies the filter to the signal once in the forward direction, and then again to the reversed sequence. This process cancels out the phase distortion and results in a filtered signal with zero delay, perfectly aligned with the original.
 
-\begin{lstlisting}[style=matlabstyle, caption={Comparing `filter` and `filtfilt`}]
+\begin{lstlisting}[style=matlabstyle, caption={Comparing \bluecode{filter()} and \bluecode(filtfilt())}]
 % --- Use the same signals and filter from the previous example ---
 % noisy_signal, b_ma, a_ma should be available
 
@@ -379,16 +394,35 @@ filtered_signal_iir = filter(b_iir, a_iir, noisy_signal);
 
 % --- Plotting (Compare with Noisy Signal) ---
 figure;
-subplot(2,1,1);
+subplot(4,1,1);
+plot(t, clean_signal, 'k-', 'LineWidth',1);
+title('Original Clean Signal');
+xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+ylim([-2 2]);
+
+subplot(4,1,2);
 plot(t, noisy_signal, 'b-');
 title(['Noisy Signal (Noise Std Dev: ', ...
     num2str(noise_std), ')']); % Assuming noise_std is defined
 xlabel('Time (s)'); ylabel('Amplitude'); grid on;
 
-subplot(2,1,2);
+subplot(4,1,3);
 plot(t, filtered_signal_iir, 'g-', 'LineWidth',1.5);
 title(['Filtered Signal (First-Order IIR, \alpha=', num2str(alpha), ')']);
+xlabel('Time (s)'); ylabel('Amplitude'); grid on; 
+ylim([-2 2]);
+
+subplot(4,1,4);
+hold on;
+plot(t, clean_signal, 'k-', 'LineWidth',1);
+plot(t, noisy_signal, 'b-');
+plot(t, filtered_signal_iir, 'g-', 'LineWidth',1.5);
+hold off;
 xlabel('Time (s)'); ylabel('Amplitude'); grid on;
+legend('Original', 'Noisy', 'Filtered');
+title('Comparison of Original, Noisy, and Filtered Signals');
+legend('show');
+ylim([-2 2]);
 
 sgtitle('First-Order Recursive IIR Filtering Example');
 \end{lstlisting}
@@ -516,14 +550,13 @@ MATLAB's \bluecode{freqz()} function is the standard tool for computing and plot
 % Assume coefficients b_ma, a_ma (Moving Average) and b_iir, a_iir (IIR)
 % are available from previous sections, along with the sampling frequency fs.
 
-figure('Name', 'Frequency Response Analysis');
-subplot(2,1,1);
+figure;
 freqz(b_ma, a_ma, 1024, fs);
-title('Frequency Response of Moving Average FIR Filter (K=15)');
+title(['Frequency Response of Moving Average FIR Filter (K=', num2str(K), ')']);
 
-subplot(2,1,2);
+figure;
 freqz(b_iir, a_iir, 1024, fs);
-title('Frequency Response of First-Order IIR Filter (\alpha=0.95)');
+title(['Frequency Response of First-Order IIR Filter (\alpha=', num2str(alpha), ')']);
 \end{lstlisting}
 
 \subsection*{Interpretation of the Frequency Response Plots}
