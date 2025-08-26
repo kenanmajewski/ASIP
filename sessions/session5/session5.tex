@@ -197,19 +197,19 @@ The objective is to estimate the true, constant voltage of a power supply. We ha
 We will now translate the algorithm steps from the previous chapter into \MATLAB code. We will simulate the scenario by first defining a "true" voltage, then generating noisy measurements around it, and finally feeding these measurements into our filter.
 
 \begin{lstlisting}[style=matlabstyle, caption={Implementing a 1D Kalman Filter to Estimate a Constant Value}]
-% --- 1. System Definition and Simulation Setup ---
+% --- System Definition and Simulation Setup ---
 clear; clc; close all;
 
 n_samples = 100;    % Number of time steps (measurements)
 true_value = 5.0;   % The true, constant value we want to estimate 
                     % (e.g., 5.0 Volts)
 
-% --- 2. Define State-Space Model (for our 1D constant value case) ---
+% --- Define State-Space Model (for our 1D constant value case) ---
 A = 1; % State transition matrix
 H = 1; % Observation matrix
 B = 0; % No control input
 
-% --- 3. Define Noise Covariances ---
+% --- Define Noise Covariances ---
 % Process Noise: How much we expect the "true value" to drift.
 % A small Q means we are confident the value is constant.
 Q = 1e-5; % Process noise variance (e.g., voltage drifts slightly)
@@ -218,7 +218,7 @@ Q = 1e-5; % Process noise variance (e.g., voltage drifts slightly)
 % This should be related to the sensor's actual specification.
 R = 0.1; % Measurement noise variance (e.g., 0.1 V^2)
 
-% --- 4. Generate Synthetic Data (Simulating the real world) ---
+% --- Generate Synthetic Data (Simulating the real world) ---
 w = sqrt(Q) * randn(1, n_samples); % Process noise samples
 v = sqrt(R) * randn(1, n_samples); % Measurement noise samples
 
@@ -231,7 +231,7 @@ end
 % The noisy measurements we get from our sensor
 z = H * x_true + v;
 
-% --- 5. Kalman Filter Initialization ---
+% --- Kalman Filter Initialization ---
 x_hat = zeros(1, n_samples); % State estimate
 P = zeros(1, n_samples);     % Error covariance estimate
 
@@ -240,7 +240,7 @@ x_hat(1) = 3.0; % Let's start with a bad guess
 % Initial Uncertainty: How sure we are about our initial guess.
 P(1) = 1.0;     % Start with a relatively high uncertainty
 
-% --- 6. Main Kalman Filter Loop ---
+% --- Main Kalman Filter Loop ---
 for k = 2:n_samples
     % -- Predict Step --
     % Project the state ahead
@@ -257,7 +257,7 @@ for k = 2:n_samples
     P(k) = (1 - K * H) * P_minus;
 end
 
-% --- 7. Plotting the Results ---
+% --- Plotting the Results ---
 figure('Name', '1D Kalman Filter Performance');
 time_steps = 1:n_samples;
 
@@ -431,46 +431,60 @@ turn_rate = deg2rad(3); % 3 deg/s standard rate turn
 turn_start = 50;
 turn_end = turn_start + (pi/2) / turn_rate; % Time to complete a 90-degree turn
 
-x_true = zeros(6, n_samples); % State: [px, vx, ax, py, vy, ay]
-x_true(:,1) = [0; v_mag; 0; 5000; 0; 0]; % Initial state
+% --- State Vector Definition (4D: CV and CT compatible) ---
+% State is now: [px, vx, py, vy]'
+x_true = zeros(4, n_samples); 
+x_true(:,1) = [0; v_mag; 5000; 0]; % Initial state: [px_0, vx_0, py_0, vy_0]
 
 % --- Propagate True Trajectory ---
 for k = 2:n_samples
     t = time(k);
+    
+    % Determine current velocity based on maneuver
     if t > turn_start && t <= turn_end
-        % Coordinated turn logic
+        % Coordinated Turn logic: velocity vector rotates
         heading = (t - turn_start) * turn_rate;
-        x_true(2,k) = v_mag * cos(heading);
-        x_true(5,k) = v_mag * sin(heading);
+        x_true(2,k) = v_mag * cos(heading); % vx
+        x_true(4,k) = v_mag * sin(heading); % vy
     else
-        % Constant velocity logic
-        x_true(2,k) = x_true(2,k-1);
-        x_true(5,k) = x_true(5,k-1);
+        % Constant Velocity logic: velocity is unchanged from previous step
+        x_true(2,k) = x_true(2,k-1); % vx
+        x_true(4,k) = x_true(4,k-1); % vy
     end
     
-    % Use previous velocity to update position (Euler integration)
+    % Update position using previous velocity
+    % px_k = px_k-1 + vx_k-1 * dt
     x_true(1,k) = x_true(1,k-1) + x_true(2,k-1) * dt;
-    x_true(4,k) = x_true(4,k-1) + x_true(5,k-1) * dt;
-    
-    % Calculate acceleration from change in velocity
-    x_true(3,k) = (x_true(2,k) - x_true(2,k-1)) / dt;
-    x_true(6,k) = (x_true(5,k) - x_true(5,k-1)) / dt;
+    % py_k = py_k-1 + vy_k-1 * dt
+    x_true(3,k) = x_true(3,k-1) + x_true(4,k-1) * dt;
 end
 
 % --- Generate Noisy Measurements ---
 R_val = 150^2; % Measurement noise variance (std dev = 150m)
-R_matrix = [R_val 0; 0 R_val];
-H_matrix = [1 0 0 0 0 0; 0 0 0 1 0 0];
-v = mvnrnd([0 0], R_matrix, n_samples)'; % Generate noise samples
-z = H_matrix * x_true + v; % Create noisy measurements
+
+% Observation matrix for the 4D state. Maps [px,vx,py,vy]' to [px,py]'
+H_matrix = [1 0 0 0; 
+            0 0 1 0];
+
+% Generate noise samples without the Statistics Toolbox
+noise_std_dev = sqrt(R_val);
+noise_x = noise_std_dev * randn(1, n_samples);
+noise_y = noise_std_dev * randn(1, n_samples);
+v = [noise_x; noise_y]; % 2xN noise vector
+
+% Create noisy measurements z = H*x_true + v
+z = H_matrix * x_true + v; 
 
 % --- Plot the Scenario ---
 figure;
-plot(x_true(1,:), x_true(4,:), 'k-', 'LineWidth', 2, 'DisplayName', 'True Trajectory');
+% Plot true position (px is row 1, py is now row 3)
+plot(x_true(1,:), x_true(3,:), 'k-', ...
+    'LineWidth', 2, 'DisplayName', 'True Trajectory');
 hold on;
 scatter(z(1,:), z(2,:), 10, 'r.', 'DisplayName', 'Radar Measurements');
 grid on; axis equal;
-xlabel('Position X (m)'); ylabel('Position Y (m)');
+xlabel('Position X (m)'); 
+ylabel('Position Y (m)');
 title('Aircraft Trajectory and Radar Measurements');
 legend;
 \end{lstlisting}
