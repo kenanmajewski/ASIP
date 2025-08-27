@@ -552,11 +552,13 @@ MATLAB's \bluecode{freqz()} function is the standard tool for computing and plot
 
 figure;
 freqz(b_ma, a_ma, 1024, fs);
-title(['Frequency Response of Moving Average FIR Filter (K=', num2str(K), ')']);
+title(['Frequency Response of Moving Average FIR Filter (K=',...
+    num2str(K), ')']);
 
 figure;
 freqz(b_iir, a_iir, 1024, fs);
-title(['Frequency Response of First-Order IIR Filter (\alpha=', num2str(alpha), ')']);
+title(['Frequency Response of First-Order IIR Filter (\alpha=', ...
+    num2str(alpha), ')']);
 \end{lstlisting}
 
 \subsection*{Interpretation of the Frequency Response Plots}

@@ -60,7 +60,7 @@ By the end of this lab session, you will be able to:
     \item Compute the Fast Fourier Transform (FFT) of a discrete-time signal and correctly process its output to generate a meaningful single-sided amplitude spectrum.
     \item Explain the phenomenon of spectral leakage and apply \textbf{windowing functions} (e.g., Hamming, Kaiser) to mitigate its effects.
     \item Understand and apply \textbf{zero-padding} to improve the visual resolution of a spectrum for more accurate peak frequency estimation.
-    \item Use MATLAB's \bluecode{periodogram} function as a robust tool for spectral estimation.
+    \item Use \MATLAB's \bluecode{periodogram} function as a robust tool for spectral estimation.
     \item Automatically identify dominant frequency components in a spectrum using the \bluecode{findpeaks} function.
     \item Select appropriate spectral analysis techniques based on signal characteristics, including \textbf{Welch's method} for noisy signals and an awareness of parametric methods for short signals.
     \item Understand the limitations of stationary analysis and the concept of the Short-Time Fourier Transform (STFT).
@@ -70,13 +70,13 @@ By the end of this lab session, you will be able to:
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item Successful completion of Labs 1, and 2, covering MATLAB fundamentals, and signal generation.
-    \item Access to MATLAB with the Signal Processing Toolbox (for functions like \bluecode{spectrogram}, \bluecode{hamming}, etc.).
+    \item Successful completion of Labs 1, and 2, covering \MATLAB fundamentals, and signal generation.
+    \item Access to \MATLAB with the Signal Processing Toolbox (for functions like \bluecode{spectrogram}, \bluecode{hamming}, etc.).
 \end{itemize}
 % Wavelet toolbox for cwt
 \textbf{Recommended Supplementary Online Learning}
 \begin{itemize}
-    \item It is strongly recommended to engage with the \textit{"Spectral Analysis Techniques"} and \textit{"Time-Frequency Analysis"} modules from the \textit{Core Signal Processing Techniques in MATLAB} learning path provided by MathWorks.
+    \item It is strongly recommended to engage with the \textit{"Spectral Analysis Techniques"} and \textit{"Time-Frequency Analysis"} modules from the \textit{Core Signal Processing Techniques in \MATLAB} learning path provided by MathWorks.
 \end{itemize}
 
 \tableofcontents
@@ -87,11 +87,11 @@ In the preceding laboratory sessions, we have focused on representing and manipu
 
 This lab introduces \textbf{frequency domain analysis}, a powerful paradigm that allows us to view a signal not as a sequence of amplitudes over time, but as a composite of sinusoids of different frequencies and amplitudes. The primary tool for transitioning from the time domain to the frequency domain is the \textbf{Fourier Transform}. For discrete-time signals, this is implemented computationally using the highly efficient \textbf{Fast Fourier Transform (FFT)} algorithm.
 
-We will begin by learning how to use the FFT in MATLAB to compute the spectrum of a signal, which reveals its stationary frequency components. However, many real-world signals are \textbf{non-stationary}, meaning their frequency content changes over time. A classic example in avionics is a Doppler radar signal from an accelerating target, where the frequency shift changes continuously. For such signals, the standard FFT provides an average frequency content but loses all temporal information.
+We will begin by learning how to use the FFT in \MATLAB to compute the spectrum of a signal, which reveals its stationary frequency components. However, many real-world signals are \textbf{non-stationary}, meaning their frequency content changes over time. A classic example in avionics is a Doppler radar signal from an accelerating target, where the frequency shift changes continuously. For such signals, the standard FFT provides an average frequency content but loses all temporal information.
 
 To address this limitation, we will then explore \textbf{time-frequency analysis}, specifically using the \textbf{spectrogram}. The spectrogram provides a richer, three-dimensional view of a signal, showing how its spectral content evolves over time. This technique is indispensable for analyzing transient events, frequency-modulated signals, and other complex non-stationary phenomena.
 
-% We will quickly see that using the FFT effectively is more nuanced than a single function call. Real-world data is finite, which introduces artifacts that can distort the spectrum. We will learn to manage these using techniques like \textbf{windowing} and \textbf{zero-padding}, and we will use robust MATLAB functions like \bluecode{periodogram} that simplify this process.
+% We will quickly see that using the FFT effectively is more nuanced than a single function call. Real-world data is finite, which introduces artifacts that can distort the spectrum. We will learn to manage these using techniques like \textbf{windowing} and \textbf{zero-padding}, and we will use robust \MATLAB functions like \bluecode{periodogram} that simplify this process.
 
 % Furthermore, many real-world signals are \textbf{non-stationary}, meaning their frequency content changes over time. An engine accelerating, a Doppler radar tracking a maneuvering target, or a "chirp" signal are all examples. For these signals, the standard FFT provides an average frequency content but loses all temporal information. To address this limitation, we will explore \textbf{time-frequency analysis}, using the \textbf{spectrogram} to visualize how a signal's spectral content evolves over time, and introducing \textbf{wavelet analysis} as a powerful alternative for signals with sharp, transient events.
 
@@ -103,7 +103,7 @@ The Fast Fourier Transform (FFT) is an algorithm that computes the Discrete Four
 \section{From the Time Domain to the Frequency Domain}
 A signal that appears complex in the time domain, such as the sum of several sinusoids and noise, can be decomposed into its constituent parts in the frequency domain. Plotting the magnitude of the FFT output versus frequency results in a \textbf{spectrum}. For a signal composed of several sine waves, its spectrum will exhibit distinct peaks at the frequencies of those sine waves. This makes the FFT an excellent tool for identifying periodicities within a signal.
 
-\section{Using the \bluecode{fft} Function in MATLAB}
+\section{Using the \bluecode{fft} Function in \MATLAB}
 The core function for this analysis is \bluecode{fft(X)}, where \bluecode{X} is the input time-domain signal vector. While the function call is simple, correctly interpreting its output requires several processing steps.
 
 \begin{lstlisting}[style=matlabstyle, caption={Basic FFT Computation}]
@@ -348,8 +348,8 @@ A critical concept in STFT is the trade-off imposed by the choice of window leng
 \end{itemize}
 Choosing an appropriate window length depends on the specific characteristics of the signal being analyzed.
 
-\section{The \bluecode{spectrogram} Function in MATLAB}
-MATLAB's Signal Processing Toolbox provides the \bluecode{spectrogram} function to compute and display the STFT. Its syntax can be:
+\section{The \bluecode{spectrogram} Function in \MATLAB}
+\MATLAB's Signal Processing Toolbox provides the \bluecode{spectrogram} function to compute and display the STFT. Its syntax can be:
 \bluecode{spectrogram(x, window, noverlap, nfft, fs)}
 \begin{itemize}
     \item \bluecode{x}: The input signal.

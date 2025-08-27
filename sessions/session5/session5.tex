@@ -76,7 +76,7 @@ Upon successful completion of this laboratory session, the student will be able 
 \textbf{Recommended Supplementary Online Learning}
 \begin{itemize}
     \item Explore the MathWorks video series \textit{"Understanding Kalman Filters"} for an excellent intuitive and visual explanation of the concepts.
-    \item Review the \MATLAB documentation for state estimation and the \texttt{kalman} function for more advanced applications.
+    \item Review the \MATLAB documentation for state estimation and the \bluecode{kalman} function for more advanced applications.
 \end{itemize}
 
 
@@ -266,7 +266,8 @@ subplot(2,1,1);
 plot(time_steps, z, 'b.', 'DisplayName', 'Noisy Measurements');
 hold on;
 plot(time_steps, x_true, 'k-', 'LineWidth', 2, 'DisplayName', 'True Value');
-plot(time_steps, x_hat, 'r-', 'LineWidth', 2, 'DisplayName', 'Kalman Filter Estimate');
+plot(time_steps, x_hat, 'r-', ...
+    'LineWidth', 2, 'DisplayName', 'Kalman Filter Estimate');
 title('Kalman Filter Estimate vs. True Value');
 xlabel('Time Step');
 ylabel('Value (e.g., Volts)');
@@ -294,24 +295,24 @@ sgtitle('1D Kalman Filter for Estimating a Constant');
 \end{exercise}
 
 \begin{exercise}{Effect of Initial Conditions}
-The filter's initial conditions (\texttt{x\_hat(1)} and \texttt{P(1)}) represent our prior belief about the system before any measurements are processed. Let's investigate their impact.
+The filter's initial conditions (\bluecode{x\_hat(1)} and \bluecode{P(1)}) represent our prior belief about the system before any measurements are processed. Let's investigate their impact.
 \begin{enumerate}
-    \item Modify the script to use a very poor initial state estimate, for example, \texttt{x\_hat(1) = 0.0;}. Keep the initial uncertainty the same (\texttt{P(1) = 1.0;}). Rerun the simulation. Does the filter still converge to the true value? How is the initial transient phase affected?
-    \item Now, reset the initial state estimate to a good guess (\texttt{x\_hat(1) = 4.9;}) but set the initial uncertainty to be very high, e.g., \texttt{P(1) = 100.0;}. Rerun the simulation. What do you observe about the convergence speed?
-    \item Finally, use the same good guess (\texttt{x\_hat(1) = 4.9;}) but tell the filter you are very certain about it by setting a very low initial uncertainty, e.g., \texttt{P(1) = 0.001;}. Rerun the simulation. How does the filter behave now? Why might this be dangerous if your initial guess is actually wrong?
+    \item Modify the script to use a very poor initial state estimate, for example, \bluecode{x\_hat(1) = 0.0;}. Keep the initial uncertainty the same (\bluecode{P(1) = 1.0;}). Rerun the simulation. Does the filter still converge to the true value? How is the initial transient phase affected?
+    \item Now, reset the initial state estimate to a good guess (\bluecode{x\_hat(1) = 4.9;}) but set the initial uncertainty to be very high, e.g., \bluecode{P(1) = 100.0;}. Rerun the simulation. What do you observe about the convergence speed?
+    \item Finally, use the same good guess (\bluecode{x\_hat(1) = 4.9;}) but tell the filter you are very certain about it by setting a very low initial uncertainty, e.g., \bluecode{P(1) = 0.001;}. Rerun the simulation. How does the filter behave now? Why might this be dangerous if your initial guess is actually wrong?
 \end{enumerate}
 \end{exercise}
 
 \begin{exercise}{Tuning the Noise Parameters (Q and R)}
 The noise covariance parameters \(Q\) and \(R\) are critical tuning knobs that determine the filter's behavior. They encode our trust in our model versus our trust in our measurements.
 \begin{enumerate}
-    \item \textbf{High Trust in Measurements}: Reset the code to its original state. Now, significantly decrease the measurement noise variance to \texttt{R = 0.001}. This tells the filter that the sensor is very accurate. Rerun the simulation. How does the Kalman filter estimate (the red line) behave relative to the noisy measurements (blue dots)? Does it follow them more closely?
+    \item \textbf{High Trust in Measurements}: Reset the code to its original state. Now, significantly decrease the measurement noise variance to \bluecode{R = 0.001}. This tells the filter that the sensor is very accurate. Rerun the simulation. How does the Kalman filter estimate (the red line) behave relative to the noisy measurements (blue dots)? Does it follow them more closely?
     
-    \item \textbf{Low Trust in Measurements}: Now, do the opposite. Increase the measurement noise variance to \texttt{R = 5.0}. This tells the filter that the sensor is very unreliable. Rerun the simulation. Describe the behavior of the state estimate. Is it smoother or more responsive to the measurements?
+    \item \textbf{Low Trust in Measurements}: Now, do the opposite. Increase the measurement noise variance to \bluecode{R = 5.0}. This tells the filter that the sensor is very unreliable. Rerun the simulation. Describe the behavior of the state estimate. Is it smoother or more responsive to the measurements?
     
-    \item \textbf{High Trust in Model}: Reset \texttt{R} to its original value (\texttt{0.1}). Now, decrease the process noise variance to be extremely small, \texttt{Q = 1e-9}. This tells the filter that the true value is almost perfectly constant and will not change. Rerun the simulation. How does this affect the filter's long-term behavior and its final uncertainty \(P\)?
+    \item \textbf{High Trust in Model}: Reset \bluecode{R} to its original value (\bluecode{0.1}). Now, decrease the process noise variance to be extremely small, \bluecode{Q = 1e-9}. This tells the filter that the true value is almost perfectly constant and will not change. Rerun the simulation. How does this affect the filter's long-term behavior and its final uncertainty \(P\)?
     
-    \item \textbf{Low Trust in Model}: Finally, increase the process noise to \texttt{Q = 0.1}. This tells the filter that the true value itself might be changing or "wandering" significantly over time. Rerun the simulation. How does this prevent the filter's uncertainty \(P\) from converging to a very small value? Why is this useful for tracking a value that is not perfectly constant?
+    \item \textbf{Low Trust in Model}: Finally, increase the process noise to \bluecode{Q = 0.1}. This tells the filter that the true value itself might be changing or "wandering" significantly over time. Rerun the simulation. How does this prevent the filter's uncertainty \(P\) from converging to a very small value? Why is this useful for tracking a value that is not perfectly constant?
 \end{enumerate}
 \end{exercise}
 
@@ -496,16 +497,16 @@ legend;
     \begin{enumerate}
         \item \textbf{Model Formulation}:
             \begin{itemize}
-                \item The state vector is 4-dimensional. Define the state transition matrix \texttt{A\_cv} (4x4) and the observation matrix \texttt{H\_cv} (2x4).
-                \item Define the measurement noise covariance matrix \texttt{R\_cv} (2x2) from the provided sensor specifications.
-                \item Define the process noise covariance matrix \texttt{Q\_cv} (4x4), using a tuning parameter of \(\sigma_a = 5.0\) m/s\(^2\). This parameter quantifies the expected magnitude of unmodeled accelerations.
+                \item The state vector is 4-dimensional. Define the state transition matrix \bluecode{A\_cv} (4x4) and the observation matrix \bluecode{H\_cv} (2x4).
+                \item Define the measurement noise covariance matrix \bluecode{R\_cv} (2x2) from the provided sensor specifications.
+                \item Define the process noise covariance matrix \bluecode{Q\_cv} (4x4), using a tuning parameter of \(\sigma_a = 5.0\) m/s\(^2\). This parameter quantifies the expected magnitude of unmodeled accelerations.
             \end{itemize}
         
         \item \textbf{Filter Initialization}:
             \begin{itemize}
-                \item Pre-allocate memory for the state estimate history, \texttt{x\_hat\_cv}.
-                \item Initialize the state estimate \texttt{x\_hat\_cv(:,1)} using the first measurement for position components and zero for velocity components.
-                \item Initialize the error covariance matrix \texttt{P\_cv} with large diagonal entries to reflect the low confidence in the initial state estimate.
+                \item Pre-allocate memory for the state estimate history, \bluecode{x\_hat\_cv}.
+                \item Initialize the state estimate \bluecode{x\_hat\_cv(:,1)} using the first measurement for position components and zero for velocity components.
+                \item Initialize the error covariance matrix \bluecode{P\_cv} with large diagonal entries to reflect the low confidence in the initial state estimate.
             \end{itemize}
         
         \item \textbf{Recursive Estimation Loop}:
@@ -522,14 +523,14 @@ legend;
     \begin{enumerate}
         \item \textbf{Model Formulation}:
             \begin{itemize}
-                \item The state vector is 4-dimensional. Define the state transition matrix \texttt{A\_ct} (4x4), which is a function of the known turn rate \(\omega = 3^\circ/\text{s}\). The observation matrix \texttt{H\_ct} is identical to that of the CV model.
-                \item The measurement noise covariance \texttt{R\_ct} is also identical.
-                \item Define the process noise covariance \texttt{Q\_ct} (4x4). A smaller tuning parameter, e.g., \(\sigma_a = 2.0\) m/s\(^2\), may be justified, as the CT dynamics explicitly model the centripetal acceleration.
+                \item The state vector is 4-dimensional. Define the state transition matrix \bluecode{A\_ct} (4x4), which is a function of the known turn rate \(\omega = 3^\circ/\text{s}\). The observation matrix \bluecode{H\_ct} is identical to that of the CV model.
+                \item The measurement noise covariance \bluecode{R\_ct} is also identical.
+                \item Define the process noise covariance \bluecode{Q\_ct} (4x4). A smaller tuning parameter, e.g., \(\sigma_a = 2.0\) m/s\(^2\), may be justified, as the CT dynamics explicitly model the centripetal acceleration.
             \end{itemize}
             
         \item \textbf{Filter Initialization}:
             \begin{itemize}
-                \item Pre-allocate memory for the state estimate history, \texttt{x\_hat\_ct}.
+                \item Pre-allocate memory for the state estimate history, \bluecode{x\_hat\_ct}.
                 \item Initialize the filter's state estimate and error covariance identically to the CV filter implementation.
             \end{itemize}
             
@@ -549,8 +550,8 @@ legend;
                 \item Construct a new recursive estimation loop. Initialize a single 4D state estimate \(\hat{\vb{x}}\) and 4x4 covariance \(\mathbf{P}\).
                 \item The model selection criterion will not be data-driven, but will instead be a deterministic function of time based on the known maneuver schedule from the simulation setup.
                 \item Implement a conditional statement within the loop that evaluates the current simulation time, \(t_k\).
-                \item If \(t_k\) falls within the pre-defined maneuver interval, the predict step must utilize the Constant Turn matrices (\texttt{A\_ct}, \texttt{Q\_ct}).
-                \item For all other time steps, the predict step must utilize the Constant Velocity matrices (\texttt{A\_cv}, \texttt{Q\_cv}).
+                \item If \(t_k\) falls within the pre-defined maneuver interval, the predict step must utilize the Constant Turn matrices (\bluecode{A\_ct}, \bluecode{Q\_ct}).
+                \item For all other time steps, the predict step must utilize the Constant Velocity matrices (\bluecode{A\_cv}, \bluecode{Q\_cv}).
                 \item Since the state vector dimensionality is identical for both models, the state estimate and covariance matrix can be passed between models without requiring a transformation.
             \end{itemize}
 
