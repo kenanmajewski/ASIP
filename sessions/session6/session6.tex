@@ -22,7 +22,7 @@
 
 
 \labtitle{Aeronautical Systems Integration Project}
-\labnumber{Lab 6: Kalman Filtering for Dynamic Systems}
+\labnumber{Lab 6: The Extended Kalman Filter for Non-Linear Systems}
 \labauthor{M.Sc. Eng. Kenan Majewski}
 \labdate{Warsaw, 2025}
 \lablogo{../../fig/logos/logomeilX.png}
@@ -44,43 +44,309 @@ title style={font=\small}
     urlcolor=blue,
 }
 
-
 \begin{document}
+
 
 \frenchspacing
 
 \pagestyle{uheadings}
 
 \maketitle
-
 \textbf{Objective}
-
-By the end of this lab session, you will be able to:
+Upon successful completion of this laboratory session, the student will be able to:
 \begin{itemize}
-    \item X
+    \item Articulate the mathematical and practical reasons why the linear Kalman filter is insufficient for systems governed by non-linear dynamics or measurement relationships.
+    \item Explain the fundamental principle of the Extended Kalman Filter (EKF) as a first-order linearization method for non-linear state estimation.
+    \item Derive, from first principles, the Jacobian matrices required to linearize non-linear process and measurement models.
+    \item Implement the discrete-time EKF algorithm from its fundamental equations in a computational environment such as \MATLAB.
+    \item Apply the implemented EKF to a practical non-linear estimation problem using the Lorenz attractor as a case study in chaotic dynamics.
+    \item Analyze the performance of the EKF and understand the critical role of tuning the process noise covariance matrix (\(\mathbf{Q}\)) in preventing filter divergence.
+    \item (Optional) Conceptually grasp the principles of the Unscented Kalman Filter (UKF) as a derivative-free alternative to the EKF.
 \end{itemize}
 
 \textbf{Prerequisites}
 \begin{itemize}
-    \item X
-\end{itemize}
-
-\textbf{Recommended Supplementary Online Learning}
-\begin{itemize}
-    \item X
+    \item A strong understanding of the linear Kalman filter algorithm from Lab 5 is essential. Students should be comfortable with the predict-update cycle and be able to explain the roles of the state, covariance, process noise (\(\mathbf{Q}\)), and measurement noise (\(\mathbf{R}\)) matrices.
+    \item  A working knowledge of multivariable calculus is required, particularly the ability to compute the Jacobian matrix of a vector-valued function. This is a central skill for the EKF.
+    \item  Proficiency with matrix-based programming in \MATLAB is necessary. This includes creating functions, manipulating matrices and vectors, and plotting results to visualize data.
 \end{itemize}
 
 \tableofcontents
 
-\chapter{Introduction}
+\chapter{The Inescapable Problem of Non-Linearity}
 
+The linear Kalman filter, as explored in the previous session, is an elegant, optimal solution to a problem that rarely exists in its pure form. Most dynamic systems are inherently non-linear. This non-linearity arises from two primary sources:
+
+\begin{enumerate}
+    \item \textbf{System Dynamics (Process Model)}: The laws of physics governing motion are often non-linear. An aircraft's equations of motion involve trigonometric functions of attitude angles. The trajectory of a satellite in a central gravitational field is a conic section, not a straight line. Even simplified atmospheric models, like those describing chaotic weather patterns, are governed by non-linear differential equations. A linear model can only approximate such behavior, often poorly.
+
+    \item \textbf{Sensor Physics (Measurement Model)}: With few exceptions, sensors do not measure state variables directly. A radar, a cornerstone of aerospace tracking, measures slant range, azimuth, and elevation—spherical coordinates. An electro-optical sensor provides bearing angles. These measurements are related to the system's Cartesian state (\(p_x, p_y, p_z\)) through non-linear trigonometric transformations.
+\end{enumerate}
+
+Applying the standard Kalman filter to a non-linear system violates the filter's core assumptions. The propagation of a Gaussian (normal) probability distribution through a non-linear function does not, in general, result in a Gaussian distribution. Consequently, the mean and covariance can no longer be propagated through simple linear equations. The result is a sub-optimal, and frequently divergent, filter.
+
+\chapter{The Extended Kalman Filter (EKF)}
+
+The EKF is the traditional and most widespread solution to the non-linear estimation problem. Its core concept is not to solve the non-linear problem directly, but to approximate it as a series of linear problems. At each time step, the EKF linearizes the non-linear model around the current best state estimate using a first-order Taylor series expansion.
+
+The non-linear system is described by a general set of equations:
+
+\begin{align}
+    \mathbf{x}_{k} &= f(\mathbf{x}_{k-1}) + \mathbf{w}_k, \quad \mathbf{w}_k \sim \mathcal{N}(\mathbf{0}, \mathbf{Q_k}), \\
+    \mathbf{z}_{k}   &= h(\mathbf{x}_k) + \mathbf{v}_k, \quad \mathbf{v}_k \sim \mathcal{N}(\mathbf{0}, \mathbf{R_k}),
+\end{align}
+
+where \(f\) is the non-linear process function and \(h\) is the non-linear measurement function.
+
+The EKF replaces the constant matrices \(\mathbf{A}\) and \(\mathbf{H}\) from the linear filter with time-varying \textbf{Jacobian matrices}. These matrices represent the local, linear behavior of the functions \(f\) and \(h\) at the point of the current state estimate.
+
+
+\begin{equation}
+    \mathbf{F}_{k} = \frac{\partial f}{\partial \mathbf{x}}\Big|_{\hat{\mathbf{x}}_{k-1|k-1}}, \quad \mathbf{H}_k = \frac{\partial h}{\partial \mathbf{x}}\Big|_{\hat{\mathbf{x}}_{k|k-1}}.
+ \end{equation}
+
+
+\section{The EKF Algorithm}
+The algorithm structure mirrors the linear KF, but substitutes the non-linear functions and Jacobians in the appropriate steps.
+
+\begin{itemize}
+    \item \textbf{Time Update (Prediction)}:
+    \begin{enumerate}
+        \item \textbf{State Prediction}: Propagate the state estimate through the true non-linear dynamics model.
+        \begin{equation}
+            \hat{\mathbf{x}}_{k|k-1} = f(\hat{\mathbf{x}}_{k-1|k-1})
+        \end{equation}
+        \item \textbf{Error Covariance Prediction}: Propagate the error covariance through the \textit{linearized} dynamics model.
+        \begin{equation}
+            \mathbf{P}_{k|k-1} = \mathbf{F}_k \mathbf{P}_{k-1|k-1} \mathbf{F}_k^T + \mathbf{Q}
+        \end{equation}
+    \end{enumerate}
+
+    \item \textbf{Measurement Update (Correction)}:
+    \begin{enumerate}
+        \item \textbf{Kalman Gain Computation}: The Kalman gain calculation now uses the linearized measurement matrix \(\mathbf{H}_k\).
+        \begin{equation}
+            \mathbf{K}_k = \mathbf{P}_{k|k-1} \mathbf{H}_k^T (\mathbf{H}_k \mathbf{P}_{k|k-1} \mathbf{H}_k^T + \mathbf{R})^{-1}
+        \end{equation}
+        \item \textbf{State Estimate Update}: The innovation is calculated using the true non-linear measurement function.
+        \begin{equation}
+            \hat{\mathbf{x}}_{k|k} = \hat{\mathbf{x}}_{k|k-1} + \mathbf{K}_k (\mathbf{z}_k - h(\hat{\mathbf{x}}_{k|k-1}))
+        \end{equation}
+        \item \textbf{Error Covariance Update}:
+        \begin{equation}
+            \mathbf{P}_{k|k} = (\mathbf{I} - \mathbf{K}_k \mathbf{H}_k)\mathbf{P}_{k|k-1}
+        \end{equation}
+    \end{enumerate}
+\end{itemize}
+The fundamental flaw of the EKF lies in this hybrid approach: it propagates the mean of the state distribution through the true non-linear function but propagates the covariance through a first-order linear approximation. If the system is highly non-linear, or the uncertainty (\(\mathbf{P}\)) is large, this approximation can be poor, leading to inconsistent estimates and filter divergence.
+
+\chapter{Case Study: The Lorenz Attractor}
+To explore the EKF, we will depart from simple kinematics and use a more challenging and illustrative non-linear system: the Lorenz attractor. This is a system of three coupled, non-linear ordinary differential equations famous for its chaotic "butterfly" shape. It serves as an excellent proxy for complex, unpredictable dynamics one might encounter in fluid dynamics or atmospheric modeling.
+
+\section{Process Model}
+The state vector is \(\mathbf{x} = \begin{bmatrix} x & y & z \end{bmatrix}^T\). The continuous-time dynamics are given by:
+\begin{align}
+    \dot{x} &= \sigma(y - x) \\
+    \dot{y} &= x(\rho - z) - y \\
+    \dot{z} &= xy - \beta z
+\end{align}
+with standard parameters \(\sigma=10\), \(\rho=28\), \(\beta=8/3\). For our EKF, we need a discrete-time process function \(\mathbf{x}_k = f(\mathbf{x}_{k-1})\). A first-order approximation can be obtained using the forward Euler method with a time step \(\Delta t\):
+\begin{equation}
+    \mathbf{x}_{k} = f(\mathbf{x}_{k-1}) = \mathbf{x}_{k-1} + \begin{bmatrix}
+         \sigma(y_{k-1} - x_{k-1}) \\
+         x_{k-1}(\rho - z_{k-1}) - y_{k-1} \\
+         x_{k-1}y_{k-1} - \beta z_{k-1}
+    \end{bmatrix} \Delta t
+\end{equation}
+The process noise \(\mathbf{w}\) models the uncertainty introduced by this discretization, as well as any unmodeled physics. The process Jacobian \(\mathbf{F}_k\) is the partial derivative of \(f\) with respect to \(\mathbf{x}\), evaluated at \(\hat{\mathbf{x}}_{k-1|k-1}\).
+
+\section{Measurement Model}
+Consider a sensor located at the origin \((0,0,0)\) that measures the direct distance (range) to the point in space and its elevation angle with respect to the xy-plane.
+\begin{itemize}
+    \item \textbf{Range (\(r\))}: \(\sqrt{x^2 + y^2 + z^2}\)
+    \item \textbf{Elevation (\(\epsilon\))}: \(\operatorname{atan2}(z, \sqrt{x^2+y^2})\)
+\end{itemize}
+This gives us our non-linear measurement function \(h(\mathbf{x})\):
+\begin{equation}
+    h(\mathbf{x}_k) = \begin{bmatrix}
+        \sqrt{x_k^2 + y_k^2 + z_k^2} \\
+        \operatorname{atan2}(z_k, \sqrt{x_k^2+y_k^2})
+    \end{bmatrix}
+\end{equation}
+The measurement Jacobian \(\mathbf{H}_k\) is the partial derivative of \(h\) with respect to \(\mathbf{x}\), evaluated at the predicted state \(\hat{\mathbf{x}}_{k|k-1}\).
+
+\chapter{EKF for a Chaotic System}
+
+\begin{exercise}{Task 1: Theoretical Derivation (Pre-Laboratory Work)}
+Before writing any code, it is imperative to perform the necessary calculus on paper. This step ensures a full understanding of the linearized models used by the filter.
+\begin{enumerate}
+    \item \textbf{Process Jacobian \(\mathbf{F}_k\)}: Derive the Jacobian matrix \(\mathbf{F}_k = \frac{\partial f}{\partial \mathbf{x}}\) for the discrete-time Lorenz process model.
+    \item \textbf{Measurement Jacobian \(\mathbf{H}_k\)}: Derive the Jacobian matrix \(\mathbf{H}_k = \frac{\partial h}{\partial \mathbf{x}}\) for the range and elevation measurement model. 
+\end{enumerate}
+\end{exercise}
+
+We can genertate the true system trajectory and the corresponding noisy measurements using the provided script. This script utilizes a high-fidelity ODE solver for the true path to minimize discretization error in the ground truth, then generates sensor measurements from this path.
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating Lorenz Attractor Data}]
+% --- Simulation Setup ---
+clear; clc; close all;
+dt = 0.01; % Time step for the filter
+t_span = [0, 50];
+x0 = [1; 1; 25]; % Initial true state
+
+% --- Lorenz System Parameters ---
+sigma = 10; rho = 28; beta = 8/3;
+lorenz_ode = @(t,x) [sigma*(x(2)-x(1)); ...
+                    x(1)*(rho-x(3))-x(2); ...
+                    x(1)*x(2)-beta*x(3)];
+
+% --- Generate True Trajectory (High Fidelity) ---
+[t_true, x_true_cont] = ode45(lorenz_ode, t_span, x0);
+
+% --- Sample at our Filter's Rate ---
+time = t_span(1):dt:t_span(2);
+x_true = interp1(t_true, x_true_cont, time)';
+n_samples = length(time);
+
+% --- Generate Noisy Measurements ---
+h_func = @(x) [sqrt(x(1,:).^2 + x(2,:).^2 + x(3,:).^2);
+               atan2(x(3,:), sqrt(x(1,:).^2 + x(2,:).^2))];
+z_true = h_func(x_true);
+
+% --- Measurement Noise Covariance ---
+R = diag([1.0^2, 0.05^2]); % std_range = 1.0, std_elev = 0.05 rad
+v = mvnrnd([0;0], R, n_samples)';
+z_meas = z_true + v; % Noisy measurements
+\end{lstlisting}
+
+\begin{exercise}{Task 2: System Simulation and EKF Implementation}
+    Implement the complete EKF algorithm.
+    \begin{itemize}
+        \item Create two \MATLAB functions: one that computes the process Jacobian \(\mathbf{F}_k\) given a state vector, and one that computes the measurement Jacobian \(\mathbf{H}_k\) given a state vector. These functions will be the direct implementation of your derivations from Task 1.
+        \item Construct the main EKF recursive loop. The filter must initialize the state and covariance, then iterate from \(k=2\) to \(N\), calling your process model and Jacobian functions at each time step.
+        \item Initialize the filter with an estimate \(\hat{\mathbf{x}}_0\) that is slightly perturbed from the true initial state (e.g., \(\hat{\mathbf{x}}_0 = x0 + [1; -1; 2]\)). Initialize the error covariance \(\mathbf{P}_0\) to a diagonal matrix with reasonably large values (e.g., \(\mathbf{P}_0 = \text{diag}([10, 10, 10])\)) to reflect this initial uncertainty.
+    \end{itemize}
+\end{exercise}
+
+\begin{exercise}{Task 3: Filter Tuning and Performance Analysis}
+\begin{enumerate}
+    \item  The process noise matrix \(\mathbf{Q}\) is the primary tuning parameter. It must account for the uncertainty in the Euler-discretized process model. Start with a small diagonal matrix, e.g., \(\mathbf{Q} = \text{diag}([0.1, 0.1, 0.1]) \cdot \Delta t\). Systematically tune the diagonal values of \(\mathbf{Q}\) to minimize the Root Mean Square Error (RMSE) of the state estimates.
+    \item  Generate plots to visualize the filter's performance.
+    \begin{itemize}
+        \item Create a 3D plot showing the true trajectory (solid black line) and the EKF state estimate (dashed red line). Qualitatively assess if the filter successfully tracks the chaotic dynamics.
+        \item Create a second figure with three subplots, one for each state (x, y, z). In each subplot, plot the estimation error (\(\hat{x}_k - x_{k, \text{true}}\)) over time. On the same axes, plot the \(\pm 2\sigma\) uncertainty bounds derived from the corresponding diagonal element of the covariance matrix \(\mathbf{P}_k\).
+    \end{itemize}
+    \item  Analyze the error plots. Does the true error generally remain within the filter's reported \(\pm 2\sigma\) uncertainty bounds? If not, the filter is said to be "inconsistent." Discuss why the chaotic, non-linear nature of the system might lead to periods of filter inconsistency.
+    \item Describe the filter's behavior when \(\mathbf{Q}\) is set to be excessively small (e.g., \(\text{diag}([10^{-6}, 10^{-6}, 10^{-6}])\)) and excessively large (e.g., \(\text{diag}([100, 100, 100])\)). Explain these behaviors in terms of the filter's trust in its (imperfect) model versus its trust in the noisy measurements.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Task 4: Robustness and Failure Mode Analysis}
+\begin{enumerate}
+    \item Test the EKF's sensitivity to poor initialization. Re-run the filter, but this time initialize the state estimate far from the true value (e.g., \(\hat{\mathbf{x}}_0 = [10; 20; 10]\)).
+    \item Document the filter's performance under these conditions. Does the filter converge to the true state, or does it diverge?
+    \item Provide a theoretical explanation for the observed result. Why is the EKF's performance critically dependent on the quality of its state estimate? Your explanation must reference the role of the Jacobian as a local linear approximation and the limited region of validity for a first-order Taylor series expansion.
+\end{enumerate}
+\end{exercise}
+
+\chapter{The Unscented Kalman Filter (Optional)}
+The core weakness of the EKF is its reliance on linearization. For highly non-linear systems, this first-order approximation can be inaccurate and lead to poor performance or divergence. The \textbf{Unscented Kalman Filter (UKF)} is a powerful, derivative-free alternative.
+
+\section{The Unscented Transform}
+The principle of the UKF is that it is easier to approximate a probability distribution than it is to approximate an arbitrary non-linear function. Instead of linearizing the function, the UKF uses a deterministic sampling technique called the \textbf{unscented transform}.
+\begin{enumerate}
+    \item A set of sample points, called \textbf{sigma points}, are generated from the state estimate's mean (\(\hat{\mathbf{x}}\)) and covariance (\(\mathbf{P}\)). These points are chosen to precisely capture the true mean and covariance of the state distribution.
+    \item These sigma points are then propagated directly through the \textit{true non-linear function} (\(f(\cdot)\) or \(h(\cdot)\)). This step involves no linearization and no Jacobians.
+    \item The mean and covariance of the transformed points are then recovered through a weighted sum. The resulting statistics are a much more accurate representation of the true transformed distribution than the EKF's linearization.
+\end{enumerate}
+The UKF simply embeds this unscented transform into the predict and update steps of the standard Kalman filter framework.
+
+\section{Advantages and Disadvantages}
+\begin{itemize}
+    \item \textbf{UKF Advantages}:
+    \begin{itemize}
+        \item \textbf{Higher Accuracy}: Generally provides results accurate to at least the second order of the Taylor series expansion (EKF is first order).
+        \item \textbf{No Jacobians}: Eliminates the need for analytical derivation and coding of Jacobian matrices, a major source of implementation errors.
+        \item \textbf{Robustness}: More robust to poor initialization and less prone to divergence than the EKF.
+    \end{itemize}
+    \item \textbf{UKF Disadvantages}:
+    \begin{itemize}
+        \item \textbf{Computational Cost}: Can be more computationally expensive than the EKF for very high-dimensional systems.
+        \item \textbf{Tuning Parameters}: The unscented transform has its own tuning parameters (\(\alpha, \beta, \kappa\)), though their default values work well for most problems.
+    \end{itemize}
+\end{itemize}
+
+\begin{exercise}{Task 5 (Optional): Comparative Analysis with UKF}
+For students interested in advanced estimation techniques.
+\begin{enumerate}
+    \item Implement a UKF for the same Lorenz attractor problem. It is permissible to use MATLAB's built-in \texttt{unscentedKalmanFilter} object or functions from the Sensor Fusion and Tracking Toolbox. You will use the exact same non-linear functions \(f\) and \(h\), but you will not need your Jacobian functions.
+    \item Re-run the experiment from Task 4 with the very poor initial state estimate (\(\hat{\mathbf{x}}_0 = [10; 20; 10]\)).
+    \item Produce a 3D plot that directly overlays the true trajectory, the (divergent) EKF estimate, and the UKF estimate under this poor initialization scenario. This plot should serve as a powerful visual demonstration of the superior robustness of the UKF's global sampling approach compared to the EKF's local linearization.
+\end{enumerate}
+\end{exercise}
+
+\chapter{Consolidated Laboratory Exercises}
+
+\begin{exercise}{EKF Implementation for a Re-entry Vehicle}
+This exercise involves implementing a complete EKF to estimate the trajectory of a ballistic re-entry vehicle. The vehicle experiences highly non-linear atmospheric drag, making this a challenging non-linear process model problem.
+
+\textbf{System Definition:}
+\begin{itemize}
+    \item \textbf{State Vector}: \(\mathbf{x} = \begin{bmatrix} p_x & p_y & v_x & v_y \end{bmatrix}^T\).
+    \item \textbf{Process Model}: The dominant forces are gravity and atmospheric drag. The continuous-time dynamics are:
+    \begin{align*}
+        \dot{p}_x &= v_x \\
+        \dot{p}_y &= v_y \\
+        \dot{v}_x &= -\frac{\rho(p_y)}{2} \frac{C_D A}{m} \sqrt{v_x^2 + v_y^2} \cdot v_x \\
+        \dot{v}_y &= -g -\frac{\rho(p_y)}{2} \frac{C_D A}{m} \sqrt{v_x^2 + v_y^2} \cdot v_y
+    \end{align*}
+    Assume a simplified exponential atmospheric density model: \(\rho(p_y) = \rho_0 e^{-p_y / H}\), where \(\rho_0\) is sea-level density and \(H\) is a scale height. Use a first-order Euler method with step \(\Delta t\) to create the discrete-time function \(\mathbf{x}_k = f(\mathbf{x}_{k-1})\).
+    \item \textbf{Measurement Model}: A tracking station provides direct, noisy measurements of horizontal (\(p_x\)) and vertical (\(p_y\)) position. The measurement model \(h(\mathbf{x})\) is therefore linear.
+\end{itemize}
+
+\begin{enumerate}
+    \item \textbf{Implementation}:
+    \begin{itemize}
+        \item Create a \MATLAB function that implements the non-linear process model \(f(\mathbf{x})\) using the Euler discretization method.
+        \item Create a \MATLAB function that computes the process Jacobian \(\mathbf{F}_k\) based on your (offline) derivation for the discretized model.
+        \item Write the main EKF algorithm loop. Since the measurement model is linear, the measurement Jacobian \(\mathbf{H}_k\) will be a constant matrix.
+    \end{itemize}
+    
+    \item \textbf{Execution and Visualization}:
+    \begin{itemize}
+        \item Load a provided data file \texttt{reentry\_data.mat}, which contains the true trajectory \texttt{x\_true} and noisy measurements \texttt{z\_meas}.
+        \item Initialize the filter with \(\hat{\mathbf{x}}_0\) slightly perturbed from the true initial state and a corresponding initial covariance \(\mathbf{P}_0\).
+        \item Run your EKF on the measurement data.
+        \item Produce a plot showing the true re-entry path (\(p_y\) vs. \(p_x\)) and overlay your EKF's estimated path.
+    \end{itemize}
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}{Analysis of EKF Tuning and Failure Modes}
+The performance of an EKF is critically dependent on its tuning parameters and initialization. Using your implemented re-entry EKF from the previous exercise, you will now investigate these sensitivities.
+
+\begin{enumerate}
+    \item \textbf{Effect of Process Noise \(\mathbf{Q}\)}: The \(\mathbf{Q}\) matrix represents the filter's "trust" in its process model.
+    \begin{itemize}
+        \item Run your filter with a baseline, well-tuned \(\mathbf{Q}\) matrix.
+        \item \textbf{Case 1 (Model Overconfidence)}: Re-run the filter using a very small \(\mathbf{Q}\) matrix (e.g., \(\mathbf{Q}_{new} = \mathbf{Q}_{base} \times 10^{-6}\)). Plot the resulting trajectory. Explain why the estimate may diverge or lag significantly from the true path.
+        \item \textbf{Case 2 (Measurement Overconfidence)}: Re-run the filter using a very large \(\mathbf{Q}\) matrix (e.g., \(\mathbf{Q}_{new} = \mathbf{Q}_{base} \times 10^{3}\)). Plot the resulting trajectory. Explain why the estimate becomes much noisier and less smooth.
+    \end{itemize}
+
+    \item \textbf{Effect of Poor Initialization}: The EKF's linearization is only valid near the true state.
+    \begin{itemize}
+        \item Re-run your filter with the baseline \(\mathbf{Q}\) but with a significantly incorrect initial state estimate, \(\hat{\mathbf{x}}_0\), far from the true starting point (e.g., 20\% error in initial velocity and position).
+        \item Plot the resulting trajectory. Document whether the filter successfully converges to the true path or diverges completely.
+        \item Provide a brief theoretical explanation for the result. Why does a large initial error cause EKF failure?
+    \end{itemize}
+\end{enumerate}
+\end{exercise}
 
 \chapter{Conclusion and Next Steps}
 
+In this lab, you have confronted the reality of non-linear systems, a ubiquitous challenge in engineering. You have learned that the assumptions of the standard Kalman filter break down in the presence of non-linearity and have implemented its most common adaptation: the Extended Kalman Filter.
 
+Through the hands-on exercise of tracking the chaotic Lorenz system, you have implemented the core of the EKF, which involves linearizing the system dynamics and measurement models at each time step via Jacobian matrices. You have gained critical practical insight into the EKF's limitations, particularly its sensitivity to initialization and its potential for divergence when its linear approximations become invalid.
 
-% \newpage
-% \bibliographystyle{ieeetr}
-% \bibliography{references}
-
+The concepts investigated here are not merely academic. They are the foundation for real-world tracking and navigation systems. The same EKF principles, applied to different non-linear models, are used to estimate the state of re-entry vehicles, navigate aircraft using terrain maps, and fuse data from inertial sensors and GPS. Understanding both the power and the pitfalls of the EKF is a fundamental skill for any engineer in the field of guidance, navigation, and control.
 \end{document}
