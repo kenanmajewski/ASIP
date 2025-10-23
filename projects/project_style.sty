@@ -1,0 +1,72 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{projects_style}[2024/05/16 Project Listing Style]
+
+\RequirePackage[margin=0.75in]{geometry}
+\RequirePackage{lmodern, enumitem, needspace}
+\RequirePackage{graphicx, pgffor, ifthen}
+\RequirePackage[normalem]{ulem}
+\RequirePackage[font=small]{caption}
+\RequirePackage{hyperref}
+\RequirePackage{amsmath, amssymb, amsthm, amscd}
+\RequirePackage{listings, xcolor}
+
+\hypersetup {
+  pdfstartview=FitH,
+  colorlinks=true,
+}
+
+\makeatletter
+  \gdef\@author{\empty}
+  \gdef\@class{\empty}
+  \newcommand{\class}[1]{\gdef\@class{#1}}
+  \renewcommand{\author}[1]{\gdef\@author{#1}}
+  \renewcommand{\maketitle} {\bgroup\setlength{\parindent}{0em}
+    \begin{flushleft}
+      \ifthenelse{\equal{\@author}{\empty}}{}{\@author\\}
+      \ifthenelse{\equal{\@class}{\empty}}{}{\@class\\}
+      \@date
+    \end{flushleft}\egroup
+    \begin{center}
+      {\LARGE\bfseries\@title\par}
+    \end{center}
+    \bigskip\bigskip
+  }
+\makeatother
+
+
+\newenvironment{project}[1]
+  {
+    \needspace{10\baselineskip}
+    \begin{center}
+      {\large\bfseries\scshape #1}
+    \end{center}
+    \nopagebreak
+    \medskip
+  }
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codeyellow}{rgb}{0.51, 0.37, 0.012}
+
+\lstset {
+  aboveskip=\baselineskip,
+  commentstyle=\color{codegreen},
+  keywordstyle=\bfseries\color{codeyellow},
+  numberstyle=\ttfamily\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  xleftmargin=2em,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  frame=tb
+}
+\endinput
