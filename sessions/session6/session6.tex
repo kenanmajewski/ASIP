@@ -18,14 +18,14 @@
 \usepackage{subcaption}
 
 
-\usepackage{../../labstyle}
+\usepackage{../session_style}
 
 
 \labtitle{Aeronautical Systems Integration Project}
 \labnumber{Lab 6: The Extended Kalman Filter for Non-Linear Systems}
 \labauthor{M.Sc. Eng. Kenan Majewski}
 \labdate{Warsaw, 2025}
-\lablogo{../../fig/logos/logomeilX.png}
+\lablogo{../../figures/logos/logomeilX.png}
 
 
 \textwidth 160mm \textheight 247mm
@@ -96,7 +96,7 @@ The non-linear system is described by a general set of equations:
     \mathbf{z}_{k}   &= h(\mathbf{x}_k) + \mathbf{v}_k, \quad \mathbf{v}_k \sim \mathcal{N}(\mathbf{0}, \mathbf{R_k}),
 \end{align}
 
-where \(f\) is the non-linear process function and \(h\) is the non-linear measurement function.
+where \(f: \mathbb{R}^{n_x} \to \mathbb{R}^{n_x}\) is the non-linear process function, \(h: \mathbb{R}^{n_x} \to \mathbb{R}^{n_z}\) is the non-linear measurement function, the state vector \(\mathbf{x}_k \in \mathbb{R}^{n_x}\), the measurement vector \(\mathbf{z}_k \in \mathbb{R}^{n_z}\), the process noise \(\mathbf{w}_k \in \mathbb{R}^{n_x}\) with covariance \(\mathbf{Q}_k \in \mathbb{R}^{n_x \times n_x}\), and the measurement noise \(\mathbf{v}_k \in \mathbb{R}^{n_z}\) with covariance \(\mathbf{R}_k \in \mathbb{R}^{n_z \times n_z}\).
 
 The EKF replaces the constant matrices \(\mathbf{A}\) and \(\mathbf{H}\) from the linear filter with time-varying \textbf{Jacobian matrices}. These matrices represent the local, linear behavior of the functions \(f\) and \(h\) at the point of the current state estimate.
 
@@ -104,6 +104,8 @@ The EKF replaces the constant matrices \(\mathbf{A}\) and \(\mathbf{H}\) from th
 \begin{equation}
     \mathbf{F}_{k} = \frac{\partial f}{\partial \mathbf{x}}\Big|_{\hat{\mathbf{x}}_{k-1|k-1}}, \quad \mathbf{H}_k = \frac{\partial h}{\partial \mathbf{x}}\Big|_{\hat{\mathbf{x}}_{k|k-1}}.
  \end{equation}
+
+where \(\mathbf{F}_{k}\) is the \(n_x \times n_x\) process Jacobian (the matrix of partial derivatives of \(f\)) evaluated at the a posteriori state estimate of the previous step, \(\hat{\mathbf{x}}_{k-1|k-1}\), and \(\mathbf{H}_k\) is the \(n_z \times n_x\) measurement Jacobian (the matrix of partial derivatives of \(h\)) evaluated at the a priori state estimate of the current step, \(\hat{\mathbf{x}}_{k|k-1}\).
 
 
 \section{The EKF Algorithm}
@@ -314,13 +316,105 @@ This exercise involves implementing a complete EKF to estimate the trajectory of
     
     \item \textbf{Execution and Visualization}:
     \begin{itemize}
-        \item Load a provided data file \texttt{reentry\_data.mat}, which contains the true trajectory \texttt{x\_true} and noisy measurements \texttt{z\_meas}.
+        \item Run a provided script file \texttt{generate\_reentry\_data.m}, which generates the true trajectory \texttt{x\_true} and noisy measurements \texttt{z\_meas}.
         \item Initialize the filter with \(\hat{\mathbf{x}}_0\) slightly perturbed from the true initial state and a corresponding initial covariance \(\mathbf{P}_0\).
         \item Run your EKF on the measurement data.
         \item Produce a plot showing the true re-entry path (\(p_y\) vs. \(p_x\)) and overlay your EKF's estimated path.
     \end{itemize}
 \end{enumerate}
 \end{exercise}
+
+\clearpage
+
+\begin{lstlisting}[style=matlabstyle, caption={Generating Re-entry Data}]
+% --- Simulation Parameters ---
+dt = 0.25;          % Simulation time step [s]
+total_time = 100;   % Total simulation time [s]
+t = 0:dt:total_time;% Time vector
+n_samples = length(t);
+
+% --- Physical Constants ---
+g = 9.81;           % Gravitational acceleration [m/s^2]
+H = 7500;           % Atmospheric scale height [m]
+B = 8e-4;           % Ballistic coefficient [1/m] (Lumped term for rho0*Cd*A/2m)
+
+% --- Initial Conditions ---
+% State vector: [px, py, vx, vy]'
+x0 = [0;      % Initial x-position [m]
+      100000; % Initial y-position (altitude) [m]
+      5000;   % Initial x-velocity [m/s]
+      -2000]; % Initial y-velocity [m/s]
+
+% --- Measurement Noise Parameters ---
+sigma_px = 250;     % Standard deviation of x-position measurement [m]
+sigma_py = 250;     % Standard deviation of y-position measurement [m]
+
+% --- Pre-allocation for speed ---
+x_true = zeros(4, n_samples);
+x_true(:, 1) = x0;
+
+% --- Simulation Loop (Euler Integration) ---
+for k = 2:n_samples
+    % Get state from previous time step
+    x_prev = x_true(:, k-1);
+    px = x_prev(1);
+    py = x_prev(2);
+    vx = x_prev(3);
+    vy = x_prev(4);
+    
+    % Calculate derivatives (the continuous-time dynamics)
+    speed = sqrt(vx^2 + vy^2);
+    drag_term = B * exp(-py / H) * speed;
+    
+    px_dot = vx;
+    py_dot = vy;
+    vx_dot = -drag_term * vx;
+    vy_dot = -g - drag_term * vy;
+    
+    x_dot = [px_dot; py_dot; vx_dot; vy_dot];
+    
+    % Apply first-order Euler integration to get next state
+    x_true(:, k) = x_prev + x_dot * dt;
+    
+    % Stop simulation if vehicle hits the ground
+    if x_true(2, k) < 0
+        x_true(:, k:end) = []; % Truncate the rest of the trajectory
+        t(k:end) = [];
+        n_samples = k;
+        break;
+    end
+end
+
+% --- Generate Noisy Measurements ---
+H_meas = [1 0 0 0;  % Measurement matrix (observes px and py)
+          0 1 0 0];
+          
+% Generate independent Gaussian noise for each measurement channel
+noise_px = sigma_px * randn(1, n_samples);
+noise_py = sigma_py * randn(1, n_samples);
+v = [noise_px; noise_py];
+
+% Create the measurement vector
+z_meas = H_meas * x_true + v;
+
+% --- Save Data to .mat File ---
+save('reentry_data.mat', 'x_true', 'z_meas', 'dt');
+
+% --- Verification Plot ---
+figure;
+plot(x_true(1,:)/1000, x_true(2,:)/1000, 'k-', 'LineWidth', 2);
+hold on;
+scatter(z_meas(1,:)/1000, z_meas(2,:)/1000, 10, 'r.');
+grid on;
+axis equal;
+title('Generated Re-entry Trajectory and Measurements');
+xlabel('Downrange Distance (km)');
+ylabel('Altitude (km)');
+legend('True Trajectory', 'Noisy Measurements');
+
+\end{lstlisting}
+
+
 
 \begin{exercise}{Analysis of EKF Tuning and Failure Modes}
 The performance of an EKF is critically dependent on its tuning parameters and initialization. Using your implemented re-entry EKF from the previous exercise, you will now investigate these sensitivities.
