@@ -1,75 +1,96 @@
-
 VIEWER ?= $(shell command -v xdg-open >/dev/null 2>&1 && echo xdg-open || echo open)
+SEARCH_DIRS := sessions exercises projects figures
+ZIP_NAME := LaTeX_Project_Archive.zip
 
-SESSIONS := sessions/*/*
-TEX_SRCS := $(wildcard $(SESSIONS).tex)
-PDFS     := $(TEX_SRCS:.tex=.pdf)
+# --- SOURCE DISCOVERY ---
+ALL_TEX_SRCS := $(wildcard $(addsuffix /*/*.tex, $(SEARCH_DIRS)))
+ALL_TEX_SRCS += $(wildcard $(addsuffix /*/*/*.tex, figures))
+ALL_PDFS     := $(ALL_TEX_SRCS:.tex=.pdf)
+EXTS     := aux log out toc lof lot bbl blg fls fdb_latexmk bcf synctex.gz
 
-EXTS     := aux log out toc lof lot bbl blg fls fdb_latexmk bcf synctex.gz gz
-
-# --- PHONIES ---
-.PHONY:  all build deepclean clean distclean help view
+# --- PHONY TARGETS ---
+.PHONY:  all build deepclean clean distclean help view zip
 
 all: help
 
-# Build all PDFs
-build: $(PDFS)
+# --- PRIMARY TARGETS ---
 
-# Pattern rule: build sessions/<name>/<name>.pdf from sessions/<name>/<name>.tex
+# Build all PDFs in the project
+build: $(ALL_PDFS)
+	@echo "All documents are built."
+
+# Create a ZIP archive of all generated PDFs
+zip: build
+	@echo "Creating archive: $(ZIP_NAME)"
+	@zip -j $(ZIP_NAME) $(ALL_PDFS)
+
+# --- PATTERN RULE (How to build a .pdf from a .tex) ---
+
+# This rule matches any target ending in .pdf and builds it from the corresponding .tex file
 %.pdf: %.tex
-	@echo "⮕ Building $@"
-	pdflatex -interaction=nonstopmode -halt-on-error -output-directory=$(@D) $< >/dev/null
-	pdflatex -interaction=nonstopmode -halt-on-error -output-directory=$(@D) $< >/dev/null
+	@echo "Building $@"
+	@mkdir -p $(@D)
+	@pdflatex -interaction=nonstopmode -halt-on-error -output-directory=$(@D) $< >/dev/null
+	@# Run twice to ensure cross-references (ToC, citations) are correct
+	@pdflatex -interaction=nonstopmode -halt-on-error -output-directory=$(@D) $< >/dev/null
 
 
-# --- VIEW ---
-SESSION := $(word 2,$(MAKECMDGOALS))
+# --- DYNAMIC VIEW TARGET ---
 
+# Allows 'make view' to not be treated as a file target.
+# The '%' is a dummy target to catch the argument passed to 'view'.
 %:
 	@:
 
+# Usage: make view sessions/session1 or make view exercises/session1
+TARGET_DIR := $(word 2,$(MAKECMDGOALS))
+TARGET_TEX := $(wildcard $(TARGET_DIR)/*.tex)
+TARGET_PDF := $(TARGET_TEX:.tex=.pdf)
+
 view:
-	@if [ -z "$(SESSION)" ]; then \
-	  echo "Usage: make view <session-folder> (e.g. make view session1)"; exit 1; \
+	@if [ -z "$(TARGET_DIR)" ]; then \
+	  echo "Usage: make view <directory> (e.g. 'make view sessions/session1')"; exit 1; \
 	fi
-	@if [ ! -f sessions/$(SESSION)/$(SESSION).tex ]; then \
-	  echo "sessions/$(SESSION)/$(SESSION).tex not found"; exit 1; \
+	@if [ ! -d "$(TARGET_DIR)" ]; then \
+	  echo "Error: Directory not found: '$(TARGET_DIR)'"; exit 1; \
 	fi
-	@# Build if PDF is missing or out of date
-	@echo "⮕ Ensuring PDF is up to date"
-	@make -s sessions/$(SESSION)/$(SESSION).pdf
-	@echo "⮕ Opening sessions/$(SESSION)/$(SESSION).pdf"
-	@$(VIEWER) sessions/$(SESSION)/$(SESSION).pdf
+	@if [ `echo $(words $(TARGET_TEX))` -ne 1 ]; then \
+	  echo "Error: Expected exactly one .tex file in '$(TARGET_DIR)', but found `echo $(words $(TARGET_TEX))`."; exit 1; \
+	fi
+	@echo "⮕ Ensuring PDF is up to date: $(TARGET_PDF)"
+	@$(MAKE) --no-print-directory $(TARGET_PDF)
+	@echo "⮕ Opening $(TARGET_PDF)"
+	@$(VIEWER) $(TARGET_PDF) > /dev/null 2>&1 &
 
 
-# --- CLEANUP ---
+# --- CLEANUP TARGETS ---
+
+# Remove all temporary files defined in EXTS
 deepclean:
-	@echo "⮕ Deep-cleaning all LaTeX artifacts"
-	rm -f $(foreach e,$(EXTS),$(addsuffix .$(e),$(SESSIONS)))
+	@echo "Deep-cleaning all LaTeX artifacts"
+	@find $(SEARCH_DIRS) -type f \( $(subst  , -o ,$(patsubst %, -name '*.%',$(EXTS))) \) -delete
 
+# A simpler clean, removing only the most common log/aux files
 clean:
-	@echo "⮕ Removing auxiliary files"
-	find sessions -type f \( -name '*.aux' -o -name '*.log' -o -name '*.out' -o -name '*.toc' \) -delete
+	@echo "Removing auxiliary files"
+	@find $(SEARCH_DIRS) -type f \( -name '*.aux' -o -name '*.log' -o -name '*.out' -o -name '*.toc' \) -delete
 
-
-distclean: clean
-	@echo "⮕ Removing PDFs"
-	find sessions -type f -name '*.pdf' -delete
-
-# --- ZIP ---
-ZIP_NAME := ASIP.zip
-
-zip: build
-	@echo "⮕ Creating archive: $(ZIP_NAME)"
-	@zip -j $(ZIP_NAME) $(PDFS)
-
+# Remove temporary files AND all generated PDFs
+distclean: deepclean
+	@echo "Removing all PDF files"
+	@find $(SEARCH_DIRS) -type f -name '*.pdf' -delete
 
 # --- HELP ---
+
 help:
-	@echo "Usage:"
-	@echo "  make build			Build all session PDFs"
-	@echo "  make view <session>      	Build & open sessions/<session>/<session>.pdf"
-	@echo "  make clean      		Remove .aux, .log, .out, .toc files"
-	@echo "  make distclean  		Remove aux files AND PDFs"
-	@echo "  make zip               Create ZIP archive of all PDFs"
-	@echo "  make help       		Show this message"
+	@echo "Usage: make [target]"
+	@echo ""
+	@echo "Targets:"
+	@echo "  build       Build all .tex files in 'sessions', 'exercises' and 'projects'"
+	@echo "  view <dir>  Build and open the PDF for a specific directory"
+	@echo "              (e.g., 'make view sessions/session1' or 'make view exercises/session1')"
+	@echo "  zip         Create a single .zip archive of all PDFs"
+	@echo "  clean       Remove common temporary files (.aux, .log, etc.)"
+	@echo "  deepclean   Remove all temporary LaTeX files"
+	@echo "  distclean   Remove all temporary files AND all generated PDFs"
+	@echo "  help        Show this help message"

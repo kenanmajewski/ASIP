@@ -1,0 +1,90 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{exercises_style}[2025/10/15 Exercise Style]
+
+\RequirePackage[margin=0.5in]{geometry}
+\RequirePackage{lmodern, enumitem, needspace}
+\RequirePackage{graphicx, wrapfig, pgffor, ifthen}
+\RequirePackage[normalem]{ulem}
+\RequirePackage[font=small]{caption}
+\RequirePackage[caption=false]{subfig}
+\RequirePackage{hyperref}
+\RequirePackage{amsmath, amssymb, amsthm, amscd}
+\RequirePackage{listings, xcolor}
+
+\hypersetup {
+  pdfstartview=FitH,
+  colorlinks=true,
+}
+
+\makeatletter
+\gdef\@author{\empty}
+\gdef\@class{\empty}
+\newcommand{\class}[1]{\gdef\@class{#1}}
+\renewcommand{\author}[1]{\gdef\@author{#1}}
+\renewcommand{\maketitle} {\bgroup\setlength{\parindent}{0em}
+  \begin{flushleft}
+    \ifthenelse{\equal{\@author}{\empty}}{}{\@author\\}
+    \ifthenelse{\equal{\@class}{\empty}}{}{\@class\\}
+    \@date
+  \end{flushleft}\egroup
+  \begin{center}
+    \textbf{\@title} \\
+  \end{center}
+  \bigskip
+}
+
+\gdef\@unitname{Exercise}
+\newcounter{UnitCounter}
+\newcommand{\exercise}[1][\arabic{UnitCounter}] {
+  \def\@currentlabel{#1}
+  \stepcounter{UnitCounter}
+  \vspace*{0.5\baselineskip}\needspace{8\baselineskip}
+  \noindent\textbf{\@unitname{} \arabic{UnitCounter}. }\ignorespaces
+}
+
+\theoremstyle{definition}
+\newtheorem{bonus}{\@unitname{} (Bonus)}
+
+\makeatother
+
+\newcommand{\fig}[4][0.4]{
+  \begin{figure}[hbtp]
+    \centering
+    \foreach \elem in {#2} {
+      \begin{minipage}{#1\textwidth}\centering
+        \subfloat {
+          \includegraphics[width=\linewidth]{\elem}
+        }
+      \end{minipage}
+    }
+    \caption{#3}\label{#4}
+  \end{figure}
+}
+
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codeyellow}{rgb}{0.51, 0.37, 0.012}
+
+\lstset {
+  aboveskip=\baselineskip,
+  commentstyle=\color{codegreen},
+  keywordstyle=\bfseries\color{codeyellow},
+  numberstyle=\ttfamily\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  xleftmargin=2em,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  frame=tb
+}
+\endinput
