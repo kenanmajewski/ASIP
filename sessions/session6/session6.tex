@@ -143,9 +143,11 @@ The algorithm structure mirrors the linear KF, but substitutes the non-linear fu
 The fundamental flaw of the EKF lies in this hybrid approach: it propagates the mean of the state distribution through the true non-linear function but propagates the covariance through a first-order linear approximation. If the system is highly non-linear, or the uncertainty (\(\mathbf{P}\)) is large, this approximation can be poor, leading to inconsistent estimates and filter divergence.
 
 \chapter{Case Study: The Lorenz Attractor}
-To explore the EKF, we will depart from simple kinematics and use a more challenging and illustrative non-linear system: the Lorenz attractor. This is a system of three coupled, non-linear ordinary differential equations famous for its chaotic "butterfly" shape. It serves as an excellent proxy for complex, unpredictable dynamics one might encounter in fluid dynamics or atmospheric modeling.
+
+To demonstrate the capabilities of the EKF on a non-trivial problem, this analysis moves beyond simple kinematics to the Lorenz attractor. This system is defined by three coupled, non-linear ordinary differential equations and is renowned for its chaotic behavior, which traces a characteristic "butterfly" pattern. The Lorenz system serves as a canonical benchmark for complex, unpredictable dynamics analogous to those encountered in fields such as fluid dynamics and atmospheric modeling.
 
 \section{Process Model}
+
 The state vector is \(\mathbf{x} = \begin{bmatrix} x & y & z \end{bmatrix}^T\). The continuous-time dynamics are given by:
 \begin{align}
     \dot{x} &= \sigma(y - x) \\
@@ -281,7 +283,7 @@ The UKF simply embeds this unscented transform into the predict and update steps
 \begin{exercise}{Task 5 (Optional): Comparative Analysis with UKF}
 For students interested in advanced estimation techniques.
 \begin{enumerate}
-    \item Implement a UKF for the same Lorenz attractor problem. It is permissible to use MATLAB's built-in \texttt{unscentedKalmanFilter} object or functions from the Sensor Fusion and Tracking Toolbox. You will use the exact same non-linear functions \(f\) and \(h\), but you will not need your Jacobian functions.
+    \item Implement a UKF for the same Lorenz attractor problem. It is permissible to use MATLAB's built-in \bluecode{unscentedKalmanFilter} object or functions from the Sensor Fusion and Tracking Toolbox. You will use the exact same non-linear functions \(f\) and \(h\), but you will not need your Jacobian functions.
     \item Re-run the experiment from Task 4 with the very poor initial state estimate (\(\hat{\mathbf{x}}_0 = [10; 20; 10]\)).
     \item Produce a 3D plot that directly overlays the true trajectory, the (divergent) EKF estimate, and the UKF estimate under this poor initialization scenario. This plot should serve as a powerful visual demonstration of the superior robustness of the UKF's global sampling approach compared to the EKF's local linearization.
 \end{enumerate}
@@ -316,7 +318,7 @@ This exercise involves implementing a complete EKF to estimate the trajectory of
     
     \item \textbf{Execution and Visualization}:
     \begin{itemize}
-        \item Run a provided script file \texttt{generate\_reentry\_data.m}, which generates the true trajectory \texttt{x\_true} and noisy measurements \texttt{z\_meas}.
+        \item Run a provided script file \bluecode{generate\_reentry\_data.m}, which generates the true trajectory \bluecode{x\_true} and noisy measurements \bluecode{z\_meas}.
         \item Initialize the filter with \(\hat{\mathbf{x}}_0\) slightly perturbed from the true initial state and a corresponding initial covariance \(\mathbf{P}_0\).
         \item Run your EKF on the measurement data.
         \item Produce a plot showing the true re-entry path (\(p_y\) vs. \(p_x\)) and overlay your EKF's estimated path.
@@ -438,9 +440,21 @@ The performance of an EKF is critically dependent on its tuning parameters and i
 
 \chapter{Conclusion and Next Steps}
 
-In this lab, you have confronted the reality of non-linear systems, a ubiquitous challenge in engineering. You have learned that the assumptions of the standard Kalman filter break down in the presence of non-linearity and have implemented its most common adaptation: the Extended Kalman Filter.
+This laboratory exercise addressed the challenges of state estimation for non-linear systems, a
+prevalent issue in modern engineering. It was demonstrated that the core assumptions of the
+standard Kalman filter are invalidated by non-linearity, necessitating the use of more advanced
+techniques. To this end, the Extended Kalman Filter (EKF), the most common adaptation, was
+implemented.
 
-Through the hands-on exercise of tracking the chaotic Lorenz system, you have implemented the core of the EKF, which involves linearizing the system dynamics and measurement models at each time step via Jacobian matrices. You have gained critical practical insight into the EKF's limitations, particularly its sensitivity to initialization and its potential for divergence when its linear approximations become invalid.
+Through the practical application of tracking the chaotic Lorenz system, the core EKF algorithm
+was developed, focusing on the linearization of system and measurement models at each time
+step using Jacobian matrices. This exercise provided critical insights into the EKF’s practical
+limitations, notably its sensitivity to initial conditions and its potential for divergence when local
+linear approximations prove insufficient.
 
-The concepts investigated here are not merely academic. They are the foundation for real-world tracking and navigation systems. The same EKF principles, applied to different non-linear models, are used to estimate the state of re-entry vehicles, navigate aircraft using terrain maps, and fuse data from inertial sensors and GPS. Understanding both the power and the pitfalls of the EKF is a fundamental skill for any engineer in the field of guidance, navigation, and control.
+The principles explored are foundational to numerous real-world applications, including re-entry
+vehicle state estimation, terrain-referenced aircraft navigation, and the fusion of inertial and
+GPS sensor data. A comprehensive grasp of the EKF’s capabilities and its inherent trade-offs
+is therefore a fundamental competency for engineers specializing in guidance, navigation, and
+control.
 \end{document}
