@@ -93,6 +93,7 @@ The \textbf{Kalman filter}, formulated by Rudolf E. Kálmán in 1960, is a corne
     \item \textbf{Time Update (Prediction)}: The system's dynamic model is employed to propagate the state estimate and its associated error covariance forward in time.
     \item \textbf{Measurement Update (Correction)}: A new measurement is used to correct the predicted state, yielding an updated (a posteriori) estimate with a smaller error covariance.
 \end{enumerate}
+
 This laboratory will establish the principles of state-space modeling and guide the implementation of a one-dimensional Kalman filter to demonstrate this powerful estimation framework.
 
 
@@ -114,7 +115,7 @@ The constituents of this equation are:
     \item \textbf{\(\mathbf{A}\)}: The \textbf{state transition matrix}, which maps the state from \(k-1\) to \(k\) based on the system's autonomous dynamics.
     \item \textbf{\(\vb{u}_{k-1}\)}: The optional \textbf{control input vector}, representing known external excitations to the system.
     \item \textbf{\(\mathbf{B}\)}: The \textbf{control input matrix}, which maps the control inputs to their effect on the state vector.
-    \item \textbf{\(\vb{w}_{k-1}\)}: The \textbf{process noise} vector, which models the uncertainty in the system dynamics. It is formally modeled as a zero-mean, white, Gaussian stochastic process with a known covariance matrix \(\mathbf{Q}\). The covariance is defined as \(E[\vb{w}_k \vb{w}_j^T] = \mathbf{Q}\delta_{kj}\), where \(\delta_{kj}\) is the Kronecker delta. \(\mathbf{Q}\) quantifies the magnitude of unmodeled disturbances or random accelerations acting upon the system.
+    \item \textbf{\(\vb{w}_{k-1}\)}: The \textbf{process noise} vector, which models the uncertainty in the system dynamics. It is formally modeled as a zero-mean, white, Gaussian stochastic process with a known covariance matrix \(\mathbf{Q}\). The covariance is defined as \(\mathbb{E}[\vb{w}_k \vb{w}_j^T] = \mathbf{Q}\delta_{kj}\), where \(\delta_{kj}\) is the Kronecker delta. \(\mathbf{Q}\) quantifies the magnitude of unmodeled disturbances or random accelerations acting upon the system.
 \end{itemize}
 
 \section{The Measurement Model}
@@ -129,9 +130,9 @@ The components are:
 \begin{itemize}
     \item \textbf{\(\vb{z}_k\)}: The \textbf{measurement vector} at time \(k\), provided by the system's sensors.
     \item \textbf{\(\mathbf{H}\)}: The \textbf{observation matrix}, which maps the state space into the measurement space.
-    \item \textbf{\(\vb{v}_k\)}: The \textbf{measurement noise} vector, representing sensor inaccuracies and random measurement errors. It is also modeled as a zero-mean, white, Gaussian process with covariance \(\mathbf{R}\), defined as \(E[\vb{v}_k \vb{v}_j^T] = \mathbf{R}\delta_{kj}\). The matrix \(\mathbf{R}\) is typically derived from sensor specifications.
+    \item \textbf{\(\vb{v}_k\)}: The \textbf{measurement noise} vector, representing sensor inaccuracies and random measurement errors. It is also modeled as a zero-mean, white, Gaussian process with covariance \(\mathbf{R}\), defined as \(\mathbb{E}[\vb{v}_k \vb{v}_j^T] = \mathbf{R}\delta_{kj}\). The matrix \(\mathbf{R}\) is typically derived from sensor specifications.
 \end{itemize}
-A fundamental assumption of the Kalman filter is that the process noise \(\vb{w}_k\) and measurement noise \(\vb{v}_k\) are uncorrelated, i.e., \(E[\vb{w}_k \vb{v}_j^T] = \mathbf{0}\) for all \(k, j\).
+A fundamental assumption of the Kalman filter is that the process noise \(\vb{w}_k\) and measurement noise \(\vb{v}_k\) are uncorrelated, i.e., \(\mathbb{E}[\vb{w}_k \vb{v}_j^T] = \mathbf{0}\) for all \(k, j\).
 
 \section{Example: First-Order System for Estimating a Scalar Constant}
 Consider the problem of estimating a constant DC voltage from a noisy voltmeter. This represents one of the simplest dynamic systems.
@@ -150,7 +151,7 @@ This first-order scalar system provides the basis for the initial Kalman filter 
 
 \chapter{The Discrete-Time Kalman Filter Algorithm}
 
-The Kalman filter is a recursive estimator that computes the conditional mean and covariance of the state vector, conditioned on all available measurements. It maintains an estimate of the state, \(\hat{\vb{x}}\), and its error covariance, \(\mathbf{P} = E[(\vb{x}-\hat{\vb{x}})(\vb{x}-\hat{\vb{x}})^T]\). The algorithm iterates through two distinct phases for each measurement received.
+The Kalman filter is a recursive estimator that computes the conditional mean and covariance of the state vector, conditioned on all available measurements. It maintains an estimate of the state, \(\hat{\vb{x}}\), and its error covariance, \(\mathbf{P} = \mathbb{E}[(\vb{x}-\hat{\vb{x}})(\vb{x}-\hat{\vb{x}})^T]\). The algorithm iterates through two distinct phases for each measurement received.
 
 \section{Time Update (Prediction)}
 The time update phase projects the state and error covariance from the previous time step, \(k-1\), to the current time step, \(k\). This yields the \textit{a priori} estimates, denoted by the subscript \(k|k-1\), which signifies an estimate at time \(k\) conditioned on measurements up to time \(k-1\).
@@ -399,16 +400,43 @@ The \(\mathbf{R}\) matrix describes the sensor's noise characteristics. For inde
 \[ \mathbf{R} = \begin{bmatrix} \sigma_x^2 & 0 \\ 0 & \sigma_y^2 \end{bmatrix} \]
 
 \paragraph{Process Noise Covariance (Q)}
-The \(\mathbf{Q}\) matrix represents the uncertainty in our dynamic model. For the CV and CT models, this uncertainty is typically assumed to arise from small, unmodeled accelerations that cause the object to deviate from its assumed path. A standard model for this is discretized continuous-time white noise.
 
-For both the 2D CV and 2D CT models, a common \(\mathbf{Q}\) matrix based on unmodeled acceleration variance \(\sigma_a^2\) can be used:
+
+
+The structure of the \(\mathbf{Q}\) matrix is derived by modeling the effect of a small, unmodeled, and random acceleration on the state vector. This approach is valid for both the CV and CT models, as in both cases \(\mathbf{Q}\) represents the uncertainty introduced by deviations from the idealized trajectory.
+
+We begin by assuming a constant but random acceleration, \(a\), occurs over the time interval \(\Delta t\). For a single dimension, the resulting change in velocity and position is given by basic kinematics:
+\begin{align*}
+    \Delta v &= a \cdot \Delta t \\
+    \Delta p &= \frac{1}{2} a \Delta t^2
+\end{align*}
+This allows us to define a process noise vector, \(\vb{w}\), that represents the effect of this random acceleration on the 1D state \(\begin{bmatrix} p & v \end{bmatrix}^T\):
+\[ \vb{w} = \begin{bmatrix} \Delta p \\ \Delta v \end{bmatrix} = \begin{bmatrix} \frac{1}{2}\Delta t^2 \\ \Delta t \end{bmatrix} a \]
+The process noise covariance matrix \(\mathbf{Q}_{1D}\) is defined as the expected value of the outer product of this noise vector, \(\mathbb{E}[\vb{w}\vb{w}^T]\). Assuming the acceleration \(a\) is a random variable with zero mean and variance \(\sigma_a^2\), we have:
+\begin{align*}
+    \mathbf{Q}_{1D} &= \mathbb{E}\left[ \left( \begin{bmatrix} 
+        \frac{1}{2}\Delta t^2 \\ 
+\Delta t \end{bmatrix} a \right) 
+\left( \begin{bmatrix} \frac{1}{2}\Delta t^2 \\ \Delta t \end{bmatrix} a \right)^T \right] \\
+    &= \begin{bmatrix} 
+        \frac{1}{2}\Delta t^2 \\ 
+        \Delta t \end{bmatrix} \mathbb{E}[a^2] 
+    \begin{bmatrix} \frac{1}{2}\Delta t^2 & \Delta t \end{bmatrix} \\
+    &= \begin{bmatrix}
+    \frac{1}{4}\Delta t^4 & \frac{1}{2}\Delta t^3 \\
+    \frac{1}{2}\Delta t^3 & \Delta t^2
+    \end{bmatrix} \sigma_a^2
+\end{align*}
+For the 2D system, we assume that the unmodeled accelerations in the x and y directions are independent processes. Consequently, the full 4x4 \(\mathbf{Q}\) matrix is constructed as a block diagonal matrix composed of two identical 1D covariance matrices:
+
 \[ \mathbf{Q} = \begin{bmatrix}
 \frac{1}{4}\Delta t^4 & \frac{1}{2}\Delta t^3 & 0 & 0 \\
 \frac{1}{2}\Delta t^3 & \Delta t^2 & 0 & 0 \\
 0 & 0 & \frac{1}{4}\Delta t^4 & \frac{1}{2}\Delta t^3 \\
 0 & 0 & \frac{1}{2}\Delta t^3 & \Delta t^2
 \end{bmatrix} \sigma_a^2 \]
-Here, \(\sigma_a^2\) is our tuning knob. For the CT model, this noise accounts for deviations from the perfect circular path (e.g., changes in speed or turn rate).
+
+This model effectively injects uncertainty into the system in a physically plausible manner, accounting for deviations from the idealized dynamics described by either \(\mathbf{A}_{cv}\) or \(\mathbf{A}_{ct}\).
 
 \chapter{Lab Exercise: Tracking a Maneuvering Aircraft}
 
