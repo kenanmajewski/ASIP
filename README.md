@@ -1,88 +1,140 @@
-# Aeronautical Systems Integration Project
+# Aeronautical Systems Integration Project (ASIP)
 
+An educational MATLAB-based course focusing on signal processing, digital filtering,
+and state estimation. This project provides hands-on laboratory
+exercises and comprehensive documentation for learning fundamental concepts in systems integration.
 
-## Learning Objectives:
+## Quick Start
 
-Upon successful completion of this course, students will be able to:
-- Navigate the MATLAB environment and perform basic operations, including scripting and data visualization.
-- Generate various types of signals (e.g., sinusoidal, pulse, noise).
-- Perform spectral analysis of signals using MATLAB tools.
-- Implement and apply basic digital filters to process signals.
-- Understand the fundamental principles of state estimation and the Kalman filter algorithm.
-- Implement a Kalman filter in MATLAB to estimate states for a given dynamic system.
-- Utilize MATLAB for simulation and analysis of signal processing and estimation problems.
+### Prerequisites
+- **MATLAB R2020b or later** with Signal Processing Toolbox
+- **LaTeX distribution** (TeX Live, MiKTeX, or MacTeX) for building documentation
+- **Make** utility for building documentation
 
-## Recommended Supplementary Online Learning (MATLAB Onramps):
-Students are strongly encouraged to complete the following free, self-paced MATLAB Onramp courses. Specific modules will be suggested as pre-work or reinforcement for corresponding lab sessions.
+### Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/kenanmajewski/ASIP
+   cd ASIP
+   ```
 
-MATLAB Onramp: Learn the basics of MATLAB® through this introductory tutorial on commonly used features and workflows.
-Signal Processing Onramp: Learn the basics of practical signal processing techniques in MATLAB®. Use spectral analysis and filtering techniques.
+2. Open MATLAB and set the path:
+   ```matlab
+   cd('path/to/ASIP/src')
+   addpath(pwd)
+   ```
 
-Core Signal Processing Techniques in MATLAB (Learning Path):
-- Signal Generation and Resampling
-- Spectral Analysis Techniques
-- Time-Frequency Analysis
-- Filter Design and Analysis Methods
+3. Run a simple example:
+   ```matlab
+   % Generate and plot a sine wave
+   run('src/session2/sine_wave.m')
+   ```
 
-## Course Schedule & Topics (15 Hours Total):
+## Project Structure
 
-### Session 1 (2 Hours): Introduction to MATLAB : 
+```
+ASIP/
+├── src/                          # MATLAB source code
+├── sessions/                     # LaTeX documentation for each session
+├── exercises/                    # Student exercises
+├── figures/                      # Generated figures and diagrams
+├── projects/                     # Final project documentation
+└── Makefile                      # LaTeX build automation
+```
 
-Course overview, objectives, assessment.
+## Getting Started
 
-Lab 1: Introduction to the MATLAB environment: variables, matrices, basic arithmetic, plotting, M-file scripts and functions.
+### Running MATLAB Scripts
+Each session contains multiple MATLAB scripts demonstrating key concepts:
 
-Supplementary Material: MATLAB Onramp (strongly recommended to complete beforehand or alongside this lab).
+```matlab
+% Example: Signal analysis
+cd('src/session1')
+simple_signal_analysis  % Analyze noisy sine wave
+single_first_order_ODE  % Solve differential equations
+```
 
-### Session 2 (2 Hours): Signal Generation in MATLAB
+### Building Documentation
+The project uses LaTeX for documentation:
 
-Lab 2: Generating fundamental waveforms (sine, square, pulse) and noise (e.g., Gaussian white noise). Simulating basic sensor outputs. Time-domain representation.
+```bash
+# Build all session documents
+make build
 
-Supplementary Material: "Signal Generation and Resampling" module from the Core Signal Processing Techniques in MATLAB learning path.
+# Build and view a specific session
+make view sessions/session1
 
-### Session 3 (2 Hours): Spectral Analysis in MATLAB
+# Create archive of all PDFs
+make zip
 
-Concepts of frequency domain, Fourier Transform (FFT).
+# Clean temporary files
+make clean
+```
 
-Lab 3: Performing spectral analysis using MATLAB's FFT functions. Visualizing power spectra. Introduction to time-frequency concepts if time permits.
+### Available Make Targets
+- `make build` - Compile all LaTeX documents
+- `make view <dir>` - Build and open specific document
+- `make zip` - Create PDF archive
+- `make clean` - Remove temporary LaTeX files
+- `make deepclean` - Remove all LaTeX artifacts
+- `make distclean` - Remove all PDFs and artifacts
 
-Supplementary Material: "Spectral Analysis Techniques" and "Time-Frequency Analysis" modules from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to spectral analysis.
+## Course Content
 
-### Session 4 (2 Hours): Basic Digital Filtering in MATLAB
+### Learning Objectives
+Upon completion, students will be able to:
+- Navigate MATLAB environment and perform basic operations
+- Generate various signal types (sinusoidal, pulse, noise)
+- Perform spectral analysis using FFT tools
+- Implement digital filters for signal processing
+- Understand state estimation and Kalman filtering
+- Apply Kalman filters to dynamic systems
 
-Introduction to digital filters (e.g., moving average, simple FIR/IIR, simple low-pass, high-pass).
+### Session Overview
 
-Lab 4: Implementing and applying simple filters to noisy signals using MATLAB functions (e.g., filter). Observing filter effects.
+| Session | Topic | Key Concepts | Duration |
+|---------|-------|--------------|----------|
+| 1 | MATLAB Basics | Environment, variables, plotting, scripts | 2h |
+| 2 | Signal Generation | Waveforms, noise, sensor simulation | 2h |
+| 3 | Spectral Analysis | FFT, frequency domain, power spectra | 2h |
+| 4 | Digital Filtering | FIR/IIR filters, moving averages | 2h |
+| 5 | State Estimation | Kalman filter basics, 1D estimation | 2h |
+| 6 | Dynamic Systems | Kalman filter for multi-dimensional systems | 2h |
+| 7 | Final Project | Practical assessment | 2h |
+| 8 | Optional Redo | Reassessment opportunity | 1h |
 
-Supplementary Material: "Filter Design and Analysis Methods" module from the Core Signal Processing Techniques in MATLAB learning path. Parts of Signal Processing Onramp related to filtering.
+### Recommended MATLAB Onramps
+- **MATLAB Onramp** - Basic MATLAB operations and workflows
+- **Signal Processing Onramp** - Practical signal processing techniques
+- **Core Signal Processing Techniques** - Advanced methods and applications
 
+## Building Documentation
 
-### Session 5 (2 Hours): Introduction to State Estimation
+### LaTeX Compilation
+The project uses custom LaTeX styles for consistent formatting:
 
-Concept of system state, state-space representation (simple examples).
+- **session_style.sty** - Main session documents
+- **exercise_style.sty** - Student exercises
+- **project_style.sty** - Project documentation
 
-Overview of the Kalman filter: prediction and update steps (conceptual and mathematical basics for a simple case).
+### Figure Integration
+Figures are automatically generated from MATLAB scripts and integrated into LaTeX documents. Update figures by running the corresponding MATLAB scripts before rebuilding documentation.
 
-Lab 5: Implementing a simple 1D Kalman filter in MATLAB (e.g., estimating a constant value from noisy measurements). Focus on the algorithm steps.
+### PDF Generation
+```bash
+# Build individual session
+pdflatex -interaction=nonstopmode sessions/session1/session1.tex
 
-### Session 6 (2 Hours): Kalman Filtering for Dynamic Systems
+# Or use Makefile for automated builds
+make build
+```
+## Additional Resources
 
-Extending the Kalman filter to simple dynamic systems (e.g., constant velocity model). Defining system matrices (A, H, Q, R).
+### MATLAB Documentation
+- [MATLAB Official Documentation](https://www.mathworks.com/help/matlab/)
+- [Signal Processing Toolbox](https://www.mathworks.com/products/signal.html)
 
-Lab 6: Implementing and tuning a Kalman filter for a given dynamic system in MATLAB. Analyzing filter performance. This serves as direct preparation for the final exam.
+### Recommended Textbooks
+- "Digital Signal Processing using MATLAB" by Proakis & Ingle
+- "Kalman Filtering: Theory and Practice" by Grewal & Andrews
 
-### Session 7 (2 Hours): Final Project / Exam
-
-Practical assessment session.
-
-Students will be given a problem requiring the implementation of a Kalman filter for a specific dynamic system (equations and parameters will be provided).
-
-Assessment will be based on the correct MATLAB implementation, successful state estimation, and potentially analysis of results.
-
-### Session 8 (1 Hour): Optional Redo Session
-
-This session is for students who did not pass the Final Project/Exam.
-
-A similar or modified problem will be provided for reassessment.
-
-Eligibility for the redo session may be subject to conditions (e.g., documented attempt/completion of the initial final exam).
