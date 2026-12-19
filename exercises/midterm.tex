@@ -1,0 +1,65 @@
+\documentclass[12pt,oneside,a4paper]{amsart}
+\IfFileExists{exercise_style.sty}
+  {\usepackage{exercise_style}}
+  {\usepackage{../exercise_style}}
+\geometry{hmargin=18mm,vmargin=17mm}
+
+% Inline MATLAB commands follow the convention in session_style.sty.
+\providecommand{\bluecode}[1]{\texttt{\color{blue}#1}}
+\class{Aeronautical Systems Integration Project}
+\author{M.Sc. Eng. Kenan Majewski}
+\date{Warsaw, \the\year}
+\title{\Large Midterm Quiz}
+\hypersetup{pdftitle={Midterm Quiz},pdfauthor={Kenan Majewski}}
+
+\linespread{1.09}
+\setlength{\parindent}{0pt}
+\setlist[enumerate]{label=\textnormal{(\alph*)},leftmargin=2em,
+  topsep=8pt,itemsep=6pt,parsep=0pt,partopsep=0pt}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\textbf{30 minutes.} You may reuse code from class.\\
+Submit one MATLAB script. Label all axes and put your answers in comments.
+\medskip
+
+\exercise \textbf{R\"ossler attractor}\hfill\textit{12 min}\par
+\medskip
+Use \(a=b=0.2\) and \(c=5.7\).
+\[
+  \begin{aligned}
+    \dot{x} &= -y-z,       &\qquad x(0) &= 1,\\[3pt]
+    \dot{y} &= x+ay,       &       y(0) &= 0,\\[3pt]
+    \dot{z} &= b+z(x-c),   &       z(0) &= 0.
+  \end{aligned}
+\]
+\begin{enumerate}
+  \item Write a MATLAB function that returns \([\dot{x},\,\dot{y},\,\dot{z}]^{\mathsf T}\).
+  \item Solve the system with \bluecode{ode45} at \(t=0,\,0.1,\,0.2,\,\ldots,\,50\).
+  \item Plot \(x(t)\) in the upper panel of Figure~1 using \bluecode{subplot}.
+\end{enumerate}
+
+\exercise \textbf{Measurement noise}\hfill\textit{8 min}\par
+\begin{enumerate}
+  \item Use \bluecode{randn} to generate Gaussian white noise \(n\) of the same size
+    as \(x\), with mean \(\mu=-1\) and standard deviation \(\sigma=1.5\).
+  \item Plot \(n(t)\) in the lower panel of Figure~1. Display \bluecode{mean(n)}
+    and \bluecode{std(n)} and compare them with \(\mu\) and \(\sigma\).
+  \item Set \(x_{\mathrm{noisy}}=x+n\).
+\end{enumerate}
+
+\exercise \textbf{Moving average FIR filters}\hfill\textit{10 min}\par
+\begin{enumerate}
+  \item Use \bluecode{filter} to compute the moving average for \(K=5,\,15,\,30\).
+    \[
+      x_K[i]=\frac{1}{K}\sum_{j=0}^{K-1}x_{\mathrm{noisy}}[i-j].
+    \]
+  \item In Figure~2, plot \(x_{\mathrm{noisy}}\), \(x_5\), \(x_{15}\) and \(x_{30}\)
+    in four stacked subplots. Label each signal, use identical axis limits
+    and overlay \(x(t)\) as a dashed line in each subplot.
+  \item How does increasing \(K\) affect the noise level, peak timing and measurement bias?
+\end{enumerate}
+
+\end{document}
